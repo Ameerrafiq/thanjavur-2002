@@ -33,6 +33,7 @@
 [ext_resource type="Script" path="res://scenes/ui/deduction.gd" id="30"]
 [ext_resource type="Script" path="res://scenes/world/mist.gd" id="31"]
 [ext_resource type="Shader" path="res://assets/materials/film.gdshader" id="32"]
+[ext_resource type="Script" path="res://scenes/ui/town_map.gd" id="map"]
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("4")
@@ -258,6 +259,14 @@ trail = NodePath("../Trail")
 dialogue = NodePath("../Dialogue")
 curtain = NodePath("../Curtain")
 temple = NodePath("../TempleStreet")
+
+[node name="TownMap" type="CanvasLayer" parent="." node_paths=PackedStringArray("player", "evening", "dare", "star", "trail")]
+script = ExtResource("map")
+player = NodePath("../Player")
+evening = NodePath("../Evening")
+dare = NodePath("../Dare")
+star = NodePath("../Star")
+trail = NodePath("../Trail")
 
 [node name="Soundscape" type="Node" parent="." node_paths=PackedStringArray("home_lane", "street")]
 script = ExtResource("17")

@@ -31,7 +31,7 @@ var _parts: Array[Array] = [
 	[_test_story, _test_tank],
 	[_test_ways_of_the_story, _test_people, _test_sound, _test_trees, _test_voices, _test_settings],
 	[_test_cannot_leave_temple_street, _test_walk_around, _test_keys_can_change, _test_continue],
-	[_test_cannot_leave_bazaar, _test_days],
+	[_test_cannot_leave_bazaar, _test_days, _test_map],
 	[_test_dare, _test_star],
 	[_test_trail, _test_trap]]
 
@@ -655,7 +655,7 @@ func _test_light() -> void:
 func _test_keys() -> void:
 	var wrong: Array[String] = []
 	var keys := {KEY_W: "move_forward", KEY_S: "move_back", KEY_A: "move_left", KEY_D: "move_right",
-		KEY_SHIFT: "sprint", KEY_CTRL: "walk", KEY_SPACE: "jump", KEY_T: "fast_time", KEY_F: "next_festival", KEY_E: "interact", KEY_L: "show_list", KEY_Q: "leave_game", KEY_M: "sound"}
+		KEY_SHIFT: "sprint", KEY_CTRL: "walk", KEY_SPACE: "jump", KEY_T: "fast_time", KEY_F: "next_festival", KEY_E: "interact", KEY_L: "show_list", KEY_TAB: "show_map", KEY_Q: "leave_game", KEY_M: "sound"}
 	var festivals := get_tree().root.get_node("Festivals")
 	var festival_before: int = festivals.current
 	_clock.set_hour(_clock.START)
@@ -1218,6 +1218,104 @@ func _test_continue() -> void:
 			wrong.append(Step.keys()[step])
 	_check("T85 New game starts, and Continue sets up every step of the evening again", started and wrong.is_empty(), [started, wrong])
 	SavedGame.forget()
+	evening.begin()
+
+
+## The map shows the right place at every step, and the whole town fits on the page.
+func _test_map() -> void:
+	await _fresh_lane()
+	var evening: Evening = _lane.get_node("Evening")
+	var map: TownMap = _lane.get_node("TownMap")
+	var trail := evening.trail
+	var streets := {"FestivalStreet": [Step.SHOP, Step.PAY], "HomeLane": [Step.AMMA, Step.HOME, Step.KARTHI, Step.WAIT, Step.APPA, Step.TERRACE, Step.SKY, Step.BATH, Step.SWEET, Step.PAATI, Step.MEMORY, Step.TELL, Step.MILKMAN, Step.NEWS, Step.COW],
+		"TempleStreet": [Step.PLATE, Step.PROFESSOR, Step.WARN, Step.NINE, Step.TEA, Step.KUPPAN, Step.KEY, Step.CLOTH, Step.HIDE, Step.TRAP],
+		"BazaarStreet": [Step.JEWELLER, Step.SAFE, Step.BANK, Step.BARBER, Step.PHOTO, Step.TORCH, Step.COMB, Step.RELEASED, Step.TAPE, Step.RADIO, Step.SONG, Step.WINDOW, Step.BAIT],
+		"MainRoad": [Step.ARRIVE, Step.CRATER, Step.POLICE, Step.CELL, Step.RUN]}
+	var wrong: Array[String] = []
+	var steps := 0
+	for step: Step in Step.values().slice(1) + [Step.ARRIVE]:  # last, because Karthi then stays at the bus stop
+		var called: String = Step.keys()[step]
+		if not QuestManager.GOALS[step]:
+			QuestManager.step = step
+			if map.goal_place().is_finite() or TownMap.SEARCH.has(step):
+				wrong.append(called + " has a circle but no goal")
+			continue
+		steps += 1
+		if step == Step.ARRIVE:
+			evening.dare.arrive()
+		else:
+			evening.resume({"step": step, "bag": QuestManager.ITEMS, "hour": 12.0, "day": 5, "festival": 0, "money": 0, "food": {}, "notes": [], "seen": [], "place": START})
+		await _ticks(3)
+		if step == Step.TRAP:  # Continue begins this step again at the door
+			QuestManager.step = step
+		if QuestManager.step != step:
+			wrong.append("%s became %s" % [called, Step.keys()[QuestManager.step]])
+			continue
+		var place := map.goal_place()
+		if TownMap.SEARCH.has(step):
+			if place.is_finite():
+				wrong.append(called + " gives the place away")
+			place = trail.memories[step].global_position
+			if not step in streets[TownMap.SEARCH[step]]:
+				wrong.append(called + " circles the wrong street")
+		if not place.is_finite():
+			wrong.append(called + " has no circle")
+			continue
+		var near := ""
+		var least := INF
+		for street: String in ["HomeLane", "FestivalStreet", "TempleStreet", "BazaarStreet", "MainRoad"]:
+			var away := (_lane.get_node(street + "/Route") as Path3D).curve.get_closest_point(place).distance_to(place)
+			if away < least:
+				least = away
+				near = street
+		if not step in streets.get(near, []):
+			wrong.append("%s lies in %s" % [called, near])
+		# where he really has to be: next to who talks, or in the memory
+		if Trail.TALKS.has(step):
+			var voice: String = {"professor": evening.dare.professor.voice, "karthi": evening.karthi.voice}.get(Trail.TALKS[step][0], Trail.TALKS[step][0])
+			var talks := _lane.find_children("*", "Townsperson", true, false).filter(func(who: Townsperson) -> bool: return who.voice == voice and who.visible)
+			if not talks.any(func(who: Townsperson) -> bool: return who.global_position.distance_to(place) < 5.0):
+				wrong.append(called + " is not where the talk is")
+		elif trail.memories.has(step) and trail.memories[step].global_position.distance_to(place) > 5.0:
+			wrong.append(called + " is not where the memory is")
+	_check("T114 the map circles the right place at all %d steps, and only the street when he has to search" % steps, steps >= 40 and wrong.is_empty(), wrong)
+	evening.begin()
+	await _ticks(5)
+	_player.locked = false
+	var outside: Array[String] = []
+	var page := Rect2(Vector2(12, 40), TownMap.SIZE - Vector2(24, 48))
+	for street: String in ["HomeLane", "FestivalStreet", "TempleStreet", "BazaarStreet", "MainRoad"]:
+		var curve := (_lane.get_node(street + "/Route") as Path3D).curve
+		for i in 11:
+			if not page.has_point(map.on_page(curve.sample_baked(curve.get_baked_length() * i / 10.0))):
+				outside.append("%s %d" % [street, i])
+	await _press(KEY_TAB)
+	var shown := map.is_open()
+	var from := map.here()
+	Input.action_press("move_forward")
+	await _ticks(40)
+	_release_all()
+	var walks := map.is_open() and map.here().distance_to(from) > 1.0
+	await _press(KEY_TAB)
+	var gone := not map.is_open()
+	QuestManager.go_to(Step.SHOP)
+	await _press(KEY_TAB)
+	await _press(KEY_L)
+	await _ticks(2)
+	var other := evening.list.is_open() and not map.is_open()
+	await _press(KEY_TAB)
+	var back := map.is_open() and not evening.list.is_open()
+	_player.locked = true
+	await _ticks(3)
+	var closes := not map.is_open()
+	await _press(KEY_TAB)
+	closes = closes and not map.is_open()
+	_player.locked = false
+	evening.dare.house.inside = true
+	var door := map.here().distance_to(evening.dare.house.outside()) < 0.1
+	evening.dare.house.inside = false
+	_check("T115 Tab shows and hides the map, he can walk with it, it changes places with the notebook, and it closes in a talk", outside.is_empty() and shown and walks and gone and other and back and closes and door,
+		[outside, shown, walks, gone, other, back, closes, door])
 	evening.begin()
 
 

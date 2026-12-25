@@ -239,3 +239,9 @@
 - Date: 2026-12-25
 - Why: from the alley the houses were bare boxes. Rules now give each side storeys, bays, windows, vents and a back door, and skip a wall that another house hides. The church and the mosque already have windows and arches on every side; drawing them again with rules would change nothing that a player sees.
 - A finished building forgets its rules (`ShapeGrammar.forget`). Before that, they kept 1 GB of raw data in memory.
+
+## D44: A map on paper, not a small map in the corner
+- Date: 2026-12-25
+- Why: the player did not know where to go. The line at the top left names places, but a new player does not know them yet. A page drawn by Arjun fits 2002, and it stays closed until it is needed.
+- The map is drawn from the real streets, houses and people, so it stays right when the town changes. A new step of the story needs a line in `TownMap.goal_place`.
+- When the story asks "Where is he?", only the street is circled. Otherwise the map would solve the search.

@@ -1,6 +1,16 @@
 # Thanjavur 2002
 
-A third-person 3D mystery in Thanjavur in 2002, seen through the eyes of Arjun, 16. For players of 16 and older. Made with Godot 4.8 and GDScript, for macOS and later Windows.
+**தஞ்சாவூர், 2002.** A Tamil mystery game: walk through Thanjavur as it was in 2002, and find out who else saw the star. You play Arjun, 16. For players of 16 and older. Made with Godot 4.8, for macOS and later Windows.
+
+![Deepavali night in Home Lane: oil lamps on the porches, a fountain of sparks, fireworks over the temple tower](docs/pictures/deepavali.jpg)
+
+| | |
+|---|---|
+| ![The mosque in the evening, with lanterns and flags over the street](docs/pictures/ramadan.jpg) **Ramadan** | ![The church at night, with a big star, strings of lights and coloured windows](docs/pictures/christmas.jpg) **Christmas** |
+| ![The painted temple tower in the evening sun](docs/pictures/temple.jpg) **The temple at sunset** | ![A flame tree full of red blossoms next to the temple tank](docs/pictures/flame-tree.jpg) **A flame tree at the temple tank** |
+| ![Shops with Tamil signboards, striped cloth and flags](docs/pictures/bazaar.jpg) **Bazaar Street** | ![An old house with boarded windows and a clock that stands at half past four](docs/pictures/dark-house.jpg) **The house nobody enters** |
+
+All pictures are from the game.
 
 **Now:** the whole story can be played, in five parts, from the last bus on 3 November 2002 to Christmas. A comet falls on Deepavali morning, and from then on Arjun sees the past, but only while he chews. Somebody else sees it too, and uses it to steal and to kill. Find his habit, and set a trap. Five streets in a ring, with a temple and its tank, a mosque, a church, a bazaar and the main road, neighbours to talk to, sound, and three festivals: Deepavali, Ramadan and Christmas.
 

@@ -2,7 +2,7 @@
 
 Run with: `python3 -m unittest discover tests && python3 run.py test`. For T15 to T17: `python3 run.py shot`.
 
-T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's keys, without a window. So do T76 to T85 and T87 to T107. They run in eight parts, five at the same time, in about 50 seconds. Last run: 2026-12-25, on the Mac mini (M6).
+T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's keys, without a window. So do T76 to T85 and T87 to T108. They run in eight parts, five at the same time, in about 50 seconds. Last run: 2026-12-25, on the Mac mini (M6).
 
 | ID | Requirement | Steps | Expected | Result |
 |---|---|---|---|---|
@@ -108,6 +108,9 @@ T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's ke
 | T105 | R49 | Walk along the wall, cover the mirror, run past him | The door is locked | Pass |
 | T106 | R49 | Go to the police | Morning, the end, Christmas Eve | Pass |
 | T107 | R49 | Look for the dead after the end | They are gone, and people speak of what happened | Pass |
+| T108 | R37 | Look which sun each camera sees | Only the water mirrors see the copy without shadows | Pass |
+| T109 | R39 | Set the clock to sunrise, noon and evening | Mist lies on the water in the morning and evening, not at noon | Pass |
+| T110 | R29 | Look at the neighbours who chat | Three pairs, close together, never both speaking at once | Pass |
 | T65 | R10 to R14 | Look at 19 pictures of the whole evening | Everything readable, faces visible, nothing in front of the camera | Pass, after moving the terrace camera out of the neem tree |
 | T66 | R8 | Sprint down both streets in a window of 1920 x 1080 with screen sync, by day and by night | No late frame | Pass: 101 to 103 on average, slowest 1% 14.4 to 15.4 ms, slowest frame 16.7 ms |
 | T67 | R24 | Measure each sound file | Not silent, not clipped, loops without a jump | Pass. Nobody has listened yet |

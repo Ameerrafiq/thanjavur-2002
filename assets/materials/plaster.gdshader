@@ -75,7 +75,7 @@ void fragment() {
 	float step_down = (1.0 - gone) * 0.004 + grit * 0.002;  // the paint is a thin layer on the lime
 	NORMAL = bumped(NORMAL, VERTEX, step_down * smoothstep(16.0, 5.0, -VERTEX.z));
 	ALBEDO = color;
-	EMISSION = night_glow(color);
+	EMISSION = least_light(color);
 	ROUGHNESS = clamp(0.80 + (grit - 0.5) * 0.35 + gone * 0.12 - damp * 0.30, 0.3, 1.0);
 	SPECULAR = 0.3;
 	RIM = 0.07;

@@ -31,9 +31,14 @@
 [ext_resource type="Script" path="res://scenes/world/story/trail.gd" id="28"]
 [ext_resource type="Script" path="res://scenes/world/story/trap.gd" id="29"]
 [ext_resource type="Script" path="res://scenes/ui/deduction.gd" id="30"]
+[ext_resource type="Script" path="res://scenes/world/mist.gd" id="31"]
+[ext_resource type="Shader" path="res://assets/materials/film.gdshader" id="32"]
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("4")
+
+[sub_resource type="ShaderMaterial" id="FilmMaterial"]
+shader = ExtResource("32")
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = SubResource("SkyMaterial")
@@ -72,7 +77,7 @@ adjustment_color_correction = SubResource("GradeTexture")
 volumetric_fog_enabled = true
 volumetric_fog_density = 0.006
 volumetric_fog_albedo = Color(1, 0.88, 0.72, 1)
-volumetric_fog_anisotropy = 0.6
+volumetric_fog_anisotropy = 0.62
 volumetric_fog_length = 48.0
 volumetric_fog_gi_inject = 0.6
 volumetric_fog_sky_affect = 0.25
@@ -143,6 +148,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0031, 0.05, -1.5)
 script = ExtResource("7")
 home_lane = NodePath("../HomeLane")
 street = NodePath("../FestivalStreet")
+
+[node name="Mist" type="Node3D" parent="."]
+script = ExtResource("31")
+
+[node name="Film" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Picture" type="ColorRect" parent="Film"]
+material = SubResource("FilmMaterial")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="Hud" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("8")

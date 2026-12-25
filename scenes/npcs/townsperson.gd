@@ -25,6 +25,9 @@ var gone := false:
 		if is_node_ready():
 			_go(_place_at(TimeManager.hour))
 
+## Somebody to chat with, when nobody else is there.
+var friend: Townsperson
+
 ## When set, this is called instead of saying the lines.
 var on_talk: Callable
 var model := PersonModel.new()
@@ -162,9 +165,17 @@ func _physics_process(delta: float) -> void:
 		_call_out(far)
 	var camera := get_viewport().get_camera_3d()
 	model.set_process(not camera or camera.global_position.distance_to(global_position) < FAR + 2.0)
-	model.looks_at = _player if far < (14.0 if Pocket.is_loud() else 4.5) else null  # murukku can be heard far away
+	model.looks_at = _player if far < (14.0 if Pocket.is_loud() else 4.5) else friend if friend and friend.visible else null  # murukku can be heard far away
+	if friend and not _player.locked:
+		model.talking = far > 2.2 and friend.visible and _my_turn()
 	if _curve:
 		_walk(delta, far)
+
+
+## Every few seconds it is his turn, or the friend's, or nobody's.
+func _my_turn(beat := Time.get_ticks_msec() / 3100) -> bool:
+	var first := name < friend.name
+	return hash(beat + hash(name if first else friend.name) % 97) % 5 in ([0, 1] if first else [2, 3])
 
 
 func _walk(delta: float, far: float) -> void:

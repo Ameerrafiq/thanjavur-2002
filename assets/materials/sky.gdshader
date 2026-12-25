@@ -72,6 +72,19 @@ void sky() {
 		float lit = clamp(0.55 + (shape - toward) * 7.0, 0.0, 1.0);
 		vec3 paint = mix(mix(top, cloud, 0.50) * 0.84, cloud * 1.12 + shine * 0.10, lit);
 		color = mix(color, paint, body * smoothstep(0.01, 0.16, up) * 0.85 * cloudy);
+		if (!AT_CUBEMAP_PASS && up < 0.46) {  // clouds that tower over the horizon, with a flat foot and a bright side
+			vec2 dir = normalize(way.xz + 0.0001);
+			vec2 foot = dir * 2.4 + vec2(drift * 0.10, 0.0);
+			float tall = 0.03 + 0.36 * smoothstep(0.46, 0.72, heap(foot + 5.0));
+			vec2 puff = dir * 8.5 * (1.0 + up) + vec2(drift * 0.12, 0.0);  // round the horizon and upwards in the same scale
+			float swell = heap(puff);
+			float edge = tall - up + (swell - 0.48) * 0.42;
+			float heaped = smoothstep(0.0, 0.045, edge) * smoothstep(0.025, 0.085, up) * smoothstep(0.05, 0.13, tall);
+			float side = heap(puff + dir * 0.34 + lamp.xz * 0.24);
+			float bright = clamp(0.36 + (swell - side) * 4.6 + 0.42 * up / max(tall, 0.05) + 0.20 * near_sun, 0.0, 1.0);
+			vec3 heap_paint = mix(mix(horizon, top, 0.42) * 0.92, cloud * 1.10 + shine * 0.12, bright);
+			color = mix(color, mix(heap_paint, horizon, 0.45 * smoothstep(0.16, 0.0, up)), heaped * cloudy * 0.95);
+		}
 	} else {
 		color = mix(horizon, horizon * vec3(0.52, 0.46, 0.42), smoothstep(0.0, -0.25, way.y));
 	}

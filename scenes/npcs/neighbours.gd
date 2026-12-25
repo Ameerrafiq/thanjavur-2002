@@ -39,9 +39,9 @@ func _ready() -> void:
 		{"Top": [Color(0.62, 0.72, 0.66)], "Bottom": [Color(0.86, 0.85, 0.80), Color(0.5, 0.5, 0.5)], "skin": 0.90})
 	_add("small_boy", "Ismail", Transform3D(Basis(Vector3.UP, -0.8), Vector3(-7.4, 0.05, 45.0)), P.STAND, "ismail",
 		{"Top": [Color(0.88, 0.88, 0.84)], "Bottom": [Color(0.34, 0.46, 0.38)], "skin": 0.92})
-	_add("amma", "Mary Aunty", Transform3D(Basis(Vector3.UP, PI + 0.5), Vector3(7.6, 0.05, 76.2)), P.STAND, "mary",
+	_add("amma", "Mary Aunty", Transform3D(Basis(Vector3.UP, PI / 2 + 0.2), Vector3(7.8, 0.05, 76.2)), P.STAND, "mary",
 		_saree(Color(0.36, 0.52, 0.72), Color(0.90, 0.88, 0.80), Color(0.60, 0.72, 0.86), Color(0.92, 0.90, 0.84)))
-	_add("girl", "Jenifer", Transform3D(Basis(Vector3.UP, PI - 0.4), Vector3(12.0, 0.05, 75.6)), P.STAND, "jenifer",
+	_add("girl", "Jenifer", Transform3D(Basis(Vector3.UP, -PI / 2 + 0.3), Vector3(9.3, 0.05, 76.0)), P.STAND, "jenifer",
 		{"Top": [Color(0.90, 0.88, 0.84), Color.WHITE, Color(0.70, 0.20, 0.24), 3, 0.05], "Bottom": [Color(0.22, 0.42, 0.32), Color(0.84, 0.72, 0.36), Color(0.60, 0.74, 0.50), 2, 0.06, 0.3], "skin": 0.90})
 	var one := _add("thatha", "Master", Transform3D(), P.STAND, "master", {"Top": [Color(0.84, 0.80, 0.68)], "skin": 0.76})
 	one.stroll(road, 8.0, 30.0, 1.3, 0.8)
@@ -53,6 +53,9 @@ func _ready() -> void:
 	_temple_street()
 	_bazaar()
 	_main_road()
+	for pair: Array in [["MaryAunty", "Jenifer"], ["FathimaAunty", "MetreShopAnna"], ["ConductorBala", "Nithya"]]:
+		_named(pair[0]).friend = _named(pair[1])
+		_named(pair[1]).friend = _named(pair[0])
 
 
 func _temple_street() -> void:
@@ -108,7 +111,7 @@ func _main_road() -> void:
 			[main_road.sweets, "annachi", "Sethu Mama", "sethu", {"Top": [Color(0.94, 0.86, 0.66)], "Bottom": [Color(0.92, 0.90, 0.84), Color(0.72, 0.30, 0.14)], "skin": 0.92}]]:
 		var shop: Shop = row[0]
 		_keeper(_add(row[1], row[2], shop.global_transform * Transform3D(Basis(), shop.keeper), P.STAND, row[3], row[4]), 8.0, A.SELL)
-	_add("appa", "Conductor Bala", Transform3D(Basis(Vector3.UP, 0.3), Vector3(59.4, 0.03, 4.6)), P.STAND, "bala",
+	_add("appa", "Conductor Bala", Transform3D(Basis(Vector3.UP, 0.1), Vector3(61.7, 0.03, 5.9)), P.STAND, "bala",
 		{"Top": [Color(0.62, 0.52, 0.36)], "Bottom": [Color(0.46, 0.38, 0.26)], "skin": 0.72})
 	_hours("ConductorBala", 6.0, 21.0)
 	_add("girl", "Nithya", Transform3D(Basis(Vector3.UP, PI), main_road.shelter + Vector3(1.0, 0.03, 0.42)), P.SIT, "nithya",

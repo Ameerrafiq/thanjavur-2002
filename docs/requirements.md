@@ -49,18 +49,18 @@ The aim is the charm of Kena with far more detail in every street. GTA 6 is made
 | R26 | Everybody speaks Tamil with a real voice, with English subtitles; everything else on the screen is English | Must | Built |
 | R27 | Settings (Esc): language Tamil or English, sound, music, mouse, full screen; they are remembered. The English is simple, with a light accent, and imitates nobody | Must | Built |
 | R28 | Lips and faces follow the words: open, wide, round and closed mouths, smiles, raised brows, blinking, made with NVIDIA Audio2Face | Must | Built |
-| R29 | The people have a day of their own: they work, shop, pray, sit, talk to each other and go home, and can be talked to at every moment | Must | Planned |
+| R29 | The people have a day of their own: they work, shop, pray, sit, talk to each other and go home, and can be talked to at every moment | Must | Built |
 | R30 | Shape grammar: rules split a plain box into storeys, bays, pillars, niches and roofs, for the temple, the church, the mosque, shops and houses | Must | Partly: temple, tank hall and shops. Houses, church and mosque are still built the old way |
 | R31 | Bazaar Street: shops with roller shutters, painted Tamil and English signs, awnings and tube lights | Must | Built |
 | R32 | Temple stretch: striped walls, flower stalls, the *gopuram* from nearby, and the temple tank | Must | Built |
 | R33 | Main road edge: bus shelter, bicycles, scooters, bakery and sweet shop, orange street lamps | Must | Built |
 | R34 | Roof tiles, wood, stone and road have real texture maps (colour, bumps, roughness, shade in the joints), and repeated parts are drawn as copies (instancing) | Must | Built |
-| R35 | Light shines through paper lanterns, cloth and leaves | Must | Partly: awnings, flags and leaves |
-| R36 | Soft shadows that get wider with distance, and dark corners (ambient occlusion), so nothing looks flat | Must | Planned |
+| R35 | Light shines through paper lanterns, cloth and leaves | Must | Built |
+| R36 | Soft shadows that get wider with distance, and dark corners (ambient occlusion), so nothing looks flat | Must | Built |
 | R37 | You look into the water of the temple tank: it bends the picture (refraction), mirrors at a flat angle, and gets darker with depth | Must | Built |
 | R38 | Wavy light moves over its floor (caustics), and koi swim in it and flee from splashes | Must | Built |
-| R39 | Sunbeams, evening mist and falling petals | Should | Planned |
-| R40 | A cinematic finish: road with cracks, patches, puddles and tyre marks, towering clouds, film colours, focus and grain | Should | Partly: the asphalt road |
+| R39 | Sunbeams, evening mist and falling petals | Should | Built |
+| R40 | A cinematic finish: road with cracks, patches, puddles and tyre marks, towering clouds, film colours, focus and grain | Should | Built, looked at in pictures |
 | R41 | 60 frames per second or more everywhere at 1920 x 1080, with all of the above | Must | Built, measured in all five streets |
 | R42 | The game starts with a menu: New game, Continue, Settings, Quit game. The evening saves itself | Must | Built |
 | R43 | The settings show every key, and each can be changed | Must | Built |

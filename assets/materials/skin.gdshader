@@ -8,7 +8,7 @@ uniform float light = 0.8;
 void fragment() {
 	vec3 color = COLOR.rgb * light;
 	ALBEDO = color;
-	EMISSION = night_glow(color) * 3.0;
+	EMISSION = least_light(color) * 3.0;
 	ROUGHNESS = 0.58;
 	SPECULAR = 0.4;
 	SSS_STRENGTH = 0.4;

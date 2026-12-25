@@ -504,6 +504,32 @@ func _test_tank() -> void:
 	await _ticks(240)
 	_check("T79 a ball in the tank splashes, and floats", told[0] and absf(ball.global_position.y - tank.global_position.y - TempleTank.WATER) < 0.15, [told[0], ball.global_position.y])
 	ball.queue_free()
+	var double: Array[String] = []
+	for camera: Camera3D in _lane.find_children("*", "Camera3D", true, false):
+		var mirror := camera.get_parent().get_parent() is Water
+		if (camera.cull_mask & Water.ONLY_MIRROR != 0) != mirror or (mirror and camera.cull_mask & 2 != 0):
+			double.append(str(camera.get_path()))
+	_check("T108 only the mirrors in the water see the sun without shadows, every other camera the real one", double.is_empty(), double)
+	var mist := _lane.get_node("Mist") as Mist
+	var seen: Array[bool] = []
+	for hour: float in [6.2, 12.5, 18.9]:
+		_clock.set_hour(hour)
+		seen.append((mist.get_child(0) as FogVolume).visible)
+	_check("T109 mist lies on the water in the morning and evening, not at noon", seen == [true, false, true] and Mist.share(6.2) > Mist.share(18.9), seen)
+	var wrong: Array[String] = []
+	var chatting := 0
+	for person: Townsperson in _lane.find_children("*", "Townsperson", true, false):
+		if not person.friend:
+			continue
+		chatting += 1
+		var mine := 0
+		var both := 0
+		for beat in 200:
+			mine += int(person._my_turn(beat))
+			both += int(person._my_turn(beat) and person.friend._my_turn(beat))
+		if person.friend.friend != person or person.global_position.distance_to(person.friend.global_position) > 3.0 or mine < 40 or both > 0:
+			wrong.append("%s %.1f m, %d turns, %d together" % [person.name, person.global_position.distance_to(person.friend.global_position), mine, both])
+	_check("T110 three pairs of neighbours chat, close together and in turn", chatting == 6 and wrong.is_empty(), [chatting, wrong])
 
 
 func _test_walk_whole_lane() -> void:

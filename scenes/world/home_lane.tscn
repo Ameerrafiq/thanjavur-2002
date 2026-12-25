@@ -275,7 +275,7 @@ tint = Color(0.90, 0.82, 0.60, 1)
 tiled_porch = true
 shutters = Color(0.22, 0.37, 0.30, 1)
 seat = Color(0.46, 0.17, 0.12, 1)
-parapet = 2
+parapet = 3
 pillars = 1
 on_roof = 1
 
@@ -330,7 +330,7 @@ tiled_porch = true
 shutters = Color(0.24, 0.40, 0.52, 1)
 door = Color(0.42, 0.18, 0.14, 1)
 seat = Color(0.46, 0.17, 0.12, 1)
-parapet = 2
+parapet = 3
 pillars = 0
 on_roof = 1
 creeper = 3
@@ -375,9 +375,9 @@ tiled_porch = false
 shutters = Color(0.24, 0.40, 0.52, 1)
 door = Color(0.24, 0.40, 0.52, 1)
 seat = Color(0.46, 0.17, 0.12, 1)
-parapet = 2
+parapet = 3
 pillars = 2
-on_roof = 2
+on_roof = 1
 creeper = 1
 
 [node name="House9" type="StaticBody3D" parent="Houses"]
@@ -434,6 +434,7 @@ tint = Color(0.80, 0.77, 0.56, 1)
 tiled_porch = true
 shutters = Color(0.2, 0.36, 0.3, 1)
 creeper = 2
+parapet = 3
 
 [node name="House13" type="StaticBody3D" parent="Houses"]
 transform = Transform3D(0.118, 0, 0.993, 0, 1, 0, -0.993, 0, 0.118, -2.7449, 0, -18.6955)
@@ -459,9 +460,9 @@ tint = Color(0.88, 0.71, 0.66, 1)
 tiled_porch = true
 shutters = Color(0.38, 0.27, 0.18, 1)
 seat = Color(0.62, 0.46, 0.26, 1)
-parapet = 0
+parapet = 3
 pillars = 0
-on_roof = 2
+on_roof = 1
 creeper = 1
 
 [node name="House15" type="StaticBody3D" parent="Houses"]
@@ -475,7 +476,7 @@ tiled_porch = true
 shutters = Color(0.42, 0.18, 0.14, 1)
 door = Color(0.24, 0.40, 0.52, 1)
 seat = Color(0.46, 0.17, 0.12, 1)
-parapet = 1
+parapet = 3
 pillars = 2
 on_roof = 0
 
@@ -507,6 +508,7 @@ parapet = 0
 pillars = 0
 on_roof = 1
 creeper = 2
+crooked = 0.0
 
 [node name="House18" type="StaticBody3D" parent="Houses"]
 transform = Transform3D(0.0216, 0, 0.9998, 0, 1, 0, -0.9998, 0, 0.0216, 4.0292, 0, -52.1827)
@@ -548,7 +550,7 @@ tint = Color(0.88, 0.71, 0.66, 1)
 tiled_porch = true
 shutters = Color(0.24, 0.40, 0.52, 1)
 seat = Color(0.27, 0.38, 0.32, 1)
-parapet = 0
+parapet = 3
 pillars = 2
 on_roof = 1
 

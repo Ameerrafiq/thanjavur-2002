@@ -4,14 +4,14 @@ extends Node
 
 ## Per moment: sun height and direction in degrees, colours, and strengths. Between two moments everything blends.
 const MOMENTS: Array[Dictionary] = [
-	{"hour": 17.5, "height": 24.0, "side": 14.0, "sun": Color(1.0, 0.76, 0.48), "power": 2.7, "top": Color(0.10, 0.42, 0.78), "horizon": Color(1.0, 0.76, 0.48),
-		"cloud": Color(1.0, 0.80, 0.60), "haze": Color(1.0, 0.76, 0.50), "thick": 0.006, "bounce": 2.1, "sky": 1.0, "stars": 0.0, "bright": 0.92, "fill": 0.3, "disc": 1.0, "cloudy": 1.0},
-	{"hour": 18.2, "height": 9.0, "side": 9.0, "sun": Color(1.0, 0.62, 0.34), "power": 2.3, "top": Color(0.13, 0.25, 0.62), "horizon": Color(1.0, 0.71, 0.46),
+	{"hour": 17.5, "height": 24.0, "side": 14.0, "sun": Color(1.0, 0.82, 0.54), "power": 2.9, "top": Color(0.06, 0.46, 0.84), "horizon": Color(1.0, 0.80, 0.52),
+		"cloud": Color(1.0, 0.90, 0.78), "haze": Color(0.96, 0.82, 0.60), "thick": 0.006, "bounce": 2.1, "sky": 1.0, "stars": 0.0, "bright": 0.92, "fill": 0.3, "disc": 1.0, "cloudy": 1.0},
+	{"hour": 18.2, "height": 9.0, "side": 9.0, "sun": Color(1.0, 0.68, 0.38), "power": 2.4, "top": Color(0.13, 0.25, 0.62), "horizon": Color(1.0, 0.71, 0.46),
 		"cloud": Color(1.0, 0.58, 0.40), "haze": Color(0.96, 0.66, 0.46), "thick": 0.010, "bounce": 2.5, "sky": 0.9, "stars": 0.0, "bright": 1.2, "fill": 0.36, "disc": 1.0, "cloudy": 1.0},
-	{"hour": 18.7, "height": 2.0, "side": 6.0, "sun": Color(1.0, 0.50, 0.30), "power": 0.0, "top": Color(0.12, 0.22, 0.48), "horizon": Color(0.78, 0.60, 0.54),
-		"cloud": Color(0.74, 0.50, 0.54), "haze": Color(0.48, 0.42, 0.52), "thick": 0.012, "bounce": 3.2, "sky": 0.62, "stars": 0.12, "bright": 1.75, "fill": 0.34, "disc": 1.0, "cloudy": 1.0},
-	{"hour": 18.71, "height": 38.0, "side": -128.0, "sun": Color(0.55, 0.68, 1.0), "power": 0.0, "top": Color(0.12, 0.22, 0.48), "horizon": Color(0.78, 0.60, 0.54),
-		"cloud": Color(0.74, 0.50, 0.54), "haze": Color(0.48, 0.42, 0.52), "thick": 0.012, "bounce": 3.2, "sky": 0.62, "stars": 0.12, "bright": 1.75, "fill": 0.34, "disc": 1.0, "cloudy": 1.0},
+	{"hour": 18.7, "height": 2.0, "side": 6.0, "sun": Color(1.0, 0.50, 0.30), "power": 0.0, "top": Color(0.10, 0.25, 0.46), "horizon": Color(0.92, 0.66, 0.42),
+		"cloud": Color(0.92, 0.58, 0.44), "haze": Color(0.44, 0.46, 0.50), "thick": 0.012, "bounce": 3.2, "sky": 0.62, "stars": 0.12, "bright": 1.75, "fill": 0.34, "disc": 1.0, "cloudy": 1.0},
+	{"hour": 18.71, "height": 38.0, "side": -128.0, "sun": Color(0.55, 0.68, 1.0), "power": 0.0, "top": Color(0.10, 0.25, 0.46), "horizon": Color(0.92, 0.66, 0.42),
+		"cloud": Color(0.92, 0.58, 0.44), "haze": Color(0.44, 0.46, 0.50), "thick": 0.012, "bounce": 3.2, "sky": 0.62, "stars": 0.12, "bright": 1.75, "fill": 0.34, "disc": 1.0, "cloudy": 1.0},
 	{"hour": 19.4, "height": 44.0, "side": -132.0, "sun": Color(0.52, 0.66, 1.0), "power": 0.42, "top": Color(0.030, 0.050, 0.150), "horizon": Color(0.13, 0.14, 0.30),
 		"cloud": Color(0.17, 0.19, 0.36), "haze": Color(0.16, 0.19, 0.36), "thick": 0.010, "bounce": 1.5, "sky": 0.9, "stars": 0.8, "bright": 1.55, "fill": 0.13, "disc": 1.0, "cloudy": 0.8},
 	{"hour": 21.5, "height": 56.0, "side": -140.0, "sun": Color(0.50, 0.64, 1.0), "power": 0.38, "top": Color(0.016, 0.028, 0.095), "horizon": Color(0.065, 0.085, 0.20),

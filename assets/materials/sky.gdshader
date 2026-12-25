@@ -68,9 +68,9 @@ void sky() {
 		vec2 at = way.xz / (way.y + 0.16) * 1.15 + vec2(drift, drift * 0.3);
 		float shape = heap(at + 0.5 * heap(at * 1.7));
 		float toward = heap(at + 0.5 * heap(at * 1.7) + lamp.xz * 0.22);
-		float body = smoothstep(0.50, 0.70, shape);
-		float lit = clamp(0.55 + (shape - toward) * 5.0, 0.0, 1.0);
-		vec3 paint = mix(mix(top, cloud, 0.42) * 0.80, cloud * 1.12 + shine * 0.10, lit);
+		float body = smoothstep(0.50, 0.64, shape);
+		float lit = clamp(0.55 + (shape - toward) * 7.0, 0.0, 1.0);
+		vec3 paint = mix(mix(top, cloud, 0.50) * 0.84, cloud * 1.12 + shine * 0.10, lit);
 		color = mix(color, paint, body * smoothstep(0.01, 0.16, up) * 0.85 * cloudy);
 	} else {
 		color = mix(horizon, horizon * vec3(0.52, 0.46, 0.42), smoothstep(0.0, -0.25, way.y));

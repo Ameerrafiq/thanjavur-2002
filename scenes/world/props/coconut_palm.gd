@@ -39,8 +39,7 @@ func _ready() -> void:
 
 func _fronds(top: Vector3) -> void:
 	var kit := MeshKit.new()
-	var material: ShaderMaterial = Materials.leaves().duplicate()
-	material.set_shader_parameter("use_leaf", false)
+	var material: ShaderMaterial = Materials.plants().duplicate()
 	material.set_shader_parameter("middle", to_global(top - Vector3.UP * 1.5))
 	material.set_shader_parameter("roundness", 0.45)
 	material.set_shader_parameter("sway", 0.07)

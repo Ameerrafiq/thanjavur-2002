@@ -12,6 +12,8 @@ const BARK := Color(0.56, 0.51, 0.45)
 			_grow()
 ## A tree in the lane has a round seat. One in a yard has none, and its shadow, that nobody sees, is not drawn.
 @export var seat := true
+## With a colour, it is a flowering tree, such as a gulmohar: clouds of flowers on top of the crown.
+@export var blossom := Color(0, 0, 0, 0)
 
 var _random := RandomNumberGenerator.new()
 var _leaves: Array[Transform3D] = []
@@ -111,9 +113,42 @@ func _crown() -> void:
 		crown.set_instance_color(i, Color(light, light, light * 0.95))
 	var part := MultiMeshInstance3D.new()
 	part.multimesh = crown
-	if not seat:
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(part)
+	if blossom.a > 0.0:
+		_blossom(middle)
+	if seat or blossom.a > 0.0:
+		_shade()
+
+
+## The shadow comes from a fifth of the leaves, drawn larger. It looks the same on the ground and costs much less.
+func _shade() -> void:
+	var few := MultiMesh.new()
+	few.transform_format = MultiMesh.TRANSFORM_3D
+	few.mesh = Greenery._twig("leaf")
+	few.instance_count = _leaves.size() / 5
+	for i in few.instance_count:
+		few.set_instance_transform(i, _leaves[i * 5].scaled_local(Vector3.ONE * 9.0))
+	var part := MultiMeshInstance3D.new()
+	part.multimesh = few
+	var plain := StandardMaterial3D.new()
+	plain.cull_mode = BaseMaterial3D.CULL_DISABLED
+	part.material_override = plain
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	add_child(part)
+
+
+func _blossom(middle: Vector3) -> void:
+	var hedge := Greenery.Hedge.new()
+	for leaf in _leaves:
+		var out := (leaf.origin - middle).normalized()
+		if out.y < -0.1 or _random.randf() < 0.25:
+			continue
+		for i in 7:
+			var turn := Basis(Quaternion(Vector3.UP, (out + _any_way() * 0.5).normalized())) * Basis(Vector3.UP, _random.randf() * TAU)
+			hedge.flowers.append(Transform3D(turn * _random.randf_range(1.0, 1.8), leaf.origin + out * 0.25 + _any_way() * 0.34))
+			hedge.paints.append(blossom.lerp(blossom.lightened(0.35), _random.randf()).darkened(_random.randf() * 0.15))
+	hedge.commit(self, 90.0, false)
 
 
 func _seat(kit: MeshKit) -> void:

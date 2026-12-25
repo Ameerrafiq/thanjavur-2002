@@ -19,6 +19,11 @@ static func leaves() -> ShaderMaterial:
 	return _shader("leaves", {"leaf": "neem_leaves.png"})
 
 
+## The same leaves without a picture: each is its own small shape.
+static func plants() -> ShaderMaterial:
+	return _shader("plants", {})
+
+
 static func fields() -> ShaderMaterial:
 	return _shader("fields", {"earth": "earth_color.jpg", "bumps": "earth_normal.jpg"})
 

@@ -15,13 +15,13 @@ const LIME := Color(0.86, 0.82, 0.72)
 
 ## along, side, width, depth, floors, tint, shutters, seat, parapet, pillars, tiled porch, on the roof, creeper
 const HOUSES: Array[Array] = [
-	[6.6, 1, 6.4, 7.0, 1, Color(0.86, 0.60, 0.44), Color(0.20, 0.34, 0.40), Color(0.24, 0.34, 0.30), 0, 0, true, 0, 1],
+	[6.6, 1, 6.4, 7.0, 1, Color(0.86, 0.60, 0.44), Color(0.20, 0.34, 0.40), Color(0.24, 0.34, 0.30), 3, 0, true, 0, 1],
 	[14.2, 1, 6.6, 7.0, 2, Color(0.66, 0.76, 0.62), Color(0.40, 0.22, 0.15), Color(0.47, 0.20, 0.15), 1, 2, false, 1, 0],
 	[13.4, -1, 6.8, 7.4, 1, Color(0.58, 0.70, 0.78), Color(0.26, 0.24, 0.42), Color(0.47, 0.20, 0.15), 0, 0, true, 0, 2],
-	[21.0, -1, 6.2, 7.0, 2, Color(0.86, 0.56, 0.52), Color(0.22, 0.36, 0.34), Color(0.30, 0.30, 0.28), 2, 1, true, 1, 1],
+	[21.0, -1, 6.2, 7.0, 2, Color(0.86, 0.56, 0.52), Color(0.22, 0.36, 0.34), Color(0.30, 0.30, 0.28), 3, 1, true, 1, 1],
 	[36.6, -1, 6.6, 7.2, 1, Color(0.72, 0.66, 0.80), Color(0.34, 0.24, 0.18), Color(0.47, 0.20, 0.15), 1, 2, false, 2, 3],
 	[44.2, -1, 6.4, 7.0, 2, Color(0.92, 0.84, 0.66), Color(0.18, 0.34, 0.44), Color(0.20, 0.36, 0.34), 0, 0, true, 1, 1],
-	[52.0, -1, 6.8, 7.0, 1, Color(0.60, 0.74, 0.70), Color(0.42, 0.20, 0.16), Color(0.47, 0.20, 0.15), 2, 1, true, 0, 2],
+	[52.0, -1, 6.8, 7.0, 1, Color(0.60, 0.74, 0.70), Color(0.42, 0.20, 0.16), Color(0.47, 0.20, 0.15), 3, 1, true, 0, 2],
 	[59.8, -1, 6.4, 7.0, 2, Color(0.88, 0.66, 0.46), Color(0.24, 0.36, 0.26), Color(0.34, 0.24, 0.20), 1, 2, false, 2, 0],
 	[56.4, 1, 6.4, 6.4, 2, Color(0.62, 0.74, 0.84), Color(0.36, 0.20, 0.16), Color(0.47, 0.20, 0.15), 2, 1, true, 1, 1],
 ]
@@ -51,6 +51,7 @@ func _ready() -> void:
 	_pave(Rect2(2.4, 71.4, 15.0, 8.0), Rect2(), Color(0.60, 0.52, 0.45))
 	_gate()
 	_plants()
+	($StreetDetails as StreetDetails).hedges(houses())
 	_carts()
 	for at: Vector2 in [Vector2(10.3, 4.2), Vector2(25.0, -4.2), Vector2(48.4, 4.3), Vector2(64.6, -4.1)]:
 		var lamp: StreetLamp = (load("res://scenes/world/props/street_lamp.tscn") as PackedScene).instantiate()
@@ -214,6 +215,7 @@ func _plants() -> void:
 		palm.high = _random.randf_range(8.0, 11.5)
 		palm.position = place
 		add_child(palm)
+	_hedges()
 	# flowers over the walls of the two yards, and pots along them
 	var kit := MeshKit.new()
 	for line: PackedVector3Array in [
@@ -226,6 +228,37 @@ func _plants() -> void:
 		Greenery.pot_plant(kit, self, Transform3D(Basis(), Vector3(-20.9, 0.04, 38.5 + i * 2.7)), i % 3, _random)
 		Greenery.pot_plant(kit, self, Transform3D(Basis(), Vector3([2.5, 17.3][i % 2], 0.04, 72.4 + i * 1.25)), (i + 1) % 3, _random)
 	kit.commit(self)
+
+
+## Bushes along the bare walls of the street and the two yards. The gate, the shop and the houses stay free.
+func _hedges() -> void:
+	var street := {}
+	var along := 9.6
+	while along < 69.0:
+		along += _random.randf_range(0.7, 2.6)
+		var side := 1.0 if _random.randf() < 0.5 else -1.0
+		var busy := HOUSES.any(func(row: Array) -> bool: return row[1] == side and absf(row[0] - along) < row[2] / 2 + 0.5)
+		if busy or side > 0 and absf(along - GATE) < 2.6:
+			continue
+		var hedge: Greenery.Hedge = street.get_or_add(int(along / 14.0), Greenery.Hedge.new())
+		Greenery.bush(hedge, spot(along, side * (WALL - 0.28), _random.randf() * TAU), _random.randf_range(0.35, 1.05), _random.randi() % 4, _random)
+	for part: Greenery.Hedge in street.values():
+		part.commit(self)
+	var yards := Greenery.Hedge.new()
+	for i in 13:
+		Greenery.bush(yards, Transform3D(Basis(), Vector3(-20.6 + i * 1.22, 0.04, 53.4)), _random.randf_range(0.4, 1.0), _random.randi() % 4, _random)
+		if i < 7:
+			Greenery.bush(yards, Transform3D(Basis(), Vector3([2.6, 17.2][i % 2], 0.04, 72.0 + i * 1.1)), _random.randf_range(0.4, 0.9), 2, _random)
+	yards.commit(self, 60.0)
+	if Engine.is_editor_hint():
+		return
+	for place: Vector3 in [Vector3(CHURCH.x, 3.4, CHURCH.z - 3.0), Vector3(MOSQUE.x, 3.2, YARD.position.y + 2.0)]:  # lamps over both doors
+		var light := OmniLight3D.new()
+		light.position = place
+		light.light_color = Color(1.0, 0.80, 0.52)
+		light.omni_range = 9.0
+		light.set_script(preload("res://scenes/world/evening_light.gd"))
+		add_child(light)
 
 
 ## Handcarts with a canopy: snacks near the tree, and paper stars near the church.

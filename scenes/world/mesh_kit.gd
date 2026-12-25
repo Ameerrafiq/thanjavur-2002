@@ -3,6 +3,11 @@ extends RefCounted
 ## Builds rounded shapes and joins everything with the same material into one mesh.
 ## Use: make one, add shapes, then call commit().
 
+## Moves every point a little, so that a building looks made by hand. Takes and gives a Vector3.
+var bend: Callable
+## Makes the edges of all boxes rounder.
+var soft := 1.0
+
 var _tools: Dictionary = {}  # Material -> SurfaceTool
 
 
@@ -11,6 +16,10 @@ func box(material: Material, size: Vector3, at: Transform3D, color := Color.WHIT
 		cells := 0.0, wobble := 0.0) -> void:
 	var tool := _tool(material)
 	var half := size / 2
+	if bevel > 0.012:
+		bevel *= soft
+	if bend.is_valid() and cells == 0.0 and maxf(half.x, maxf(half.y, half.z)) > 0.55:
+		cells = 0.8  # long pieces have to follow the bend
 	bevel = minf(bevel, minf(half.x, minf(half.y, half.z)) * 0.98)
 	if bevel <= 0.005 and cells == 0.0:
 		_sharp_box(tool, half, at, color)
@@ -234,7 +243,7 @@ func _quad(tool: SurfaceTool, points: Array[Vector3], normals: Array[Vector3], u
 		tool.set_color(Color(color, inside[i]) if inside else color)
 		tool.set_normal(normals[i])
 		tool.set_uv(uvs[i])
-		tool.add_vertex(points[i])
+		tool.add_vertex(bend.call(points[i]) if bend.is_valid() else points[i])
 
 
 func _side(tool: SurfaceTool, from: Vector2, to: Vector2, z: float, depth: float, color: Color) -> void:

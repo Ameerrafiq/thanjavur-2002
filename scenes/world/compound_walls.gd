@@ -11,6 +11,8 @@ const RED := Color(0.62, 0.17, 0.12)
 
 func _ready() -> void:
 	var kit := MeshKit.new()
+	var random := RandomNumberGenerator.new()
+	random.seed = 90
 	for child in find_children("*", "CollisionShape3D", false, false):
 		var place := (child as CollisionShape3D).transform
 		var size := ((child as CollisionShape3D).shape as BoxShape3D).size
@@ -20,8 +22,23 @@ func _ready() -> void:
 		kit.box(Materials.plaster(), size, place, LIME, 0.03, 0.6, 0.012)
 		kit.box(Materials.plaster(), Vector3(size.x + (0.12 if size.x < 1.0 else 0.0), 0.10, size.z + (0.12 if size.z < 1.0 else 0.0)),
 			place * Transform3D(Basis(), Vector3(0, size.y / 2 + 0.03, 0)), COPING, 0.035, 0.6, 0.01)
+		if size.z > 2.0 and random.randf() < 0.5 and not _behind_house(place, size.z / 2):  # a creeper has climbed over
+			var line := PackedVector3Array()
+			for i in 4:
+				line.append(place * Vector3(random.randf_range(-0.12, 0.12), size.y / 2 + 0.10 + 0.10 * (i % 2), (i / 3.0 - 0.5) * size.z * 1.1))
+			Greenery.creeper(self, line, [Greenery.MAGENTA, Greenery.ORANGE, Greenery.WHITE][random.randi() % 3], random, 85, 0.34)
 	var part := kit.commit(self)
 	part.set_instance_shader_parameter("wall_top", 1.5)
+
+
+## Houses stand in front of most of the wall, and a creeper there would come out of their windows.
+func _behind_house(place: Transform3D, half: float) -> bool:
+	for house: TownHouse in get_parent().find_children("*", "TownHouse", true, false):
+		for end: float in [-half, 0.0, half]:
+			var at := house.transform.affine_inverse() * (place * Vector3(0, 0, end))
+			if absf(at.x) < house.width / 2 + 0.2 and at.z < 1.2 and at.z > -house.depth:
+				return true
+	return false
 
 
 func _temple_wall(kit: MeshKit, place: Transform3D, size: Vector3) -> void:

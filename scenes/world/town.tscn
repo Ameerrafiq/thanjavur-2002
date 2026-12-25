@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scenes/ui/top_game.gd" id="13"]
 [ext_resource type="Script" path="res://scenes/world/story/evening.gd" id="14"]
 [ext_resource type="Script" path="res://scenes/npcs/neighbours.gd" id="15"]
+[ext_resource type="Script" path="res://scenes/world/town.gd" id="16"]
 [ext_resource type="Shader" path="res://assets/materials/sky.gdshader" id="4"]
 [ext_resource type="Script" path="res://scenes/world/ground.gd" id="5"]
 
@@ -23,6 +24,13 @@ shader = ExtResource("4")
 sky_material = SubResource("SkyMaterial")
 process_mode = 2
 radiance_size = 2
+
+[sub_resource type="Gradient" id="Grade"]
+offsets = PackedFloat32Array(0, 0.22, 0.5, 0.78, 1)
+colors = PackedColorArray(0.0, 0.012, 0.028, 1, 0.200, 0.232, 0.240, 1, 0.495, 0.505, 0.480, 1, 0.795, 0.785, 0.735, 1, 1, 0.99, 0.95, 1)
+
+[sub_resource type="GradientTexture1D" id="GradeTexture"]
+gradient = SubResource("Grade")
 
 [sub_resource type="Environment" id="Environment"]
 background_mode = 2
@@ -41,8 +49,9 @@ ssao_radius = 0.8
 ssao_intensity = 2.0
 ssao_light_affect = 0.2
 adjustment_enabled = true
-adjustment_contrast = 1.02
-adjustment_saturation = 1.0
+adjustment_contrast = 1.04
+adjustment_saturation = 1.06
+adjustment_color_correction = SubResource("GradeTexture")
 volumetric_fog_enabled = true
 volumetric_fog_density = 0.006
 volumetric_fog_albedo = Color(1, 0.88, 0.72, 1)
@@ -64,6 +73,7 @@ fog_sky_affect = 0.2
 size = Vector3(400, 30, 400)
 
 [node name="Town" type="Node3D"]
+script = ExtResource("16")
 
 [node name="Daylight" type="Node" parent="."]
 script = ExtResource("3")

@@ -21,11 +21,16 @@ void fragment() {
 	color *= mix(0.72, 1.18, broad);
 	float wet = smoothstep(0.66, 0.76, broad * 0.5 + fine * 0.5);
 	color = mix(color, color * vec3(0.50, 0.47, 0.46), wet);  // damp spots, that shine a little
+	// grass and moss creep in from the walls, and in small islands on the way
+	float creeping = smoothstep(1.85, 2.75, abs(UV.x) + (broad - 0.5) * 2.2 + (fine - 0.5) * 0.7);
+	float blades = layered_noise(vec3(UV * vec2(30.0, 22.0), 6.0));
+	vec3 moss = mix(vec3(0.060, 0.088, 0.018), vec3(0.21, 0.23, 0.055), blades * 0.8 + 0.2 * fine);
+	color = mix(color, moss, creeping * smoothstep(0.28, 0.55, blades) * 0.85);
 	float pebbles = layered_noise(vec3(UV * 14.0, 1.0));
 	color *= mix(1.0, 0.62, smoothstep(2.9, 3.7, abs(UV.x)));  // dirt that gathers along the walls
 	NORMAL_MAP = texture(bumps, UV * 0.42).xyz;
 	NORMAL_MAP_DEPTH = mix(1.3, 0.7, middle);
-	ALBEDO = mix(vec3(dot(color, vec3(0.333))), color, 0.72) * vec3(1.16, 1.13, 1.06);
+	ALBEDO = mix(vec3(dot(color, vec3(0.333))), color, 0.80) * vec3(1.06, 1.08, 0.96);
 	NORMAL = bumped(NORMAL, VERTEX, pebbles * 0.006 * (1.0 - wet) * smoothstep(12.0, 4.0, -VERTEX.z));
 	ROUGHNESS = mix(0.86 + pebbles * 0.12, 0.42, wet);
 	SPECULAR = 0.2;

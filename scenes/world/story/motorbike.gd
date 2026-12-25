@@ -67,8 +67,8 @@ func _follow(delta: float) -> void:
 	var wanted := minf(SPEED, 0.35 + left * 0.9)
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player:  # never into the boy
-		var way := player.global_position - global_position
-		if way.length() < 5.2 and way.normalized().dot(global_basis.z) > 0.55:
+		var way := global_basis.inverse() * (player.global_position - global_position)
+		if way.z > 0.0 and way.z < 5.2 and absf(way.x) < 1.1:
 			wanted = 0.0
 	_speed = move_toward(_speed, wanted, delta * (4.0 if wanted > _speed else 7.0))
 	_along += _speed * delta

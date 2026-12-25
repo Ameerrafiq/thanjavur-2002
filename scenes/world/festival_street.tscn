@@ -30,4 +30,5 @@ home = false
 edge = 3.5
 from = 3.0
 to = 70.0
+bare = Vector2(2.4, 9.2)
 route = NodePath("../Route")

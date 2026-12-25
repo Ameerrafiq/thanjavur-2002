@@ -24,7 +24,7 @@ func _ready() -> void:
 		var frame := _frame(along, length)
 		for i in ACROSS + 1:
 			var x := lerpf(-half_width, half_width, float(i) / ACROSS)
-			var height := 0.012 + 0.022 * smoothstep(half_width * 0.48, half_width * 0.96, absf(x)) + 0.006 * sin(along * 1.9 + x * 2.3) * sin(along * 0.7 - x)
+			var height := 0.026 + 0.030 * smoothstep(half_width * 0.42, half_width * 0.96, absf(x)) + 0.010 * sin(along * 1.9 + x * 2.3) * sin(along * 0.7 - x)
 			tool.set_uv(Vector2(x * 3.75 / half_width, along))
 			tool.add_vertex(frame * Vector3(x, height, 0))
 	for row in rows:

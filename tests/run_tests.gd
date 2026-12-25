@@ -142,7 +142,7 @@ func _test_objects_block() -> void:
 		_release_all()
 		if _flat_distance(body.global_position) < 0.3:
 			passed.append(str(body.get_index()))
-	_check("T21 cannot walk through the %d objects in the street" % bodies.size(), bodies.size() == 15 and passed.is_empty(), [bodies.size(), passed])
+	_check("T21 cannot walk through the %d objects in the street" % bodies.size(), bodies.size() == 19 and passed.is_empty(), [bodies.size(), passed])
 
 
 func _test_doors_are_free() -> void:
@@ -200,6 +200,7 @@ func _test_look() -> void:
 	var code := ""
 	for file: String in ["surface", "plaster", "road", "leaves", "cloth", "water", "pool_floor"]:
 		code += (load("res://assets/materials/%s.gdshader" % file) as Shader).code
+	code += (load("res://assets/materials/leaves.gdshaderinc") as ShaderInclude).code
 	var missing: Array[String] = []
 	for part: String in ["layered_noise", "NORMAL_MAP", "ROUGHNESS", "BACKLIGHT", "RIM", "mirror", "net("]:
 		if not code.contains(part):

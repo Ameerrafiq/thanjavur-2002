@@ -15,8 +15,9 @@ const GRANITE := Color(0.50, 0.47, 0.43)
 const IRON := Color(0.16, 0.15, 0.15)
 const TILE_COLORS: Array[Color] = [Color(0.62, 0.30, 0.19), Color(0.55, 0.25, 0.16), Color(0.68, 0.37, 0.24), Color(0.46, 0.24, 0.18)]
 const SLOPE := 20.0
+const ROOF_SLOPE := 27.0
 
-enum Parapet { BALUSTERS, GRILLE, PLAIN }
+enum Parapet { BALUSTERS, GRILLE, PLAIN, TILED }  ## TILED is a big tiled roof with a ridge, in place of a terrace
 enum Pillars { TURNED_WOOD, ROUND_LIME, SQUARE }
 enum OnRoof { NOTHING, ANTENNA, WATER_TANK }
 enum Creeper { NONE, MAGENTA, ORANGE, WHITE }
@@ -51,12 +52,19 @@ enum Creeper { NONE, MAGENTA, ORANGE, WHITE }
 		creeper = value
 		_rebuild()
 
+## How far the walls and roof lines are out of straight. 0 for a house whose terrace is used.
+@export var crooked := 1.0
+
 var _random := RandomNumberGenerator.new()
+var _phase := Vector3.ZERO
 
 
 func _build() -> void:
 	_random.seed = hash(Vector3(position.x, width, position.z))
+	_phase = Vector3(_random.randf(), _random.randf(), _random.randf()) * TAU
 	var kit := MeshKit.new()
+	kit.bend = _handmade
+	kit.soft = 1.5
 	_walls(kit)
 	_roof_edge(kit)
 	_thinnai(kit)
@@ -64,6 +72,9 @@ func _build() -> void:
 	for level in floors:
 		for side: float in [-1.0, 1.0]:
 			_window(kit, Vector2(side * width * 0.32, level * FLOOR_HEIGHT + 1.02), level > 0)
+	if floors == 2 and _random.randf() < 0.7:
+		_balcony(kit)
+	_window_hoods(kit)
 	if tiled_porch:
 		_porch(kit)
 	else:
@@ -78,6 +89,19 @@ func _build() -> void:
 	_solid_walls()
 	_kolam()
 	_plants()
+
+
+## Nothing in an old house is quite straight: walls lean and swell a few centimetres, roof lines sag in the middle.
+func _handmade(point: Vector3) -> Vector3:
+	var up := smoothstep(0.4, 2.8, point.y) * crooked
+	if up <= 0.0:
+		return point
+	var share := clampf(2.0 * point.x / width, -1.0, 1.0)
+	var high := point.y / FLOOR_HEIGHT
+	return point + up * Vector3(
+		0.045 * high * sin(_phase.x) + 0.022 * sin(point.y * 1.3 + _phase.y),
+		-0.060 * (1.0 - share * share) * high + 0.035 * share * sin(_phase.z) + 0.018 * sin(point.x * 1.7 + _phase.y),
+		0.040 * sin(point.x * 0.9 + _phase.z) + 0.022 * sin(point.y * 1.1 + point.x * 0.5 + _phase.x))
 
 
 ## The roof can be stood on; its edges keep people from falling off.
@@ -112,10 +136,14 @@ func _walls(kit: MeshKit) -> void:
 func _roof_edge(kit: MeshKit) -> void:
 	var plaster := Materials.plaster()
 	var top := height()
-	for level in range(1, floors + 1):  # mouldings
+	for level in range(1, floors + (0 if parapet == Parapet.TILED else 1)):  # mouldings
 		var y := level * FLOOR_HEIGHT
 		kit.box(plaster, Vector3(width + 0.16, 0.09, 0.30), _at(0, y - 0.16, -0.04), LIME, 0.03)
 		kit.box(plaster, Vector3(width + 0.30, 0.12, 0.40), _at(0, y - 0.05, -0.04), LIME.darkened(0.06), 0.035, 0.7, 0.008)
+	if parapet == Parapet.TILED:
+		_big_roof(kit, top)
+		_rain_pipe(kit, top - 0.25)
+		return
 	for side: float in [-1.0, 1.0]:
 		kit.box(plaster, Vector3(0.16, PARAPET, depth), _at(side * (width / 2 - 0.08), top + PARAPET / 2, -depth / 2), tint, 0.03, 0.8, 0.012)
 	kit.box(plaster, Vector3(width, PARAPET, 0.16), _at(0, top + PARAPET / 2, -depth + 0.08), tint, 0.03, 0.8, 0.012)
@@ -129,10 +157,102 @@ func _roof_edge(kit: MeshKit) -> void:
 			kit.box(plaster, Vector3(width + 0.10, 0.09, 0.28), _at(0, top + PARAPET, -0.09), LIME, 0.035, 0.6, 0.01)
 			for side: float in [-1.0, 1.0]:  # stone spouts for the rain
 				kit.tube(plaster, PackedVector3Array([Vector3(side * width * 0.26, top + 0.12, 0.0), Vector3(side * width * 0.26, top + 0.08, 0.34)]), PackedFloat32Array([0.05]), GRANITE, 8)
-	# rain pipe with its brackets
+	_rain_pipe(kit, top)
+
+
+func _rain_pipe(kit: MeshKit, top: float) -> void:
 	var pipe_x := width / 2 - 0.36
 	kit.tube(Materials.iron(), PackedVector3Array([Vector3(pipe_x, top + 0.05, 0.02), Vector3(pipe_x, top - 0.25, 0.12), Vector3(pipe_x, 2.62, 0.09)]),
 		PackedFloat32Array([0.04]), Color(0.45, 0.42, 0.38), 10)
+
+
+## Country tiles from both sides up to a ridge, on rafters that stick out, with a plastered gable at each end.
+func _big_roof(kit: MeshKit, top: float) -> void:
+	var wood := Materials.wood()
+	var out := 0.50
+	var angle := deg_to_rad(ROOF_SLOPE)
+	var slope := Basis(Vector3.RIGHT, angle)
+	var reach := (depth / 2 + out) / cos(angle)
+	var ridge := top - 0.14 + (depth / 2 + out) * tan(angle)
+	for side: float in [0.0, 1.0]:
+		var turn := Transform3D() if side == 0.0 else Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -depth))
+		var eave := Vector3(0, top - 0.14, out)
+		var rafters := roundi(width / 0.62)
+		for i in rafters + 1:
+			var x := lerpf(-width / 2 + 0.05, width / 2 - 0.05, float(i) / rafters)
+			kit.box(wood, Vector3(0.07, 0.10, 1.1), turn * Transform3D(slope, eave + slope * Vector3(x, -0.02, -0.50)), DARK_TEAK, 0.012)
+		kit.box(wood, Vector3(width + 0.42, 0.03, reach), turn * Transform3D(slope, eave + slope * Vector3(0, 0.04, -reach / 2)), TEAK.darkened(0.45), 0.004)
+		kit.box(wood, Vector3(width + 0.46, 0.14, 0.035), turn * Transform3D(slope, eave + slope * Vector3(0, 0.03, 0.0)), TEAK.darkened(0.15), 0.013)
+		_tiles(slope, eave, reach, 1.45, width + 0.40, turn)
+	for side: float in [-1.0, 1.0]:  # gables, with a board along the roof edge and a round air hole
+		var x := side * (width / 2 - 0.01)
+		var peak := Vector3(x, ridge - 0.10, -depth / 2)
+		var front := Vector3(x, top - 0.02, -0.02)
+		var back := Vector3(x, top - 0.02, -depth + 0.02)
+		var middle := (front + back) / 2
+		for half: Array in [[middle, front, peak], [back, middle, peak]]:
+			var face: Array[Vector3] = [half[0], half[1], (half[1] as Vector3).lerp(half[2], 0.5) if half[1] == front else half[2], half[2] if half[1] == front else (half[0] as Vector3).lerp(half[2], 0.5)]
+			kit.quad(Materials.plaster(), face, tint)
+			face.reverse()
+			kit.quad(Materials.plaster(), face, tint)
+	var cap := PackedVector3Array()
+	for i in 13:
+		cap.append(Vector3(lerpf(-width / 2 - 0.24, width / 2 + 0.24, i / 12.0), ridge + 0.09, -depth / 2))
+	kit.tube(Materials.clay(), cap, PackedFloat32Array([0.13, 0.115]), Color(0.60, 0.30, 0.20), 10)
+	for side: float in [-1.0, 1.0]:
+		kit.lathe(Materials.clay(), PackedVector2Array([Vector2(0.10, 0.0), Vector2(0.12, 0.08), Vector2(0.05, 0.18), Vector2(0.07, 0.24), Vector2(0.0, 0.38)]), _at(side * (width / 2 + 0.14), ridge + 0.14, -depth / 2), Color(0.58, 0.28, 0.19), 12)
+
+
+## A small balcony upstairs, with a double door, turned wooden bars and something hung out to air.
+func _balcony(kit: MeshKit) -> void:
+	var wood := Materials.wood()
+	var y := FLOOR_HEIGHT + 0.06
+	var wide := 2.30
+	kit.box(Materials.plaster(), Vector3(wide + 0.10, 0.13, 0.98), _at(0, y, 0.48), LIME, 0.04)
+	for x: float in [-0.85, 0.0, 0.85]:
+		kit.box(wood, Vector3(0.10, 0.12, 0.75), _at(x, y - 0.12, 0.38), DARK_TEAK, 0.03)
+		kit.tube(wood, PackedVector3Array([Vector3(x, y - 0.50, 0.02), Vector3(x, y - 0.34, 0.26), Vector3(x, y - 0.18, 0.66)]), PackedFloat32Array([0.045, 0.05, 0.035]), DARK_TEAK, 8)
+	# door
+	for side: float in [-1.0, 1.0]:
+		kit.box(wood, Vector3(0.09, 2.0, 0.11), _at(side * 0.46, y + 1.05, 0.02), DARK_TEAK, 0.02)
+		kit.box(wood, Vector3(0.41, 1.95, 0.05), _at(side * 0.21, y + 1.03, 0.015), shutters, 0.012)
+		for row in 2:
+			kit.box(wood, Vector3(0.28, 0.72, 0.04), _at(side * 0.21, y + 0.52 + row * 0.92, 0.035), shutters.lightened(0.08), 0.018)
+	kit.box(wood, Vector3(1.12, 0.12, 0.16), _at(0, y + 2.08, 0.03), DARK_TEAK, 0.025)
+	# railing
+	var bar := PackedVector2Array([Vector2(0.022, 0.0), Vector2(0.030, 0.06), Vector2(0.018, 0.16), Vector2(0.034, 0.34), Vector2(0.018, 0.52), Vector2(0.030, 0.62), Vector2(0.022, 0.68)])
+	for i in 15:
+		kit.lathe(wood, bar, _at(lerpf(-wide / 2 + 0.06, wide / 2 - 0.06, i / 14.0), y + 0.07, 0.90), shutters.lightened(0.05), 8)
+	for side: float in [-1.0, 1.0]:
+		for i in 4:
+			kit.lathe(wood, bar, _at(side * (wide / 2 - 0.04), y + 0.07, 0.12 + i * 0.20), shutters.lightened(0.05), 8)
+		kit.box(wood, Vector3(0.08, 0.06, 0.90), _at(side * (wide / 2 - 0.04), y + 0.79, 0.46), DARK_TEAK, 0.022)
+	kit.box(wood, Vector3(wide + 0.06, 0.07, 0.10), _at(0, y + 0.79, 0.90), DARK_TEAK, 0.025)
+	var paint: Color = [Color(0.80, 0.30, 0.36), Color(0.94, 0.72, 0.28), Color(0.28, 0.52, 0.56), Color(0.88, 0.84, 0.74)][_random.randi() % 4]
+	var from := _random.randf_range(-0.9, 0.2)
+	for i in 6:  # cloth over the rail, in soft folds
+		for j in 4:
+			var spot := func(a: int, b: int) -> Vector3: return Vector3(from + a * 0.11, y + 0.835 - b * 0.15, 0.965 + 0.022 * sin(a * 1.9) * b * 0.5)
+			kit.quad(Materials.cloth(), [spot.call(i, j + 1), spot.call(i + 1, j + 1), spot.call(i + 1, j), spot.call(i, j)], paint if j < 3 else Color(0.86, 0.68, 0.28))
+
+
+## Plaster arches over the windows of about half of the houses.
+func _window_hoods(kit: MeshKit) -> void:
+	if _random.randf() < 0.45:
+		return
+	for level in floors:
+		if level > 0:
+			continue  # these have a sun shade
+		for side: float in [-1.0, 1.0]:
+			var foot := Vector2(side * width * 0.32, level * FLOOR_HEIGHT + 1.02 + WINDOW.y + 0.03)
+			var line := PackedVector3Array()
+			for i in 13:
+				var a := PI * (1.0 - i / 12.0)
+				line.append(Vector3(foot.x + cos(a) * (WINDOW.x / 2 + 0.10), foot.y + sin(a) * 0.24, 0.02))
+			kit.tube(Materials.plaster(), line, PackedFloat32Array([0.05]), LIME, 8)
+			kit.box(Materials.plaster(), Vector3(0.13, 0.20, 0.12), _at(foot.x, foot.y + 0.26, 0.03), LIME, 0.03)
+			for end: float in [-1.0, 1.0]:
+				kit.box(Materials.plaster(), Vector3(0.16, 0.12, 0.13), _at(foot.x + end * (WINDOW.x / 2 + 0.10), foot.y - 0.03, 0.03), LIME, 0.03)
 
 
 ## A low wall, turned balusters, a rail and a middle piece.
@@ -175,7 +295,7 @@ func _grille(kit: MeshKit, top: float) -> void:
 
 
 func _antenna(kit: MeshKit) -> void:
-	var foot := Vector3(_random.randf_range(-0.3, 0.3) * width, height(), -1.6)
+	var foot := Vector3(_random.randf_range(-0.3, 0.3) * width, height() + (0.9 if parapet == Parapet.TILED else 0.0), -1.6)
 	var steel := Color(0.62, 0.61, 0.58)
 	kit.tube(Materials.iron(), PackedVector3Array([foot, foot + Vector3(0.03, 2.9, 0)]), PackedFloat32Array([0.018]), Color(0.42, 0.38, 0.34), 6)
 	var turn := Basis(Vector3.UP, _random.randf_range(-0.7, 0.7))
@@ -343,16 +463,18 @@ func _concrete_porch(kit: MeshKit) -> void:
 
 
 ## Rows of half-round country tiles: hollow ones below, and covering ones over the seams.
-func _tiles(slope: Basis, eave: Vector3, reach: float) -> void:
+func _tiles(slope: Basis, eave: Vector3, reach: float, big := 1.0, wide := 0.0, turn := Transform3D()) -> void:
 	var spots: Array[Transform3D] = []
-	var columns := roundi((width + 0.12) / 0.15)
-	var rows := ceili(reach / 0.21)
+	wide = wide if wide > 0.0 else width
+	var columns := roundi((wide + 0.12) / (0.15 * big))
+	var rows := ceili(reach / (0.21 * big))
 	for column in columns:
-		var x := lerpf(-width / 2, width / 2, float(column) / (columns - 1))
+		var x := lerpf(-wide / 2, wide / 2, float(column) / (columns - 1))
 		for row in rows:
 			var jitter := Vector3(_random.randf_range(-0.008, 0.008), row * 0.004 + _random.randf_range(0, 0.008), _random.randf_range(-0.02, 0.012))
 			var twist := Basis(Vector3.UP, _random.randf_range(-0.05, 0.05))
-			spots.append(Transform3D(slope * twist, eave + slope * (Vector3(x, 0.075, 0.03 - row * 0.21) + jitter)))
+			var place := turn * Transform3D(slope * twist, eave + slope * (Vector3(x, 0.075, 0.03 - row * 0.21 * big) + jitter))
+			spots.append(Transform3D(place.basis * big, _handmade(place.origin)))
 	var tiles := MultiMesh.new()
 	tiles.transform_format = MultiMesh.TRANSFORM_3D
 	tiles.use_colors = true
@@ -393,7 +515,7 @@ func _plants() -> void:
 	for side: float in [-1.0, 1.0]:
 		if _random.randf() < 0.6:
 			Greenery.pot_plant(kit, self, _at(side * (width / 2 - 0.42), THINNAI_HEIGHT, 0.22), _random.randi() % 3, _random)
-	for i in 2:
+	for i in 2 if parapet != Parapet.TILED else 0:
 		if _random.randf() < 0.55:
 			Greenery.pot_plant(kit, self, _at(_random.randf_range(-0.42, 0.42) * width, height() + PARAPET + 0.03 if parapet == Parapet.PLAIN else height() + 0.02, -0.10 if parapet == Parapet.PLAIN else -0.45), _random.randi() % 3, _random)
 	kit.commit(self)
@@ -401,10 +523,10 @@ func _plants() -> void:
 		return
 	var side := -1.0 if _random.randf() < 0.5 else 1.0
 	var x := side * (width / 2 - 0.10)
-	var top := height() + PARAPET + 0.05
+	var top := height() + PARAPET + 0.05 if parapet != Parapet.TILED else height() + 0.30
 	var path := PackedVector3Array([Vector3(x, 0.05, THINNAI_DEPTH + 0.10), Vector3(x + 0.05, 1.3, THINNAI_DEPTH + 0.06), Vector3(x, 2.45, THINNAI_DEPTH + 0.14), Vector3(x - side * 0.1, 2.95, 0.45), Vector3(x, top - 0.6, 0.12)])
 	for i in 5:
-		path.append(Vector3(x - side * width * 0.17 * i, top + 0.06 * (i % 2), 0.0))
+		path.append(Vector3(x - side * width * 0.17 * i, top + 0.06 * (i % 2), 0.0 if parapet != Parapet.TILED else 0.30))
 	Greenery.creeper(self, path.slice(0, 3), [Greenery.MAGENTA, Greenery.ORANGE, Greenery.WHITE][creeper - 1], _random, 70, 0.13)
 	Greenery.creeper(self, path.slice(2), [Greenery.MAGENTA, Greenery.ORANGE, Greenery.WHITE][creeper - 1], _random, 95, 0.30)
 

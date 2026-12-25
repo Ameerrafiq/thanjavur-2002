@@ -63,7 +63,7 @@ func _next_throw() -> void:
 	_mark = 0.0
 	_holding = false
 	zone = Vector2([0.66, 0.78, 0.55][_throw - 1], [0.12, 0.09, 0.065][_throw - 1])
-	_text.text = "Throw %d of %d   ·   hold E to wind the string, let go in the green   ·   Q to stop" % [_throw, THROWS]
+	_text.text = "Throw %d of %d   ·   hold %s to wind the string, let go in the green   ·   %s to stop" % [_throw, THROWS, Settings.key_name("interact"), Settings.key_name("leave_game")]
 
 
 func _process(delta: float) -> void:

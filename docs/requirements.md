@@ -2,7 +2,7 @@
 
 **Goal:** a cozy third-person 3D game about one evening in Thanjavur in 2002, seen through the eyes of a 10-year-old boy. It should feel like walking through a warm, stylised animated film.
 **Users:** players on macOS and Windows, later through Steam. For now: me, on my Mac mini.
-**Out of scope for phase 1:** the bazaar and the main road, school, multiplayer, phones, realistic graphics, real shop names.
+**Out of scope for phase 1:** school, multiplayer, phones, realistic graphics, real shop names.
 
 ## Milestone 1: walk down Home Lane
 | ID | Requirement | Priority | State |
@@ -50,18 +50,21 @@ The aim is the charm of Kena with far more detail in every street. GTA 6 is made
 | R27 | Settings (Esc): language Tamil or English, sound, music, mouse, full screen; they are remembered. The English is simple, with a light accent, and imitates nobody | Must | Built |
 | R28 | Lips and faces follow the words: open, wide, round and closed mouths, smiles, raised brows, blinking, made with NVIDIA Audio2Face | Must | Built |
 | R29 | The people have a day of their own: they work, shop, pray, sit, talk to each other and go home, and can be talked to at every moment | Must | Planned |
-| R30 | Shape grammar: rules split a plain box into storeys, bays, pillars, niches and roofs, for the temple, the church, the mosque, shops and houses | Must | Planned |
-| R31 | Bazaar Street: shops with roller shutters, painted Tamil and English signs, awnings and tube lights | Must | Planned |
-| R32 | Temple stretch: striped walls, flower stalls, the *gopuram* from nearby, and the temple tank | Must | Planned |
-| R33 | Main road edge: bus shelter, bicycles, scooters, bakery and sweet shop, orange street lamps | Must | Planned |
-| R34 | Roof tiles, wood, stone and road have real texture maps (colour, bumps, roughness, shade in the joints), and repeated parts are drawn as copies (instancing) | Must | Planned |
-| R35 | Light shines through paper lanterns, cloth and leaves | Must | Planned |
+| R30 | Shape grammar: rules split a plain box into storeys, bays, pillars, niches and roofs, for the temple, the church, the mosque, shops and houses | Must | Partly: temple, tank hall and shops. Houses, church and mosque are still built the old way |
+| R31 | Bazaar Street: shops with roller shutters, painted Tamil and English signs, awnings and tube lights | Must | Built, but still without people |
+| R32 | Temple stretch: striped walls, flower stalls, the *gopuram* from nearby, and the temple tank | Must | Built, but still without people |
+| R33 | Main road edge: bus shelter, bicycles, scooters, bakery and sweet shop, orange street lamps | Must | Built, but still without people |
+| R34 | Roof tiles, wood, stone and road have real texture maps (colour, bumps, roughness, shade in the joints), and repeated parts are drawn as copies (instancing) | Must | Built |
+| R35 | Light shines through paper lanterns, cloth and leaves | Must | Partly: awnings, flags and leaves |
 | R36 | Soft shadows that get wider with distance, and dark corners (ambient occlusion), so nothing looks flat | Must | Planned |
-| R37 | You look into the water of the temple tank: it bends the picture (refraction), mirrors at a flat angle, and gets darker with depth | Must | Planned |
-| R38 | Wavy light moves over its floor (caustics), and koi swim in it and flee from splashes | Must | Planned |
+| R37 | You look into the water of the temple tank: it bends the picture (refraction), mirrors at a flat angle, and gets darker with depth | Must | Built |
+| R38 | Wavy light moves over its floor (caustics), and koi swim in it and flee from splashes | Must | Built |
 | R39 | Sunbeams, evening mist and falling petals | Should | Planned |
-| R40 | A cinematic finish: road with cracks, patches, puddles and tyre marks, towering clouds, film colours, focus and grain | Should | Planned |
-| R41 | 60 frames per second or more everywhere at 1920 x 1080, with all of the above | Must | Planned |
+| R40 | A cinematic finish: road with cracks, patches, puddles and tyre marks, towering clouds, film colours, focus and grain | Should | Partly: the asphalt road |
+| R41 | 60 frames per second or more everywhere at 1920 x 1080, with all of the above | Must | Built, measured in all five streets |
+| R42 | The game starts with a menu: New game, Continue, Settings, Quit game. The evening saves itself | Must | Built |
+| R43 | The settings show every key, and each can be changed | Must | Built |
+| R44 | A mystery in a small open world: see [the story](story.md) | Must | Proposed, waits for my decisions |
 
 The voices and Audio2Face are only needed to make new lines (0.5 GB, outside the project). The game itself holds the finished lines, 8 MB.
 
@@ -72,7 +75,7 @@ flowchart LR
   subgraph game["Thanjavur 2002"]
     move(["Walk, jog, sprint, jump"])
     look(["Look around"])
-    lane(["Explore two streets"])
+    lane(["Explore five streets"])
     talk(["Talk to family and neighbours"])
     shop(["Buy what is on Amma's list"])
     top(["Play pambaram"])

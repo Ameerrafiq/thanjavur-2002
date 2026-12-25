@@ -1,6 +1,6 @@
 # Architecture
 
-`town.tscn` is the whole game: light, sky, two streets, decorations, people, sound, the story and the boy. The clock (`TimeManager`) and the chosen festival (`Festivals`) tell the rest what to show. The keys move `Player`, relative to where `CameraRig` looks. `run.py` starts Godot and watches the memory from outside the game.
+`town.tscn` is the whole game: light, sky, five streets in a ring, decorations, people, sound, the story and the boy. The clock (`TimeManager`) and the chosen festival (`Festivals`) tell the rest what to show. The keys move `Player`, relative to where `CameraRig` looks. `run.py` starts Godot and watches the memory from outside the game.
 
 ## Components
 ```mermaid
@@ -75,7 +75,14 @@ flowchart LR
 | LooseThing | eight kinds of things with their own weight, grip and bounce | `scenes/world/loose_thing.gd` | Built |
 | FestivalDecor, Fireworks | lamps, garlands, lanterns, star, crib, tree, sparks; made when first chosen | `scenes/world/` | Built |
 | Daylight, EveningLight | sun, moon, sky and haze per moment; lamps that go on at dusk | `scenes/world/` | Built |
-| Greenery, Ground, Horizon | creepers and pots; the field; far houses and trees | `scenes/world/` | Built |
+| Street | what every new street needs: road, places along it, walls, lamps, paving | `scenes/world/street.gd` | Built |
+| TempleStreet, BazaarStreet, MainRoad | the three new streets; the alley back to Home Lane is part of MainRoad | `scenes/world/` | Built, no people yet |
+| ShapeGrammar, TempleParts | grows buildings from rules; the small temple parts | `scenes/world/shape_grammar.gd`, `props/temple_parts.gd` | Built |
+| Shop, Stall, Vehicles, Vimana | shops of 14 kinds, market stalls, bicycle, scooter, auto and bus, the great stone tower | `scenes/world/props/` | Built |
+| Water, TempleTank, Koi | clear water with a mirror, the tank with its steps, the fish | `scenes/world/props/` | Built |
+| StartMenu, SettingsMenu | the first screen; settings and keys | `scenes/ui/` | Built |
+| Settings, SavedGame | what the player chose, and the saved evening | `autoloads/` | Built |
+| Greenery, Ground, Horizon | creepers and pots; the field with a hole for the tank; far houses and trees | `scenes/world/` | Built |
 | Hud | time, festival and a short list of keys | `scenes/ui/hud.gd` | Built |
 | TimeManager, Festivals | the clock, and the chosen festival | `autoloads/` | Built |
 | Props | CoconutPalm, StreetLamp, Gopuram; the far water tank is still a grey box | `scenes/world/props/` | Built |

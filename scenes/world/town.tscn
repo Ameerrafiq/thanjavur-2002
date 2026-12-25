@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scenes/world/temple_street.gd" id="19"]
 [ext_resource type="Script" path="res://scenes/world/bazaar_street.gd" id="20"]
 [ext_resource type="Script" path="res://scenes/world/main_road.gd" id="21"]
+[ext_resource type="Script" path="res://scenes/ui/start_menu.gd" id="22"]
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("4")
@@ -171,3 +172,11 @@ street = NodePath("../FestivalStreet")
 script = ExtResource("17")
 home_lane = NodePath("../HomeLane")
 street = NodePath("../FestivalStreet")
+
+[node name="StartMenu" type="CanvasLayer" parent="." node_paths=PackedStringArray("player", "evening", "hud", "curtain", "settings")]
+script = ExtResource("22")
+player = NodePath("../Player")
+evening = NodePath("../Evening")
+hud = NodePath("../Hud")
+curtain = NodePath("../Curtain")
+settings = NodePath("../SettingsMenu")

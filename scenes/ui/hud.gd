@@ -2,16 +2,15 @@ class_name Hud
 extends CanvasLayer
 ## The time, what to do next, what [E] does here, and short thoughts. For a while also the keys.
 
-const HINT := "Click and move the mouse to look   ·   W A S D walk   ·   Shift run   ·   Space jump   ·   E talk or take   ·   L list   ·   F next festival   ·   T faster time   ·   Esc settings"
-
 @export var player: Player
 
 var _now := Paper.caption("", 17)
 var _goal := Paper.caption("", 21)
-var _hint := Paper.caption(HINT, 13)
+var _hint := Paper.caption("", 13)
 var _thought := Paper.caption("", 20)
 var _prompt := Paper.panel(Color(0.98, 0.93, 0.82, 0.92), 8, 20)
 var _prompt_text := Paper.label("", 19)
+var _key := Paper.label("", 17, Paper.CREAM)
 var _thinking: Tween
 
 
@@ -28,7 +27,7 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	var key := Paper.panel(Paper.RED, 3, 9)
-	key.add_child(Paper.label("  E  ", 17, Paper.CREAM))
+	key.add_child(_key)
 	row.add_child(key)
 	row.add_child(_prompt_text)
 	_prompt.add_child(row)
@@ -41,11 +40,22 @@ func _ready() -> void:
 	Festivals.changed.connect(func(_festival: Festivals.Festival) -> void: _show_now())
 	TimeManager.changed.connect(func(_hour: float) -> void: _show_now())
 	QuestManager.changed.connect(func(_step: QuestManager.Step) -> void: _show_goal())
+	Settings.changed.connect(_show_keys)
+	_show_keys()
 	_show_now()
 	_show_goal()
 	var fade := create_tween()
 	fade.tween_interval(24.0)
 	fade.tween_property(_hint, "modulate:a", 0.0, 2.0)
+
+
+## The keys as the player has set them.
+func _show_keys() -> void:
+	var key := Settings.key_name
+	_key.text = "  %s  " % key.call("interact")
+	_hint.text = "   ·   ".join(["Click and move the mouse to look", "%s %s %s %s walk" % ["move_forward", "move_left", "move_back", "move_right"].map(key),
+		key.call("sprint") + " run", key.call("jump") + " jump", key.call("interact") + " talk or take", key.call("show_list") + " list",
+		key.call("next_festival") + " next festival", key.call("fast_time") + " faster time", "Esc settings"])
 
 
 func think(text: String) -> void:

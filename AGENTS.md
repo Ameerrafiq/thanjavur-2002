@@ -3,7 +3,7 @@
 A cozy, nostalgic third-person 3D game set in Thanjavur, Tamil Nadu, in 2002, seen by a 10-year-old boy. For macOS and Windows (Steam).
 
 ## Test
-Everything, without a window, in about 20 seconds: `python3 -m unittest discover tests && python3 run.py test`
+Everything, without a window, in about 30 seconds: `python3 -m unittest discover tests && python3 run.py test`
 
 Pictures and frame rate, in a window that closes by itself: `python3 run.py shot` (saved in `build/`).
 
@@ -13,7 +13,7 @@ Pictures and frame rate, in a window that closes by itself: `python3 run.py shot
 
 ## Code
 - Godot 4.8, strongly typed GDScript, Forward+ renderer.
-- Small, separate systems that talk through signals. Autoloads go in `autoloads/`: `TimeManager`, `Festivals`, `QuestManager` and `EventBus`. A sound is asked for with `EventBus.play(name, place)`.
+- Small, separate systems that talk through signals. Autoloads go in `autoloads/`: `TimeManager`, `Festivals`, `QuestManager`, `Settings` and `EventBus`. A sound is asked for with `EventBus.play(name, place)`.
 - `PascalCase` for scenes, classes and nodes. `snake_case` for variables, functions and files.
 - One system at a time. Summarise a change to several files and wait for my yes before writing it.
 
@@ -35,11 +35,12 @@ Pictures and frame rate, in a window that closes by itself: `python3 run.py shot
 ## World
 - No straight grid: gentle bends, one or two floors with flat terraces, pastel walls, no two equal neighbours.
 - Every street has a tall landmark in sight: *gopuram*, banyan, water tank or bakery sign.
-- Built: Home Lane, and the festival street with mosque and church. Later: Bazaar Street, Temple Stretch, Main Road Edge.
+- Built, in a ring: Home Lane, temple street with tank, Bazaar Street, main road, alley, and the festival street with mosque and church. A new street extends `Street`, and gets its lines in `_in_town` of the tests.
 - Shop names are invented: *Mumbai Sweets*, *Dhivya Cakes*, *Metre Shop*.
 
 ## Documents
 - `docs/requirements.md`: what the game must do, per milestone
+- `docs/story.md`: the story, a proposal until I approve it
 - `docs/architecture.md`: scenes, scripts and how they work together
 - `docs/decisions.md`: choices and why
 - `docs/test-cases.md`: how each requirement is checked

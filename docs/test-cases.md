@@ -2,7 +2,7 @@
 
 Run with: `python3 -m unittest discover tests && python3 run.py test`. For T15 to T17: `python3 run.py shot`.
 
-T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's keys, without a window. They run in four parts at the same time, in about 20 seconds. Last run: 2026-12-25, on the Mac mini (M6).
+T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's keys, without a window. So do T76 to T85. They run in six parts at the same time, in about 30 seconds. Last run: 2026-12-25, on the Mac mini (M6).
 
 | ID | Requirement | Steps | Expected | Result |
 |---|---|---|---|---|
@@ -76,6 +76,17 @@ T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's ke
 | T73 | R26, R27 | Talk to Amma in both languages | Other recording, same English subtitle | Pass |
 | T74 | R28 | Look at her lips while she speaks | They move, and rest afterwards | Pass. Measured on all lines: the mouth opens together with the loudness of the voice, without delay |
 | T75 | R27 | Press Esc and change settings | Game stands still, music and mouse change at once | Pass |
+| T76 | R32 | Sprint and jump in 8 directions from 17 places in the temple street | Nobody gets out | Pass, after closing a gap in the wall and the back of the tower |
+| T77 | R32, R37 | Walk down the steps of the tank | He stops at the water | Pass |
+| T78 | R38 | Something falls next to the koi | They flee, and stay in the water | Pass |
+| T79 | R37 | A ball falls into the tank | Splash, and it floats | Pass |
+| T80 | R31, R33 | As T76, from 23 places in bazaar, main road and alley | Nobody gets out | Pass, after closing two gaps |
+| T81 | R31 to R33 | Walk once around the whole town | Home again, never stuck | Pass: 49 seconds of sprinting |
+| T82 | R43 | Open the page Controls | Every key is there | Pass |
+| T83 | R43 | Change a key, take a key that is in use, press Esc, go back to the first keys | Works at once, the two keys change places | Pass |
+| T84 | R42 | Open the start menu without a saved game | Clock and boy stand still, Continue is grey | Pass |
+| T85 | R42 | New game; then save and continue at each of the 7 steps | Everything stands where it was | Pass |
+| T86 | R41 | `python3 run.py shot`: all five streets, day and night, at double speed | Slowest 1% under 16.7 ms | Pass: 11.9 to 16.7 ms. The temple street at night is right at the limit |
 | T65 | R10 to R14 | Look at 19 pictures of the whole evening | Everything readable, faces visible, nothing in front of the camera | Pass, after moving the terrace camera out of the neem tree |
 | T66 | R8 | Sprint down both streets in a window of 1920 x 1080 with screen sync, by day and by night | No late frame | Pass: 101 to 103 on average, slowest 1% 14.4 to 15.4 ms, slowest frame 16.7 ms |
 | T67 | R24 | Measure each sound file | Not silent, not clipped, loops without a jump | Pass. Nobody has listened yet |

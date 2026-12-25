@@ -172,3 +172,23 @@
 - Voices: children are grown-up speakers played higher and slower. Nobody imitates a known person.
 - Exception to "only CC0": the voices need a credit. Look at the Tamil licence (CC BY-SA) again before selling the game.
 - Other options: NVIDIA's own voices, which have no Tamil, or voices from a paid service.
+
+## D29: Buildings grow from rules (shape grammar)
+- Date: 2026-12-25
+- Why: a rule splits a box into smaller boxes with names, such as storey, bay and window, until a part stands there. The tower of the temple, the great stone tower and 23 shops come from a few rules and a table, and no two are equal. Parts that come often, such as figures, bottles and books, are drawn as copies.
+- Other options: placing each building by hand, or bought models.
+
+## D30: The ground has a hole, and water is real depth
+- Date: 2026-12-25
+- Why: you can only look into water when there is something below it. The ground is four pieces around the temple tank. The water shader bends what lies below, takes away light with every metre, and mirrors at a flat angle.
+- Cost: the mirror draws the scene a second time, with 0.42 of the pixels, only when somebody is near.
+
+## D31: Inner resolution 66%, three layers of bounce light
+- Date: 2026-12-25
+- Why: the temple street at night took 19 ms at worst. MetalFX makes the picture full size again. The sun's shadows reach 60 m, and small copies throw none.
+- Measured: 19.0 to 16.7 ms at double speed.
+
+## D32: The evening saves itself
+- Date: 2026-12-25
+- Why: one file outside the project, written after every step of the story and when you leave. "Continue" sets the step up as if you had just reached it, so the file stays small: step, bag, time, festival and place.
+- Going to the start menu loads the town again (a few seconds), so nothing half finished stays behind.

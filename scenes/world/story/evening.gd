@@ -35,6 +35,10 @@ var _spin_time := 0.0
 var _parcel: Node3D
 var _sky := Camera3D.new()
 var _treats: Array[String] = []
+## While the start menu is open nothing is written down.
+var asleep := false
+var _loading := false
+var _started := false
 
 
 func _ready() -> void:
@@ -55,6 +59,60 @@ func _ready() -> void:
 	add_child(_sky)
 	TimeManager.changed.connect(_on_time)
 	begin()
+	QuestManager.changed.connect(func(_step: Step) -> void: keep())
+	QuestManager.item_taken.connect(func(_item: String) -> void: keep())
+
+
+## Writes down how far the evening is. The last scene is not kept: after it a new evening begins.
+func keep() -> void:
+	if asleep or _loading or QuestManager.step == Step.AMMA and not _started:
+		return
+	_started = true
+	if QuestManager.step == Step.DONE:
+		SavedGame.forget()
+		return
+	SavedGame.write({"step": QuestManager.step, "bag": QuestManager.bag, "hour": TimeManager.hour, "festival": Festivals.current,
+		"place": player.global_position if not player.locked else at_home(0.55, 0.05, 3.1)})
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
+		keep()
+
+
+## Goes on where the player left: every step is set up as if he had just reached it.
+func resume(saved: Dictionary) -> void:
+	_loading = true
+	begin()
+	curtain.clear()
+	Festivals.choose(saved["festival"])
+	QuestManager.bag.assign(saved["bag"])
+	var step: Step = saved["step"]
+	QuestManager.go_to(step)
+	TimeManager.set_hour(saved["hour"])
+	for item: String in shelves:
+		shelves[item].enabled = step == Step.SHOP and not item in QuestManager.bag
+		((shelves[item] as Interactable).get_parent() as Node3D).visible = step <= Step.SHOP and not item in QuestManager.bag
+	player.carry_bag(step in [Step.SHOP, Step.PAY, Step.HOME])
+	seat.enabled = step == Step.WAIT
+	if step >= Step.APPA:
+		bike.process_mode = Node.PROCESS_MODE_INHERIT
+		bike.show()
+		bike.global_transform = Transform3D(_house.global_basis * Basis(Vector3.UP, PI / 2), at_home(1.0, 0, 3.2))
+		_on_appa_home()
+		QuestManager.go_to(step)
+	if step >= Step.TERRACE:
+		_take_parcel()
+		door.enabled = true
+	if step == Step.SKY:
+		door.enabled = false
+		_set_table()
+		terrace.mat_place.enabled = true
+		_move_player(terrace.global_transform * terrace.arrival, terrace.global_basis * Vector3(0.90, 0, -0.42))
+	else:
+		_move_player(saved["place"] as Vector3 + Vector3.UP * 0.05, player.global_basis.z)
+	_loading = false
+	keep()
 
 
 ## The start of the evening: he stands in front of his house, and Amma waits at the door.
@@ -342,11 +400,16 @@ func _talk_appa(_who: Player) -> void:
 		await dialogue.talk(player, appa.model, "Appa", "appa/wash" if QuestManager.step == Step.TERRACE else "appa/roof")
 		return
 	await dialogue.talk(player, appa.model, "Appa", "appa/home")
+	_take_parcel()
+	QuestManager.go_to(Step.TERRACE)
+	door.enabled = true
+
+
+## Appa gives him the warm parcel.
+func _take_parcel() -> void:
 	appa.model.carries = false
 	player.model.carries = true
 	_hold(player.model, _parcel)
-	QuestManager.go_to(Step.TERRACE)
-	door.enabled = true
 
 
 # --- waiting on the thinnai
@@ -469,4 +532,4 @@ func _lie_down() -> void:
 	await curtain.light(1.5)
 	player.locked = false
 	terrace.mat_place.enabled = true
-	EventBus.thought.emit("You can walk around as long as you like. T starts the evening again at half past five.")
+	EventBus.thought.emit("You can walk around as long as you like. %s starts the evening again at half past five." % Settings.key_name("fast_time"))

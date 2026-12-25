@@ -28,13 +28,15 @@ func _ready() -> void:
 var _parts: Array[Array] = [
 	[_test_speeds, _test_movement_follows_camera, _test_jump, _test_thinnai, _test_walk_whole_lane, _test_cannot_leave, _test_camera_stays_out_of_walls, _test_camera_limits, _test_lane_is_varied, _test_light, _test_objects_block],
 	[_test_doors_are_free, _test_cannot_leave_festival_street, _test_walk_festival_street, _test_time, _test_look, _test_festivals, _test_physics, _test_pool, _test_feet, _test_keys],
-	[_test_story],
-	[_test_ways_of_the_story, _test_people, _test_sound, _test_trees, _test_voices, _test_settings]]
+	[_test_story, _test_tank],
+	[_test_ways_of_the_story, _test_people, _test_sound, _test_trees, _test_voices, _test_settings],
+	[_test_cannot_leave_temple_street, _test_walk_around, _test_keys_can_change, _test_continue],
+	[_test_cannot_leave_bazaar]]
 
 
 func _run() -> void:
 	var part := OS.get_cmdline_user_args()
-	for test: Callable in _parts[int(part[0])] if part else _parts[0] + _parts[1] + _parts[2] + _parts[3]:
+	for test: Callable in _parts[int(part[0])] if part else _parts[0] + _parts[1] + _parts[2] + _parts[3] + _parts[4] + _parts[5]:
 		await test.call()
 	print("%d failures" % _failures)
 	get_tree().quit(1 if _failures else 0)
@@ -170,7 +172,7 @@ func _test_time() -> void:
 	await _ticks(2)
 	var night := [sun.light_energy, sun.light_color.b > sun.light_color.r, lit.call()]
 	_check("T25 the sun is warm by day, the moon blue at night, and all %d lamps go on" % lamps.size(),
-		day[0] > 2.0 and day[1] and day[2] == 0 and night[0] < 0.6 and night[1] and night[2] == lamps.size() and lamps.size() == 9, [day, night])
+		day[0] > 2.0 and day[1] and day[2] == 0 and night[0] < 0.6 and night[1] and night[2] == lamps.size() and lamps.size() >= 13, [day, night])
 	# nothing may jump: compare the light at every minute with the minute before
 	var biggest := 0.0
 	var before := -1.0
@@ -198,11 +200,11 @@ func _test_look() -> void:
 	await _fresh_lane()
 	var air := (_lane.get_node("WorldEnvironment") as WorldEnvironment).environment
 	var code := ""
-	for file: String in ["surface", "plaster", "road", "leaves", "cloth", "water", "pool_floor"]:
+	for file: String in ["surface", "plaster", "road", "leaves", "cloth", "water", "pool_floor", "koi", "paper"]:
 		code += (load("res://assets/materials/%s.gdshader" % file) as Shader).code
 	code += (load("res://assets/materials/leaves.gdshaderinc") as ShaderInclude).code
 	var missing: Array[String] = []
-	for part: String in ["layered_noise", "NORMAL_MAP", "ROUGHNESS", "BACKLIGHT", "RIM", "mirror", "net("]:
+	for part: String in ["layered_noise", "NORMAL_MAP", "ROUGHNESS", "BACKLIGHT", "RIM", "mirror", "refract", "caustics("]:
 		if not code.contains(part):
 			missing.append(part)
 	_check("T28 ACES colours, ambient occlusion, soft shadows, fog, noise, bumps, roughness, light through leaves, rim, mirror, caustics",
@@ -243,12 +245,35 @@ func _follow(points: Array) -> bool:
 	return absf(_player.global_position.y - (points.back() as Vector3).y) < 0.3
 
 
-func _test_cannot_leave_festival_street() -> void:
-	await _fresh_lane()
-	var street: FestivalStreet = _lane.get_node("FestivalStreet")
-	var starts: Array[Vector3] = [Vector3(-18, 0, 39), Vector3(-18, 0, 52), Vector3(-6, 0, 52), Vector3(-4, 0, 38), Vector3(4, 0, 74), Vector3(16, 0, 74), Vector3(4, 0, 78.5), Vector3(16, 0, 78.5)]
-	for along in range(4, 70, 8):
-		starts.append(street.spot(along, 0).origin)
+## Every place where the boy may be. Each new street and yard adds its own line.
+func _in_town(at: Vector3) -> bool:
+	if at.y < -1.0 or at.y > 2.6:
+		return false
+	for street: Array in [["HomeLane", 3.7], ["FestivalStreet", 4.8], ["BazaarStreet", 5.9], ["MainRoad", 5.9]]:
+		var curve := (_lane.get_node(street[0] + "/Route") as Path3D).curve
+		var off := curve.sample_baked_with_rotation(curve.get_closest_offset(at)).affine_inverse() * at
+		if absf(off.x) < street[1] and absf(off.z) < 3.2 and at.y > -0.1:
+			return true
+	# yard of the mosque, yard of the church, temple street with its square, and the steps of the tank
+	for yard: Array in [[Rect2(-21.5, 33, 24.1, 21), -0.1], [Rect2(2, 69, 15.8, 12), -0.1], [Rect2(-35.6, -95, 87.4, 22.4), -0.1], [Rect2(1, -96.6, 6, 3), -0.1], [Rect2(53.4, 5, 12.2, 3.7), -0.1], [Rect2(38, -7.4, 30, 9), -0.1], [Rect2(36.3, -2.4, 2, 4), -0.1], [Rect2(-33.8, -107.8, 24, 18), -0.95]]:
+		if (yard[0] as Rect2).has_point(Vector2(at.x, at.z)) and at.y > yard[1]:
+			return true
+	# the shops of the bazaar, the gaps between them, and the alley
+	var bazaar: BazaarStreet = _lane.get_node("BazaarStreet")
+	for shop: Shop in _lane.find_children("*", "Shop", true, false):
+		var inside := shop.to_local(at)
+		if shop.sells != Shop.Kind.CLOSED and absf(inside.x) < shop.width / 2 and inside.z > -Shop.DEEP and inside.z < 1.0:
+			return true
+	for gap: Vector3 in bazaar.gaps:
+		var here := bazaar.spot(gap.x, 0).affine_inverse() * at
+		if here.x * gap.y > 4.0 and here.x * gap.y < 8.7 and absf(here.z) < gap.z + 0.3:
+			return true
+	var alley := (_lane.get_node("MainRoad/Alley") as Path3D).curve
+	return alley.get_closest_point(at).distance_to(Vector3(at.x, alley.get_closest_point(at).y, at.z)) < 2.3
+
+
+## Sprints and jumps from these places in eight directions. Returns where the boy came out of the town.
+func _try_to_leave(starts: Array[Vector3]) -> Array[Vector3]:
 	var escaped: Array[Vector3] = []
 	for from in starts:
 		for turn in 8:
@@ -263,16 +288,88 @@ func _test_cannot_leave_festival_street() -> void:
 					Input.action_release("jump")
 				await get_tree().physics_frame
 			_release_all()
-			var at := _player.global_position
-			var offset := street.route.curve.get_closest_offset(at)
-			var aside := absf((street.spot(offset, 0).affine_inverse() * at).x)
-			var in_street := aside < 4.8 and offset > 0.1
-			var in_home := at.z < 4.0 and absf(at.x) < 4.0
-			var in_yard := at.x > -21.5 and at.x < 2.6 and at.z > 33.0 and at.z < 54.0
-			var in_churchyard := at.x > 2.0 and at.x < 17.8 and at.z > 69.0 and at.z < 81.0
-			if at.y < -0.1 or at.y > 2.0 or not (in_street or in_home or in_yard or in_churchyard):
-				escaped.append(at)
-	_check("T30 cannot leave the new street and its yards (%d tries)" % (starts.size() * 8), escaped.is_empty(), escaped)
+			if not _in_town(_player.global_position):
+				escaped.append(_player.global_position)
+				print("   from ", from, " turn ", turn, " to ", _player.global_position)
+	return escaped
+
+
+func _test_cannot_leave() -> void:
+	await _fresh_lane()
+	var starts: Array[Vector3] = []
+	var curve := (_lane.get_node("HomeLane/Route") as Path3D).curve
+	for i in range(0, curve.point_count, 2):
+		starts.append(curve.get_point_position(i))
+	var escaped := await _try_to_leave(starts)
+	_check("T7 cannot leave the town from Home Lane (%d tries)" % (starts.size() * 8), escaped.is_empty(), escaped)
+
+
+func _test_cannot_leave_festival_street() -> void:
+	await _fresh_lane()
+	var street: FestivalStreet = _lane.get_node("FestivalStreet")
+	var starts: Array[Vector3] = [Vector3(-18, 0, 39), Vector3(-18, 0, 52), Vector3(-6, 0, 52), Vector3(-4, 0, 38), Vector3(4, 0, 74), Vector3(16, 0, 74), Vector3(4, 0, 78.5), Vector3(16, 0, 78.5)]
+	for along in range(4, 70, 8):
+		starts.append(street.spot(along, 0).origin)
+	var escaped := await _try_to_leave(starts)
+	_check("T30 cannot leave the town from the festival street and its yards (%d tries)" % (starts.size() * 8), escaped.is_empty(), escaped)
+
+
+func _test_cannot_leave_temple_street() -> void:
+	await _fresh_lane()
+	var starts: Array[Vector3] = [Vector3(-32, 0, -89), Vector3(-21, 0, -89), Vector3(-10.5, 0, -89), Vector3(-6, 0, -92.5), Vector3(4, 0, -92.5), Vector3(18, 0, -94), Vector3(38, 0, -92), Vector3(4.7, 0, -76)]
+	for along in range(3, 78, 9):
+		starts.append((_lane.get_node("TempleStreet") as Street).spot(along, 0).origin)
+	var escaped := await _try_to_leave(starts)
+	_check("T76 cannot leave the town from the temple street (%d tries)" % (starts.size() * 8), escaped.is_empty(), escaped)
+
+
+func _test_cannot_leave_bazaar() -> void:
+	await _fresh_lane()
+	var starts: Array[Vector3] = [Vector3(61, 0, 6.3), Vector3(55, 0, 7.5), Vector3(28, 0, 3.6), Vector3(16, 0, 3.2), Vector3(6, 0, 3.4)]
+	for name: String in ["BazaarStreet", "MainRoad"]:
+		var street: Street = _lane.get_node(name)
+		var along := 4.0
+		while along < street.length() - 3.0:
+			starts.append(street.spot(along, 0).origin)
+			along += 9.0
+	starts.append((_lane.get_node("BazaarStreet") as Street).spot(32.5, 5.4).origin)
+	starts.append((_lane.get_node("BazaarStreet") as Street).spot(31.0, -5.6).origin)
+	var escaped := await _try_to_leave(starts)
+	_check("T80 cannot leave the town from the bazaar, the main road and the alley (%d tries)" % (starts.size() * 8), escaped.is_empty(), escaped)
+
+
+## Once around: down Home Lane, along the temple, through the bazaar, the main road and the alley, and home.
+func _test_walk_around() -> void:
+	await _fresh_lane()
+	var way: Array[Vector3] = []
+	var home := (_lane.get_node("HomeLane/Route") as Path3D).curve
+	for i in home.point_count:
+		way.append(home.get_point_position(i))
+	way.append(Vector3(4.6, 0, -76.5))
+	for part: Array in [["TempleStreet", 39.0, 77.0], ["BazaarStreet", 2.0, 71.0], ["MainRoad", 58.0, 41.0]]:
+		var street: Street = _lane.get_node(part[0])
+		var steps := int(absf(part[2] - part[1]) / 6.0)
+		for i in steps + 1:
+			way.append(street.spot(lerpf(part[1], part[2], float(i) / steps), 0).origin)
+	for i in range(MainRoad.ALLEY.size() - 1, -1, -1):
+		way.append(MainRoad.ALLEY[i])
+	way.append(Vector3(0.0, 0, 0.5))
+	Input.action_press("move_forward")
+	Input.action_press("sprint")
+	var stuck: Array[Vector3] = []
+	var ticks := 0
+	for goal in way:
+		var left := 700
+		while _flat_distance(goal) > 0.7 and left > 0:
+			_look_at(goal)
+			await get_tree().physics_frame
+			left -= 1
+			ticks += 1
+		if left == 0:
+			stuck.append(goal)
+			break
+	_release_all()
+	_check("T81 walks once around the whole town and home again (%.0f seconds)" % (ticks / 60.0), stuck.is_empty(), stuck)
 
 
 func _test_festivals() -> void:
@@ -365,6 +462,45 @@ func _test_pool() -> void:
 	ball.queue_free()
 
 
+func _test_tank() -> void:
+	await _fresh_lane()
+	var tank: TempleTank = _lane.get_node("TempleStreet/Tank")
+	# down the steps to the water, and no further
+	_place(tank.global_position + Vector3(0, 0, tank.size.y / 2 + 1.5))
+	var deepest := 0.0
+	_look_at(tank.global_position)
+	Input.action_press("move_forward")
+	for i in 150:
+		await get_tree().physics_frame
+		deepest = minf(deepest, _player.global_position.y)
+	_release_all()
+	_check("T77 goes down the steps of the tank, and stops at the water", deepest < -0.5 and deepest > TempleTank.WATER - 0.02, deepest)
+	# a stone falls in: the koi near it flee
+	await _ticks(60)
+	var fish := tank.koi
+	var from := fish.global_transform * fish._at[0]
+	var before := fish._at.duplicate()
+	fish.flee(from)
+	await _ticks(60)
+	var nearer := 0
+	var fled := 0
+	for i in Koi.COUNT:
+		var far := (before[i] - before[0]).length()
+		if i > 0 and far < 2.5:
+			fled += int((fish._at[i] - before[0]).length() > far + 0.3)
+			nearer += 1
+	var dry := range(Koi.COUNT).filter(func(i: int) -> bool: return fish._at[i].y > -0.05 or absf(fish._at[i].x) > fish.area.x / 2 + 0.01)
+	_check("T78 koi flee from a splash, and stay in the water", (nearer == 0 or fled >= nearer * 0.6) and dry.is_empty() and (fish._at[0] - before[0]).length() > 0.3, [fled, nearer, dry])
+	# something that falls into the tank tells the koi
+	var told := [false]
+	tank.water.splashed.connect(func(_at: Vector3) -> void: told[0] = true)
+	var ball := LooseThing.make(LooseThing.Kind.FOOTBALL, Transform3D(Basis(), tank.global_position + Vector3(5, 1.5, 2)))
+	_lane.add_child(ball)
+	await _ticks(240)
+	_check("T79 a ball in the tank splashes, and floats", told[0] and absf(ball.global_position.y - tank.global_position.y - TempleTank.WATER) < 0.15, [told[0], ball.global_position.y])
+	ball.queue_free()
+
+
 func _test_walk_whole_lane() -> void:
 	await _fresh_lane()
 	var curve := (_lane.get_node("HomeLane/Route") as Path3D).curve
@@ -382,33 +518,6 @@ func _test_walk_whole_lane() -> void:
 			break
 	_release_all()
 	_check("T6 walks Home Lane from end to end (%.0f m)" % curve.get_baked_length(), stuck_at == -1, stuck_at)
-
-
-func _test_cannot_leave() -> void:
-	# Sprint and jump at the edge from everywhere, in every direction.
-	await _fresh_lane()
-	var curve := (_lane.get_node("HomeLane/Route") as Path3D).curve
-	var escaped: Array[Vector3] = []
-	for i in range(0, curve.point_count, 2):
-		for turn in 8:
-			_place(curve.get_point_position(i))
-			_rig.yaw = turn * TAU / 8
-			Input.action_press("move_forward")
-			Input.action_press("sprint")
-			for tick in 150:
-				if tick % 20 == 0:
-					Input.action_press("jump")
-				elif tick % 20 == 5:
-					Input.action_release("jump")
-				await get_tree().physics_frame
-			_release_all()
-			var at := _player.global_position
-			var near := curve.sample_baked_with_rotation(curve.get_closest_offset(at))
-			var off := near.affine_inverse() * at  # x is sideways, z is along the lane
-			var in_next_street := at.z > 1.5 and absf(at.x) < 4.8
-			if at.y < -0.1 or not in_next_street and (absf(off.x) > 3.7 or absf(off.z) > 3.2):
-				escaped.append(at)
-	_check("T7 cannot leave the lane", escaped.is_empty(), escaped)
 
 
 func _test_camera_stays_out_of_walls() -> void:
@@ -965,3 +1074,77 @@ func _test_settings() -> void:
 	Settings.choose("mouse", 1.0)
 	menu.close()
 	_check("T75 Esc stops the game and opens the settings; music and mouse speed change at once", stopped and quieter and is_equal_approx(turned, 0.5) and not get_tree().paused, [stopped, quieter, turned])
+
+
+func _test_keys_can_change() -> void:
+	await _fresh_lane()
+	var menu: SettingsMenu = _lane.get_node("SettingsMenu")
+	menu.open()
+	menu.show_page(1)
+	await _ticks(2)
+	var buttons := {}
+	for each: Button in menu.find_children("*", "Button", true, false):
+		if String(each.name) in Settings.KEYS:
+			buttons[String(each.name)] = each
+	_check("T82 the page Controls shows every key", buttons.size() == Settings.KEYS.size() and (buttons["jump"] as Button).text == "Space" and (buttons["interact"] as Button).text == "E",
+		buttons.values().map(func(b: Button) -> String: return b.text))
+	(buttons["interact"] as Button).pressed.emit()
+	var asks: String = (buttons["interact"] as Button).text
+	await _press(KEY_G)
+	(buttons["jump"] as Button).pressed.emit()
+	await _press(KEY_L)  # L belongs to the list: the two change places
+	var now := ["interact", "jump", "show_list"].map(func(action: String) -> int: return Settings.key_of(action))
+	(buttons["walk"] as Button).pressed.emit()
+	await _press(KEY_ESCAPE)  # Esc only stops waiting
+	var stays := menu.visible and Settings.key_of("walk") == KEY_CTRL
+	menu.close()
+	_key(KEY_G, true)
+	var works := Input.is_action_pressed("interact")
+	_key(KEY_G, false)
+	Settings.first_keys()
+	_check("T83 a key can be changed, a key that is taken changes places, and the first keys come back", asks == "press a key" and now == [KEY_G, KEY_L, KEY_SPACE] and stays and works
+		and Settings.key_of("interact") == KEY_E and Settings.key_of("jump") == KEY_SPACE, [asks, now, stays, works])
+
+
+## Every step of the evening is written down, and "Continue" sets everything up again.
+func _test_continue() -> void:
+	await _fresh_lane()
+	SavedGame.forget()
+	var menu: StartMenu = _lane.get_node("StartMenu")
+	var evening: Evening = _lane.get_node("Evening")
+	menu.open()
+	await _ticks(3)
+	_check("T84 the start menu stops the clock and holds the boy; without a saved game there is nothing to continue", menu.visible and _player.locked and not _clock.running and menu.go_on.disabled, "")
+	menu.new_game.pressed.emit()
+	await _ticks(130)
+	var started: bool = not menu.visible and not _player.locked and _clock.running and QuestManager.step == Step.AMMA
+	_clock.running = false
+	var wrong: Array[String] = []
+	var there := (_lane.get_node("HomeLane/Route") as Path3D).curve.sample_baked(12.0)
+	for step: Step in [Step.SHOP, Step.PAY, Step.HOME, Step.WAIT, Step.APPA, Step.TERRACE, Step.SKY]:
+		QuestManager.bag.assign(["Coriander"] if step == Step.SHOP else QuestManager.ITEMS)
+		_player.global_position = there
+		_clock.set_hour(19.25 if step < Step.APPA else 20.5)
+		QuestManager.go_to(step)
+		evening.keep()
+		var saved := SavedGame.read()
+		QuestManager.start()  # something else in between
+		evening.resume(saved)
+		await _ticks(8)
+		var fine: bool = QuestManager.step == step and QuestManager.bag.size() == (1 if step == Step.SHOP else 3) and absf(_clock.hour - (19.25 if step < Step.APPA else 20.5)) < 0.01
+		match step:
+			Step.SHOP:
+				fine = fine and evening.shelves["Milk packet"].enabled and not evening.shelves["Coriander"].enabled and _flat_distance(there) < 0.5
+			Step.WAIT:
+				fine = fine and evening.seat.enabled and not evening.appa.visible
+			Step.APPA:
+				fine = fine and evening.appa.visible and evening.appa.model.carries and evening.bike.visible
+			Step.TERRACE:
+				fine = fine and evening.door.enabled and _player.model.carries
+			Step.SKY:
+				fine = fine and evening.terrace.mat_place.enabled and evening.terrace.plates.visible and _player.global_position.y > 2.5
+		if not fine:
+			wrong.append(Step.keys()[step])
+	_check("T85 New game starts, and Continue sets up every step of the evening again", started and wrong.is_empty(), [started, wrong])
+	SavedGame.forget()
+	evening.begin()

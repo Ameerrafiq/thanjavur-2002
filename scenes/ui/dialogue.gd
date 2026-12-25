@@ -14,7 +14,7 @@ var _box := Paper.panel(Color(0.98, 0.93, 0.82, 0.95), 22, 18)
 var _name := Paper.label("", 19, Paper.RED, Paper.serif())
 var _tamil := Paper.label("", 18, Paper.INK.lightened(0.28), Paper.tamil())
 var _text := Paper.label("", 23)
-var _more := Paper.label("E  ▸", 16, Paper.RED)
+var _more := Paper.label("", 16, Paper.RED)
 var _shown := 0.0
 var _on_me := false
 var _voice := AudioStreamPlayer.new()
@@ -158,6 +158,7 @@ func _process(delta: float) -> void:
 			face[i] = maxf(0.0, face[i] - (0.09 if PersonModel.FACE[i].begins_with("brow") else 0.0)) * LIPS
 		_speaker.speech = face
 		_speaker.talking = _spoken < _line.sound.get_length()
+	_more.text = Settings.key_name("interact") + "  ▸"
 	_more.modulate.a = 1.0 if _shown >= _text.text.length() else 0.25
 
 

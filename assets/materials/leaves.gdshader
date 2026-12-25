@@ -20,6 +20,11 @@ void vertex() {
 }
 
 void fragment() {
+	// leaves right in front of the camera make place, as a grid of dots that gets finer
+	float far = smoothstep(0.7, 3.4, -VERTEX.z);
+	if (far < fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.0671, 0.00584))))) {
+		discard;
+	}
 	vec3 color = pow(COLOR.rgb, vec3(2.2));
 	if (use_leaf) {
 		vec4 picture = texture(leaf, UV);

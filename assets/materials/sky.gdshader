@@ -6,6 +6,8 @@ uniform vec3 horizon : source_color = vec3(0.98, 0.7, 0.42);
 uniform vec3 cloud : source_color = vec3(1.0, 0.8, 0.6);
 uniform float stars = 0.0;
 uniform float drift = 0.0;
+uniform float disc = 1.0;    // 0 hides the moon, for the night of stars
+uniform float cloudy = 1.0;
 
 float grain(vec2 at) {
 	vec3 p = fract(vec3(at.xyx) * 0.1031);
@@ -38,7 +40,7 @@ void sky() {
 	vec3 lamp = LIGHT0_ENABLED ? LIGHT0_DIRECTION : vec3(0.0, -1.0, 0.0);
 	vec3 shine = LIGHT0_COLOR * min(LIGHT0_ENERGY, 1.5);
 	float near_sun = max(dot(way, lamp), 0.0);
-	color += shine * (pow(near_sun, 8.0) * 0.16 + pow(near_sun, 90.0) * 0.45);
+	color += shine * (pow(near_sun, 8.0) * 0.16 + pow(near_sun, 90.0) * 0.45) * mix(0.12, 1.0, disc);
 	if (!AT_CUBEMAP_PASS) {
 		if (stars > 0.01 && way.y > 0.0) {
 			vec2 at = way.xz / (way.y + 0.35) * 95.0;
@@ -49,9 +51,18 @@ void sky() {
 			float milky = exp(-band * band * 26.0);
 			float dusty = heap(way.xz * 5.0 + way.y * 3.0);
 			color += vec3(0.80, 0.88, 1.0) * smoothstep(0.17, 0.02, dot_size) * step(0.93 - 0.17 * milky, own) * (0.12 + 1.9 * pow(fract(own * 57.0), 3.0)) * stars * smoothstep(0.02, 0.2, up);
-			color += mix(vec3(0.10, 0.11, 0.20), vec3(0.26, 0.20, 0.24), dusty) * milky * smoothstep(0.30, 0.75, dusty) * stars * 0.9;
+			// the Milky Way: a bright heart, a softer veil, dark dust in the middle, and very many faint stars
+			float veil = exp(-band * band * 11.0);
+			float heart = exp(-band * band * 60.0);
+			float along = dot(way, normalize(vec3(-0.62, 0.35, -0.70)));
+			float dust = smoothstep(0.42, 0.62, heap(vec2(along * 7.0, band * 16.0) + 4.0 + dusty)) * exp(-pow((band + 0.02 + 0.05 * dusty) * 9.0, 2.0));
+			vec3 river = mix(vec3(0.20, 0.24, 0.42), vec3(0.62, 0.46, 0.44), heart * (0.5 + dusty)) * (veil * 0.30 + heart * 0.75) * smoothstep(0.18, 0.72, dusty) * (1.0 - 0.82 * dust);
+			color += river * stars * mix(1.6, 0.55, cloudy);
+			vec2 tiny = way.xz / (way.y + 0.35) * 260.0;
+			vec2 spot = floor(tiny);
+			color += vec3(0.75, 0.82, 1.0) * smoothstep(0.35, 0.05, length(fract(tiny) - 0.5)) * step(0.90 - 0.30 * milky, grain(spot + 3.0)) * grain(spot + 31.0) * 0.45 * stars * mix(1.0, 0.25, cloudy) * smoothstep(0.05, 0.3, up);
 		}
-		color += shine * smoothstep(0.99935, 0.99955, near_sun) * 5.0;
+		color += shine * smoothstep(0.99935, 0.99955, near_sun) * 5.0 * disc;
 	}
 	if (way.y > 0.0) {
 		vec2 at = way.xz / (way.y + 0.16) * 1.15 + vec2(drift, drift * 0.3);
@@ -60,7 +71,7 @@ void sky() {
 		float body = smoothstep(0.50, 0.70, shape);
 		float lit = clamp(0.55 + (shape - toward) * 5.0, 0.0, 1.0);
 		vec3 paint = mix(mix(top, cloud, 0.42) * 0.80, cloud * 1.12 + shine * 0.10, lit);
-		color = mix(color, paint, body * smoothstep(0.01, 0.16, up) * 0.85);
+		color = mix(color, paint, body * smoothstep(0.01, 0.16, up) * 0.85 * cloudy);
 	} else {
 		color = mix(horizon, horizon * vec3(0.52, 0.46, 0.42), smoothstep(0.0, -0.25, way.y));
 	}

@@ -4,13 +4,15 @@ extends Node
 
 const TOWN := "res://scenes/world/town.tscn"
 const WORLD_LAYER := 1
+## The start of Home Lane. The story itself starts in front of the boy's house.
+const START := Vector3(0.0031, 0.05, -1.5)
+const Step := QuestManager.Step
 
 var _failures := 0
 var _lane: Node3D
 var _player: Player
 var _rig: CameraRig
 var _camera: Camera3D
-var _start: Transform3D
 var _clock: Node
 var _festivals: Node
 
@@ -22,15 +24,17 @@ func _ready() -> void:
 	_run.call_deferred()
 
 
-## Two halves that do not need each other. run.py starts them at the same time.
-var _halves: Array[Array] = [
+## Parts that do not need each other. run.py starts them at the same time.
+var _parts: Array[Array] = [
 	[_test_speeds, _test_movement_follows_camera, _test_jump, _test_thinnai, _test_walk_whole_lane, _test_cannot_leave, _test_camera_stays_out_of_walls, _test_camera_limits, _test_lane_is_varied, _test_light, _test_objects_block],
-	[_test_doors_are_free, _test_cannot_leave_festival_street, _test_walk_festival_street, _test_time, _test_look, _test_festivals, _test_physics, _test_pool, _test_feet, _test_keys]]
+	[_test_doors_are_free, _test_cannot_leave_festival_street, _test_walk_festival_street, _test_time, _test_look, _test_festivals, _test_physics, _test_pool, _test_feet, _test_keys],
+	[_test_story],
+	[_test_ways_of_the_story, _test_people]]
 
 
 func _run() -> void:
-	var half := OS.get_cmdline_user_args()
-	for test: Callable in _halves[int(half[0])] if half else _halves[0] + _halves[1]:
+	var part := OS.get_cmdline_user_args()
+	for test: Callable in _parts[int(part[0])] if part else _parts[0] + _parts[1] + _parts[2] + _parts[3]:
 		await test.call()
 	print("%d failures" % _failures)
 	get_tree().quit(1 if _failures else 0)
@@ -218,7 +222,7 @@ func _test_walk_festival_street() -> void:
 	ways["into the mosque"].append_array([street.spot(FestivalStreet.GATE, 1.0).origin, street.spot(FestivalStreet.GATE, 7.0).origin,
 		Vector3(-6.0, 0, 39.0), Vector3(-11.6, 0, 38.0), street.mosque.to_global(Vector3(1.5, 0.18, -1.3))])
 	for name: String in ways:
-		_place(_start.origin)
+		_place(START)
 		_check("T29 walks from Home Lane " + name, await _follow(ways[name]), _player.global_position)
 
 
@@ -299,7 +303,7 @@ func _test_physics() -> void:
 	for kind: LooseThing.Kind in [LooseThing.Kind.FOOTBALL, LooseThing.Kind.CRATE]:
 		var thing := LooseThing.make(kind, Transform3D(Basis(), Vector3(0.03, 0.25, -4.0)))
 		_lane.add_child(thing)
-		_place(_start.origin)
+		_place(START)
 		await _ticks(40)
 		var from := thing.global_position
 		_look_at(from)
@@ -486,7 +490,7 @@ func _test_light() -> void:
 func _test_keys() -> void:
 	var wrong: Array[String] = []
 	var keys := {KEY_W: "move_forward", KEY_S: "move_back", KEY_A: "move_left", KEY_D: "move_right",
-		KEY_SHIFT: "sprint", KEY_CTRL: "walk", KEY_SPACE: "jump", KEY_T: "fast_time", KEY_F: "next_festival"}
+		KEY_SHIFT: "sprint", KEY_CTRL: "walk", KEY_SPACE: "jump", KEY_T: "fast_time", KEY_F: "next_festival", KEY_E: "interact", KEY_L: "show_list", KEY_Q: "leave_game"}
 	var festivals := get_tree().root.get_node("Festivals")
 	var festival_before: int = festivals.current
 	_clock.set_hour(_clock.START)
@@ -509,6 +513,257 @@ func _test_keys() -> void:
 	_check("T13 the real keys do what the README says", wrong.is_empty(), wrong)
 
 
+# --- the story
+
+## Plays the whole evening with the real keys, walking every metre himself, with everybody in the street.
+func _test_story() -> void:
+	await _fresh_lane()
+	_people(true)
+	var evening: Evening = _lane.get_node("Evening")
+	var talk: Dialogue = _lane.get_node("Dialogue")
+	var list: GroceryList = _lane.get_node("GroceryList")
+	var interactor: Interactor = _player.get_node("Interactor")
+	evening.begin()
+	await _ticks(20)
+	var lane := (_lane.get_node("HomeLane/Route") as Path3D).curve
+	await _walk_to(evening.amma.global_position, 1.3)
+	_check("T37 near Amma, [E] offers to talk to her", interactor.target == evening.amma.talk_place, interactor.target)
+	await _press(KEY_E)
+	var moved := _player.global_position
+	Input.action_press("move_forward")
+	await _ticks(30)
+	_release_all()
+	_check("T38 [E] starts the talk, and he stands still meanwhile", talk.open and _player.global_position.distance_to(moved) < 0.1, [talk.open, moved])
+	await _talk_through()
+	_check("T39 Amma's list opens, and L shows and hides it", QuestManager.step == Step.SHOP and list.is_open() and not await _toggled(list) and await _toggled(list), QuestManager.step)
+	var to_shop: Array = []
+	for along in range(44, 1, -4):
+		to_shop.append(lane.sample_baked(along))
+	var arrived := await _walk_along(to_shop, 1.0)
+	var front: Transform3D = evening.shop.global_transform
+	await _walk_to(front * Vector3(0, 0, 2.4), 0.5)
+	for item: String in evening.shelves:
+		await _walk_to((evening.shelves[item] as Interactable).global_position, 1.15)
+		await _press(KEY_E)
+		await _ticks(80)
+	_check("T40 walks to the maligai kadai and takes all three things from the shelves", arrived and QuestManager.bag.size() == 3 and QuestManager.step == Step.PAY, [arrived, QuestManager.bag])
+	await _walk_to(front * Vector3(-0.45, 0, 1.5), 0.35)
+	_look_at(evening.annachi.global_position)
+	_player.face(evening.annachi.global_position)
+	await _ticks(30)
+	await _press(KEY_E)
+	await _talk_through()
+	_check("T41 pays Annachi", QuestManager.step == Step.HOME, [QuestManager.step, _player.global_position])
+	to_shop.reverse()
+	arrived = await _walk_along(to_shop, 1.0)
+	await _walk_to(evening.amma.global_position, 1.3)
+	await _press(KEY_E)
+	await _talk_through()
+	await _ticks(60 * 8)
+	_check("T42 brings the bag home, and dusk falls", arrived and QuestManager.step == Step.WAIT and TimeManager.hour > 18.6, [arrived, QuestManager.step, TimeManager.hour])
+	evening.seat.use(_player)  # which of two near places [E] takes is checked by hand
+	await _ticks(60)
+	var sits := _player.model.pose == PersonModel.Pose.SIT and _player.locked
+	var nearest := INF
+	for i in 60 * 60:
+		await get_tree().physics_frame
+		if evening.bike.riding:
+			for who: Townsperson in _lane.find_children("*", "Townsperson", true, false):
+				if who.visible:
+					nearest = minf(nearest, who.global_position.distance_to(evening.bike.global_position))
+		if QuestManager.step == Step.APPA:
+			break
+	await _ticks(60)
+	_check("T43 sits on the thinnai until Appa comes at eight, headlight on, without hitting anybody", sits and QuestManager.step == Step.APPA and evening.appa.visible
+		and not _player.locked and TimeManager.hour >= 20.0 and nearest > 0.55, [sits, QuestManager.step, nearest, TimeManager.hour])
+	await _walk_to(evening.appa.global_position, 1.3)
+	_player.face(evening.appa.global_position)
+	await _ticks(30)
+	await _press(KEY_E)
+	await _talk_through()
+	_check("T44 gets the warm parotta parcel from Appa", QuestManager.step == Step.TERRACE and _player.model.carries and evening.door.enabled, [QuestManager.step, interactor.target])
+	evening.door.use(_player)
+	await _ticks(120)
+	var roof := evening.terrace.global_position.y
+	_check("T45 the family eats on the terrace", QuestManager.step == Step.SKY and absf(_player.global_position.y - roof) < 0.2 and evening.terrace.plates.visible
+		and evening.amma.global_position.y > roof - 0.1 and evening.appa.global_position.y > roof - 0.1, [QuestManager.step, _player.global_position])
+	var fell := 0
+	for turn in 8:
+		_place(evening.terrace.global_transform * evening.terrace.arrival)
+		_rig.yaw = turn * TAU / 8
+		Input.action_press("sprint")
+		Input.action_press("move_forward")
+		for tick in 120:
+			if tick % 20 == 0:
+				Input.action_press("jump")
+			elif tick % 20 == 5:
+				Input.action_release("jump")
+			await get_tree().physics_frame
+		_release_all()
+		await _ticks(30)
+		if _player.global_position.y < roof - 0.1:
+			fell += 1
+	_check("T46 cannot fall off the terrace", fell == 0, fell)
+	evening.terrace.mat_place.use(_player)
+	await _ticks(60 * 14)
+	var camera := get_viewport().get_camera_3d()
+	_check("T47 lies on the paai and looks up at the sky at 9:30", _player.model.pose == PersonModel.Pose.LIE and -camera.global_basis.z.y > 0.85 and TimeManager.hour >= Evening.STARS, [camera.name, -camera.global_basis.z])
+	for i in 60 * 60:
+		await get_tree().physics_frame
+		if QuestManager.step == Step.DONE and not _player.locked:
+			break
+	await _ticks(10)
+	_check("T48 after the last words he can walk around again", QuestManager.step == Step.DONE and _player.model.pose == PersonModel.Pose.STAND and get_viewport().get_camera_3d() == _camera, QuestManager.step)
+	TimeManager.set_hour(TimeManager.END)
+	await _press(KEY_T)
+	await _ticks(20)
+	_check("T49 T starts the whole evening again", QuestManager.step == Step.AMMA and QuestManager.bag.is_empty() and TimeManager.hour < 17.6 and not evening.appa.visible
+		and evening.amma.global_position.y < 0.5 and _player.global_position.y < 0.5, [QuestManager.step, TimeManager.hour, _player.global_position])
+
+
+func _test_ways_of_the_story() -> void:
+	await _fresh_lane()
+	_people(true)
+	var evening: Evening = _lane.get_node("Evening")
+	var game: TopGame = _lane.get_node("TopGame")
+	_check("T50 before Amma gives the list there is nothing to take", evening.shelves.values().all(func(item: Interactable) -> bool: return not item.enabled), "")
+	# the top game
+	game.zone = Vector2(0.7, 0.1)
+	_check("T51 the top spins best in the green part", game.judge(0.7) == 1.0 and game.judge(0.62) > game.judge(0.5) and game.judge(0.1) == 0.0, [game.judge(0.62), game.judge(0.5)])
+	evening.karthi.talk_place.use(_player)
+	await _talk_through()
+	await _ticks(5)
+	var throws: Array[float] = []
+	game.thrown.connect(func(quality: float) -> void: throws.append(quality))
+	for throw in 3:
+		_key(KEY_E, true)
+		while game._mark < game.zone.x and game.playing:
+			await get_tree().process_frame
+		_key(KEY_E, false)
+		await _ticks(320)
+	await _talk_through()
+	_check("T52 three throws with [E], let go in the green, then the game ends by itself", throws.size() == 3 and throws.min() > 0.9 and not game.playing and not _player.locked, throws)
+	evening.karthi.talk_place.use(_player)
+	await _talk_through()
+	await _ticks(5)
+	var played := game.playing
+	await _press(KEY_Q)
+	await _talk_through()
+	_check("T53 Q leaves the game, and the story goes on without it", played and not game.playing and not _player.locked and QuestManager.step == Step.AMMA, [played, game.playing])
+	# late with the shopping: the clock already stands still at 9:30
+	QuestManager.go_to(Step.HOME)
+	TimeManager.set_hour(TimeManager.END)
+	evening.amma.talk_place.use(_player)
+	await _talk_through()
+	await _ticks(10)
+	var comes := evening.bike.riding
+	# he stands in the middle of the road: the motorbike has to wait
+	var middle: Vector3 = (_lane.get_node("HomeLane/Route") as Path3D).curve.sample_baked(20.0) + Vector3(0.35, 0, 0)
+	_place(middle)
+	var nearest := INF
+	for i in 60 * 14:
+		await get_tree().physics_frame
+		nearest = minf(nearest, Vector2(evening.bike.global_position.x - middle.x, evening.bike.global_position.z - middle.z).length())
+	_check("T54 Appa also comes when the shopping took too long, and stops for the boy", comes and nearest > 1.2 and nearest < 6.0 and evening.bike.riding, [comes, nearest])
+	_place(START + Vector3(-2.0, 0, 0))
+	for i in 60 * 30:
+		await get_tree().physics_frame
+		if QuestManager.step == Step.APPA:
+			break
+	_check("T55 and rides on when the road is free", QuestManager.step == Step.APPA, QuestManager.step)
+	evening.begin()
+
+
+func _test_people() -> void:
+	await _fresh_lane()
+	_people(true)
+	var people := _lane.find_children("*", "Townsperson", true, false).filter(func(who: Townsperson) -> bool: return who.visible)
+	var talk: Dialogue = _lane.get_node("Dialogue")
+	var silent: Array[String] = []
+	var inside: Array[String] = []
+	var words := {}
+	for festival in 4:
+		_festivals.choose(festival)
+		for who: Townsperson in people:
+			if _solid_at(who.global_position + Vector3.UP * 1.1):
+				inside.append(who.who)
+			if who.on_talk.is_valid():
+				continue
+			who.talk_place.use(_player)
+			await _ticks(2)
+			if not talk.open:
+				silent.append(who.who)
+			words[talk._text.text] = true
+			await _talk_through()
+	_check("T56 all %d people have something to say, at some festivals something special" % people.size(), people.size() >= 18 and silent.is_empty() and words.size() > people.size(), [people.size(), silent, words.size()])
+	_check("T57 nobody stands inside a wall", inside.is_empty(), inside)
+	var walkers := people.filter(func(who: Townsperson) -> bool: return who._curve != null)
+	var before := walkers.map(func(who: Townsperson) -> Vector3: return who.global_position)
+	await _ticks(60 * 10)
+	var walked := 0
+	for i in walkers.size():
+		if walkers[i].global_position.distance_to(before[i]) > 1.0:
+			walked += 1
+	_check("T58 neighbours stroll up and down both streets", walkers.size() == 4 and walked >= 3, [walkers.size(), walked])
+
+
+func _key(key: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _press(key: Key) -> void:
+	_key(key, true)
+	await _ticks(2)
+	_key(key, false)
+	await _ticks(2)
+
+
+func _toggled(list: GroceryList) -> bool:
+	await _press(KEY_L)
+	return list.is_open()
+
+
+## Presses [E] until the conversation is over.
+func _talk_through() -> void:
+	var talk: Dialogue = _lane.get_node("Dialogue")
+	for i in 60:
+		if not talk.open:
+			break
+		await _press(KEY_E)
+	await _ticks(4)
+
+
+func _walk_to(goal: Vector3, near: float) -> bool:
+	return await _walk_along([goal], near)
+
+
+## Walks like a player: a little to the side when somebody stands in the way.
+func _walk_along(points: Array, near: float) -> bool:
+	for goal: Vector3 in points:
+		var left := 700
+		var slow := 0
+		while _flat_distance(goal) > near and left > 0:
+			Input.action_press("move_forward")
+			_look_at(goal)
+			slow = slow + 1 if _ground_speed() < 1.0 else 0
+			if slow > 20:
+				_rig.yaw += 1.1 if left % 240 < 120 else -1.1
+			if slow > 60:
+				slow = 0
+			await get_tree().physics_frame
+			left -= 1
+		if left == 0:
+			_release_all()
+			return false
+	_release_all()
+	await _ticks(20)
+	return true
+
+
 ## The town is built once: that takes a second. After that every test starts with the boy back in Home Lane.
 func _fresh_lane() -> void:
 	_release_all()
@@ -517,14 +772,20 @@ func _fresh_lane() -> void:
 		_clock.set_hour(_clock.START)
 		_lane = (load(TOWN) as PackedScene).instantiate()
 		get_tree().root.add_child(_lane)
-		_start = (_lane.get_node("Player") as Player).global_transform
 	_player = _lane.get_node("Player")
 	_rig = _player.get_node("CameraRig")
 	_camera = _rig.get_node("SpringArm3D/Camera3D")
-	_place(_start.origin)
+	_people(false)
+	_place(START)
 	_rig.yaw = 0.0
 	_rig.pitch = deg_to_rad(-8.0)
 	await _ticks(30)
+
+
+## People step aside for the boy only when they see him. The tests of the streets themselves run without them.
+func _people(yes: bool) -> void:
+	for who: Townsperson in _lane.find_children("*", "Townsperson", true, false):
+		who.collision_layer = 4 if yes else 0
 
 
 func _place(at: Vector3) -> void:
@@ -560,7 +821,7 @@ func _wall_between(from: Vector3, to: Vector3) -> bool:
 
 
 func _release_all() -> void:
-	for action: String in ["move_forward", "move_back", "move_left", "move_right", "sprint", "walk", "jump"]:
+	for action: String in ["move_forward", "move_back", "move_left", "move_right", "sprint", "walk", "jump", "interact"]:
 		Input.action_release(action)
 
 

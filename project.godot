@@ -16,6 +16,8 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 
 [autoload]
 
+EventBus="*res://autoloads/event_bus.gd"
+QuestManager="*res://autoloads/quest_manager.gd"
 TimeManager="*res://autoloads/time_manager.gd"
 Festivals="*res://autoloads/festivals.gd"
 
@@ -184,6 +186,18 @@ next_festival={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":70,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)]
 }
+interact={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":69,"key_label":0,"unicode":101,"location":0,"echo":false,"script":null)]
+}
+show_list={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":76,"key_label":0,"unicode":108,"location":0,"echo":false,"script":null)]
+}
+leave_game={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":81,"key_label":0,"unicode":113,"location":0,"echo":false,"script":null)]
+}
 
 [layer_names]
 
@@ -191,6 +205,7 @@ next_festival={
 3d_physics/layer_2="player"
 3d_physics/layer_3="objects"
 3d_physics/layer_4="loose"
+3d_physics/layer_5="interact"
 
 [physics]
 
@@ -199,7 +214,8 @@ common/physics_interpolation=true
 [rendering]
 
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
-anti_aliasing/quality/screen_space_aa=2
+scaling_3d/mode=4
+scaling_3d/scale=0.72
 global_illumination/gi/use_half_resolution=true
 anti_aliasing/quality/use_debanding=true
 

@@ -15,8 +15,8 @@ func _ready() -> void:
 
 func _run() -> void:
 	await get_tree().process_frame
-	# The menu bar and Dock make the window smaller, so draw as many 3D pixels as 1920 x 1080 has.
-	get_tree().root.scaling_3d_scale = sqrt(1920.0 * 1080.0 / (get_tree().root.size.x * get_tree().root.size.y))
+	# The menu bar and Dock make the window smaller, so draw as many 3D pixels as a 1920 x 1080 window has.
+	get_tree().root.scaling_3d_scale *= sqrt(1920.0 * 1080.0 / (get_tree().root.size.x * get_tree().root.size.y))
 	var clock := get_tree().root.get_node("TimeManager")
 	clock.running = false
 	var town: Node3D = (load(TOWN) as PackedScene).instantiate()

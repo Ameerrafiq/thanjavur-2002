@@ -75,9 +75,18 @@ func _build() -> void:
 			_water_tank(kit)
 	var part := kit.commit(self)
 	part.set_instance_shader_parameter("wall_top", height())
-	_solid(Vector3(width, height() + PARAPET, depth), Vector3(0, (height() + PARAPET) / 2, -depth / 2))
+	_solid_walls()
 	_kolam()
 	_plants()
+
+
+## The roof can be stood on; its edges keep people from falling off.
+func _solid_walls() -> void:
+	_solid(Vector3(width, height(), depth), Vector3(0, height() / 2, -depth / 2))
+	var y := height() + PARAPET / 2
+	for side: float in [0.0, 1.0]:
+		_solid(Vector3(width, PARAPET, 0.18), Vector3(0, y, -0.09 - side * (depth - 0.18)))
+		_solid(Vector3(0.18, PARAPET, depth), Vector3((side * 2.0 - 1.0) * (width / 2 - 0.09), y, -depth / 2))
 
 
 func _walls(kit: MeshKit) -> void:
@@ -109,6 +118,7 @@ func _roof_edge(kit: MeshKit) -> void:
 		kit.box(plaster, Vector3(width + 0.30, 0.12, 0.40), _at(0, y - 0.05, -0.04), LIME.darkened(0.06), 0.035, 0.7, 0.008)
 	for side: float in [-1.0, 1.0]:
 		kit.box(plaster, Vector3(0.16, PARAPET, depth), _at(side * (width / 2 - 0.08), top + PARAPET / 2, -depth / 2), tint, 0.03, 0.8, 0.012)
+	kit.box(plaster, Vector3(width, PARAPET, 0.16), _at(0, top + PARAPET / 2, -depth + 0.08), tint, 0.03, 0.8, 0.012)
 	match parapet:
 		Parapet.BALUSTERS:
 			_balusters(kit, top)

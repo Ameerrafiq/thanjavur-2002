@@ -7,6 +7,12 @@
 [ext_resource type="Script" path="res://scenes/world/festival_decor.gd" id="7"]
 [ext_resource type="Script" path="res://scenes/ui/hud.gd" id="8"]
 [ext_resource type="Script" path="res://scenes/world/horizon.gd" id="9"]
+[ext_resource type="Script" path="res://scenes/ui/dialogue.gd" id="10"]
+[ext_resource type="Script" path="res://scenes/ui/grocery_list.gd" id="11"]
+[ext_resource type="Script" path="res://scenes/ui/curtain.gd" id="12"]
+[ext_resource type="Script" path="res://scenes/ui/top_game.gd" id="13"]
+[ext_resource type="Script" path="res://scenes/world/story/evening.gd" id="14"]
+[ext_resource type="Script" path="res://scenes/npcs/neighbours.gd" id="15"]
 [ext_resource type="Shader" path="res://assets/materials/sky.gdshader" id="4"]
 [ext_resource type="Script" path="res://scenes/world/ground.gd" id="5"]
 
@@ -55,7 +61,7 @@ fog_sun_scatter = 0.12
 fog_sky_affect = 0.2
 
 [sub_resource type="BoxShape3D" id="GroundShape"]
-size = Vector3(400, 1, 400)
+size = Vector3(400, 30, 400)
 
 [node name="Town" type="Node3D"]
 
@@ -76,11 +82,19 @@ shadow_blur = 1.2
 shadow_normal_bias = 2.5
 directional_shadow_max_distance = 90.0
 
+[node name="Fill" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8, -0.35, -0.49, 0, 0.81, -0.58, 0.6, 0.47, 0.65, 0, 20, 0)
+light_color = Color(0.66, 0.78, 1, 1)
+light_energy = 0.22
+light_indirect_energy = 0.0
+light_specular = 0.0
+sky_mode = 1
+
 [node name="Ground" type="StaticBody3D" parent="."]
 script = ExtResource("5")
 
 [node name="Shape" type="CollisionShape3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -15, 0)
 shape = SubResource("GroundShape")
 
 [node name="Horizon" type="Node3D" parent="." node_paths=PackedStringArray("routes")]
@@ -91,7 +105,7 @@ routes = [NodePath("../HomeLane/Route"), NodePath("../FestivalStreet/Route")]
 
 [node name="FestivalStreet" parent="." instance=ExtResource("6")]
 
-[node name="Player" parent="." instance=ExtResource("1")]
+[node name="Player" parent="." groups=["player", "in_the_way"] instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0031, 0.05, -1.5)
 
 [node name="FestivalDecor" type="Node3D" parent="." node_paths=PackedStringArray("home_lane", "street")]
@@ -99,5 +113,33 @@ script = ExtResource("7")
 home_lane = NodePath("../HomeLane")
 street = NodePath("../FestivalStreet")
 
-[node name="Hud" type="CanvasLayer" parent="."]
+[node name="Hud" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("8")
+player = NodePath("../Player")
+
+[node name="Dialogue" type="CanvasLayer" parent="." groups=["dialogue"]]
+script = ExtResource("10")
+
+[node name="GroceryList" type="CanvasLayer" parent="."]
+script = ExtResource("11")
+
+[node name="Curtain" type="CanvasLayer" parent="."]
+script = ExtResource("12")
+
+[node name="TopGame" type="CanvasLayer" parent="."]
+script = ExtResource("13")
+
+[node name="Evening" type="Node3D" parent="." node_paths=PackedStringArray("player", "home_lane", "street", "dialogue", "list", "curtain", "top_game")]
+script = ExtResource("14")
+player = NodePath("../Player")
+home_lane = NodePath("../HomeLane")
+street = NodePath("../FestivalStreet")
+dialogue = NodePath("../Dialogue")
+list = NodePath("../GroceryList")
+curtain = NodePath("../Curtain")
+top_game = NodePath("../TopGame")
+
+[node name="Neighbours" type="Node3D" parent="." node_paths=PackedStringArray("home_lane", "street")]
+script = ExtResource("15")
+home_lane = NodePath("../HomeLane")
+street = NodePath("../FestivalStreet")

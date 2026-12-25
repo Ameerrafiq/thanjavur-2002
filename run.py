@@ -128,9 +128,9 @@ def main():
     if mode == "shot":
         os.makedirs(ROOT / "build", exist_ok=True)
     start = [godot, "--path", str(ROOT), *MODES[mode]]
-    if mode == "test":  # two halves at the same time
-        with ThreadPoolExecutor() as both:
-            sys.exit(max(abs(code) for code in both.map(lambda half: guarded([*start, "--", half], 180), "01")))
+    if mode == "test":  # four parts at the same time
+        with ThreadPoolExecutor() as together:
+            sys.exit(max(abs(code) for code in together.map(lambda part: guarded([*start, "--", part], 180), "0123")))
     sys.exit(guarded(start, None if mode == "play" else 180))
 
 

@@ -17,7 +17,6 @@ const LIME := Color(0.86, 0.82, 0.72)
 const HOUSES: Array[Array] = [
 	[6.6, 1, 6.4, 7.0, 1, Color(0.86, 0.60, 0.44), Color(0.20, 0.34, 0.40), Color(0.24, 0.34, 0.30), 0, 0, true, 0, 1],
 	[14.2, 1, 6.6, 7.0, 2, Color(0.66, 0.76, 0.62), Color(0.40, 0.22, 0.15), Color(0.47, 0.20, 0.15), 1, 2, false, 1, 0],
-	[5.8, -1, 6.0, 7.0, 2, Color(0.90, 0.80, 0.56), Color(0.20, 0.38, 0.30), Color(0.47, 0.20, 0.15), 1, 1, false, 2, 3],
 	[13.4, -1, 6.8, 7.4, 1, Color(0.58, 0.70, 0.78), Color(0.26, 0.24, 0.42), Color(0.47, 0.20, 0.15), 0, 0, true, 0, 2],
 	[21.0, -1, 6.2, 7.0, 2, Color(0.86, 0.56, 0.52), Color(0.22, 0.36, 0.34), Color(0.30, 0.30, 0.28), 2, 1, true, 1, 1],
 	[36.6, -1, 6.6, 7.2, 1, Color(0.72, 0.66, 0.80), Color(0.34, 0.24, 0.18), Color(0.47, 0.20, 0.15), 1, 2, false, 2, 3],
@@ -76,6 +75,11 @@ func _facing(along: float, side: float) -> Basis:
 	return Basis(Vector3.UP.cross(out), Vector3.UP, out)
 
 
+## The corner with Home Lane is kept free for the maligai kadai.
+func shop_place() -> Transform3D:
+	return Transform3D(_facing(5.8, -1.0), spot(5.8, -EDGE).origin)
+
+
 func houses() -> Array[Node]:
 	return find_children("*", "TownHouse", false, false)
 
@@ -108,7 +112,9 @@ func _build_walls() -> void:
 		var along := 0.6
 		while along < 69.5:
 			var next := minf(along + 2.9, 69.5)
-			if side < 0 or next < GATE - 1.6 or along > GATE + 1.6:
+			if side < 0 and next > 3.1 and along < 8.7:
+				pass  # the maligai kadai stands here
+			elif side < 0 or next < GATE - 1.6 or along > GATE + 1.6:
 				_wall(walls, spot(along, side * WALL).origin, spot(next, side * WALL).origin)
 			elif along < GATE - 1.7:
 				next = GATE - 1.7

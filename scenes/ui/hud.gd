@@ -1,30 +1,80 @@
+class_name Hud
 extends CanvasLayer
-## The time and the festival in a corner, and for a while the keys.
+## The time, what to do next, what [E] does here, and short thoughts. For a while also the keys.
 
-const HINT := "Click and move the mouse to look   ·   W A S D walk   ·   Shift run   ·   Space jump   ·   F next festival   ·   T faster time"
+const HINT := "Click and move the mouse to look   ·   W A S D walk   ·   Shift run   ·   Space jump   ·   E talk or take   ·   L list   ·   F next festival   ·   T faster time"
 
-var _now := Label.new()
-var _hint := Label.new()
+@export var player: Player
+
+var _now := Paper.caption("", 17)
+var _goal := Paper.caption("", 21)
+var _hint := Paper.caption(HINT, 13)
+var _thought := Paper.caption("", 20)
+var _prompt := Paper.panel(Color(0.98, 0.93, 0.82, 0.92), 8, 20)
+var _prompt_text := Paper.label("", 19)
+var _thinking: Tween
 
 
 func _ready() -> void:
-	for label: Label in [_now, _hint]:
-		label.add_theme_color_override("font_color", Color(1.0, 0.95, 0.84))
-		label.add_theme_color_override("font_shadow_color", Color(0.10, 0.05, 0.03, 0.75))
-		label.add_theme_constant_override("shadow_offset_y", 2)
-		label.add_theme_constant_override("shadow_outline_size", 3)
-		add_child(label)
-	_now.add_theme_font_size_override("font_size", 19)
-	_now.position = Vector2(24, 18)
-	_hint.add_theme_font_size_override("font_size", 13)
-	_hint.text = HINT
+	_now.position = Vector2(26, 18)
+	_goal.position = Vector2(26, 42)
+	_goal.add_theme_font_override("font", Paper.serif())
+	for part: Control in [_now, _goal, _hint, _thought, _prompt]:
+		add_child(part)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 24)
+	_thought.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 150)
+	_thought.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_thought.modulate.a = 0.0
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var key := Paper.panel(Paper.RED, 3, 9)
+	key.add_child(Paper.label("  E  ", 17, Paper.CREAM))
+	row.add_child(key)
+	row.add_child(_prompt_text)
+	_prompt.add_child(row)
+	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 92)
+	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_prompt.hide()
+	if player:
+		(player.get_node("Interactor") as Interactor).target_changed.connect(_show_prompt)
+	EventBus.thought.connect(think)
 	Festivals.changed.connect(func(_festival: Festivals.Festival) -> void: _show_now())
 	TimeManager.changed.connect(func(_hour: float) -> void: _show_now())
+	QuestManager.changed.connect(func(_step: QuestManager.Step) -> void: _show_goal())
 	_show_now()
+	_show_goal()
 	var fade := create_tween()
-	fade.tween_interval(14.0)
+	fade.tween_interval(24.0)
 	fade.tween_property(_hint, "modulate:a", 0.0, 2.0)
+
+
+func think(text: String) -> void:
+	_thought.text = text
+	if _thinking:
+		_thinking.kill()
+	_thinking = create_tween()
+	_thinking.tween_property(_thought, "modulate:a", 1.0, 0.4)
+	_thinking.tween_interval(1.6 + text.length() * 0.05)
+	_thinking.tween_property(_thought, "modulate:a", 0.0, 0.8)
+
+
+func _show_prompt(target: Interactable) -> void:
+	_prompt.visible = target != null
+	if target:
+		_prompt_text.text = target.prompt + "  "
+		_prompt.reset_size()
+
+
+func _show_goal() -> void:
+	_goal.text = QuestManager.goal()
+	_goal.modulate = Color(1.0, 0.86, 0.45, 0.0)
+	var show := create_tween()
+	show.tween_property(_goal, "modulate:a", 1.0, 0.6)
+	show.tween_property(_goal, "modulate", Color.WHITE, 2.0)
+
+
+func _process(_delta: float) -> void:
+	_hint.visible = not player or not player.locked
 
 
 func _show_now() -> void:

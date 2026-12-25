@@ -28,6 +28,9 @@
 [ext_resource type="Script" path="res://scenes/world/story/dare.gd" id="25"]
 [ext_resource type="Script" path="res://scenes/world/story/star.gd" id="26"]
 [ext_resource type="Script" path="res://scenes/world/story/side_stories.gd" id="27"]
+[ext_resource type="Script" path="res://scenes/world/story/trail.gd" id="28"]
+[ext_resource type="Script" path="res://scenes/world/story/trap.gd" id="29"]
+[ext_resource type="Script" path="res://scenes/ui/deduction.gd" id="30"]
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("4")
@@ -160,7 +163,7 @@ script = ExtResource("18")
 [node name="TopGame" type="CanvasLayer" parent="."]
 script = ExtResource("13")
 
-[node name="Evening" type="Node3D" parent="." node_paths=PackedStringArray("player", "home_lane", "street", "dialogue", "list", "curtain", "top_game", "dare", "star")]
+[node name="Evening" type="Node3D" parent="." node_paths=PackedStringArray("player", "home_lane", "street", "dialogue", "list", "curtain", "top_game", "dare", "star", "trail", "trap")]
 script = ExtResource("14")
 player = NodePath("../Player")
 home_lane = NodePath("../HomeLane")
@@ -171,6 +174,8 @@ curtain = NodePath("../Curtain")
 top_game = NodePath("../TopGame")
 dare = NodePath("../Dare")
 star = NodePath("../Star")
+trail = NodePath("../Trail")
+trap = NodePath("../Trap")
 
 [node name="Neighbours" type="Node3D" parent="." node_paths=PackedStringArray("home_lane", "street", "temple", "bazaar", "main_road")]
 script = ExtResource("15")
@@ -209,6 +214,32 @@ script = ExtResource("27")
 evening = NodePath("../Evening")
 main_road = NodePath("../MainRoad")
 neighbours = NodePath("../Neighbours")
+
+[node name="Deduction" type="CanvasLayer" parent="."]
+script = ExtResource("30")
+
+[node name="Trail" type="Node3D" parent="." node_paths=PackedStringArray("player", "evening", "star", "dare", "dialogue", "curtain", "neighbours", "bazaar", "main_road", "temple", "deduction")]
+script = ExtResource("28")
+player = NodePath("../Player")
+evening = NodePath("../Evening")
+star = NodePath("../Star")
+dare = NodePath("../Dare")
+dialogue = NodePath("../Dialogue")
+curtain = NodePath("../Curtain")
+neighbours = NodePath("../Neighbours")
+bazaar = NodePath("../BazaarStreet")
+main_road = NodePath("../MainRoad")
+temple = NodePath("../TempleStreet")
+deduction = NodePath("../Deduction")
+
+[node name="Trap" type="Node3D" parent="." node_paths=PackedStringArray("player", "evening", "trail", "dialogue", "curtain", "temple")]
+script = ExtResource("29")
+player = NodePath("../Player")
+evening = NodePath("../Evening")
+trail = NodePath("../Trail")
+dialogue = NodePath("../Dialogue")
+curtain = NodePath("../Curtain")
+temple = NodePath("../TempleStreet")
 
 [node name="Soundscape" type="Node" parent="." node_paths=PackedStringArray("home_lane", "street")]
 script = ExtResource("17")

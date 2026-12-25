@@ -234,6 +234,10 @@ anti_aliasing/quality/use_debanding=true
 
 [shader_globals]
 
+lamps={
+"type": "float",
+"value": 0.0
+}
 night={
 "type": "float",
 "value": 0.0

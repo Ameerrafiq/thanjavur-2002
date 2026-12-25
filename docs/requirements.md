@@ -51,9 +51,9 @@ The aim is the charm of Kena with far more detail in every street. GTA 6 is made
 | R28 | Lips and faces follow the words: open, wide, round and closed mouths, smiles, raised brows, blinking, made with NVIDIA Audio2Face | Must | Built |
 | R29 | The people have a day of their own: they work, shop, pray, sit, talk to each other and go home, and can be talked to at every moment | Must | Planned |
 | R30 | Shape grammar: rules split a plain box into storeys, bays, pillars, niches and roofs, for the temple, the church, the mosque, shops and houses | Must | Partly: temple, tank hall and shops. Houses, church and mosque are still built the old way |
-| R31 | Bazaar Street: shops with roller shutters, painted Tamil and English signs, awnings and tube lights | Must | Built, but still without people |
-| R32 | Temple stretch: striped walls, flower stalls, the *gopuram* from nearby, and the temple tank | Must | Built, but still without people |
-| R33 | Main road edge: bus shelter, bicycles, scooters, bakery and sweet shop, orange street lamps | Must | Built, but still without people |
+| R31 | Bazaar Street: shops with roller shutters, painted Tamil and English signs, awnings and tube lights | Must | Built |
+| R32 | Temple stretch: striped walls, flower stalls, the *gopuram* from nearby, and the temple tank | Must | Built |
+| R33 | Main road edge: bus shelter, bicycles, scooters, bakery and sweet shop, orange street lamps | Must | Built |
 | R34 | Roof tiles, wood, stone and road have real texture maps (colour, bumps, roughness, shade in the joints), and repeated parts are drawn as copies (instancing) | Must | Built |
 | R35 | Light shines through paper lanterns, cloth and leaves | Must | Partly: awnings, flags and leaves |
 | R36 | Soft shadows that get wider with distance, and dark corners (ambient occlusion), so nothing looks flat | Must | Planned |
@@ -75,7 +75,7 @@ The aim is the charm of Kena with far more detail in every street. GTA 6 is made
 | R46 | Part 1 can be played: bus, list, dare, haunted house from inside, plate, professor, terrace | Must | Built |
 | R47 | Part 2 can be played: the comet, the first memory, the milkman, the crater | Must | Built |
 | R48 | The power: while Arjun chews, the past plays around him as gold figures; each food has its own length, clearness and noise | Must | Built |
-| R49 | Parts 3 to 5 can be played: three murders, clues in a notebook, a false trail, the trap, the police, the end | Must | Planned |
+| R49 | Parts 3 to 5 can be played: three murders, clues in a notebook, a false trail, the trap, the police, the end | Must | Built |
 | R50 | Side stories: people hide a memory of their own, found by chewing next to them | Should | Built |
 | R51 | The five streets have people: shopkeepers, a bus conductor, visitors | Must | Built |
 

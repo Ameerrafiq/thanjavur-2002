@@ -32,7 +32,8 @@ var _parts: Array[Array] = [
 	[_test_ways_of_the_story, _test_people, _test_sound, _test_trees, _test_voices, _test_settings],
 	[_test_cannot_leave_temple_street, _test_walk_around, _test_keys_can_change, _test_continue],
 	[_test_cannot_leave_bazaar, _test_days],
-	[_test_dare, _test_star]]
+	[_test_dare, _test_star],
+	[_test_trail, _test_trap]]
 
 
 func _run() -> void:
@@ -40,7 +41,7 @@ func _run() -> void:
 	if part and int(part[0]) >= _parts.size():  # only to see whether everything compiles
 		get_tree().quit()
 		return
-	for test: Callable in _parts[int(part[0])] if part else _parts[0] + _parts[1] + _parts[2] + _parts[3] + _parts[4] + _parts[5] + _parts[6]:
+	for test: Callable in _parts[int(part[0])] if part else _parts[0] + _parts[1] + _parts[2] + _parts[3] + _parts[4] + _parts[5] + _parts[6] + _parts[7]:
 		await test.call()
 	print("%d failures" % _failures)
 	get_tree().quit(1 if _failures else 0)
@@ -805,7 +806,7 @@ func _test_people() -> void:
 		for who: Townsperson in people:
 			if _solid_at(who.global_position + Vector3.UP * 1.1):
 				inside.append(who.who)
-			if who.on_talk.is_valid():
+			if who.on_talk.is_valid() and who.on_talk.get_method() != "_talk_neighbour":  # the family has the story to tell
 				continue
 			who.talk_place.use(_player)
 			await _ticks(2)
@@ -1130,7 +1131,7 @@ func _test_continue() -> void:
 	_clock.running = false
 	var wrong: Array[String] = []
 	var there := (_lane.get_node("HomeLane/Route") as Path3D).curve.sample_baked(12.0)
-	for step: Step in [Step.SHOP, Step.PAY, Step.HOME, Step.WAIT, Step.APPA, Step.TERRACE, Step.SKY, Step.SWEET, Step.MEMORY, Step.CRATER, Step.DONE]:
+	for step: Step in [Step.SHOP, Step.PAY, Step.HOME, Step.WAIT, Step.APPA, Step.TERRACE, Step.SKY, Step.SWEET, Step.MEMORY, Step.CRATER, Step.SAFE, Step.TEA, Step.CELL, Step.RADIO, Step.KEY, Step.HIDE, Step.RUN, Step.DONE]:
 		QuestManager.bag.assign(["Coriander"] if step == Step.SHOP else QuestManager.ITEMS)
 		_player.global_position = there
 		_clock.set_hour(19.25 if step < Step.APPA else 20.5)
@@ -1156,6 +1157,11 @@ func _test_continue() -> void:
 				fine = fine and evening.terrace.mat_place.enabled and evening.terrace.plates.visible and _player.global_position.y > 2.5
 			Step.SWEET:
 				fine = fine and evening.star.sweets.enabled and evening.appa.visible and not evening.star.crater.visible and _clock.hour < 4.5
+			Step.SAFE, Step.TEA, Step.CELL, Step.RADIO, Step.KEY, Step.HIDE, Step.RUN:
+				var trail := evening.trail
+				fine = fine and _clock.power == not step in [Step.TEA, Step.RUN] and evening.dare.professor.visible == (step == Step.SAFE) and (not trail.memories.has(step) or trail.memories[step].enabled) and trail.key_place.enabled == (step == Step.KEY)
+				if step in [Step.HIDE, Step.RUN]:
+					fine = fine and evening.karthi.global_position.distance_to(evening.dare.house.door.global_position) < 5.0
 			Step.MEMORY, Step.CRATER, Step.DONE:
 				fine = fine and Pocket.awake and evening.star.crater.visible and evening.star.cow.visible and not evening.bike.visible and Pocket.food.get("gum", 0) == 2 and "a clue" in Pocket.notes and _clock.endless == (step == Step.DONE)
 		if not fine:
@@ -1307,13 +1313,15 @@ func _test_star() -> void:
 	await _press(KEY_C)
 	for i in 60 * 50:
 		await get_tree().physics_frame
-		if QuestManager.step == Step.DONE:
+		if QuestManager.step == Step.NEWS and not _player.locked:
 			break
 	await _ticks(20)
-	_check("T95 the milkman tells of the crater, and there he sees the stranger with the comb", told and QuestManager.step == Step.DONE and not _player.locked and "crater/memory" in Pocket.seen, [told, QuestManager.step, Pocket.seen])
-	_clock.set_hour(_clock.END)
+	_check("T95 the milkman tells of the crater, and there he sees the stranger with the comb", told and QuestManager.step == Step.NEWS and _clock.day == 5 and not _player.locked and "crater/memory" in Pocket.seen, [told, QuestManager.step, Pocket.seen])
+	_clock.set_day(4, _clock.END)
+	_clock.endless = true
 	await _press(KEY_T)
-	_check("T96 after part two the days go on", _clock.date() == "Tuesday, 5 November" and _clock.clock() == "6:30 AM", [_clock.date(), _clock.clock()])
+	_clock.endless = false
+	_check("T96 after the story the days go on", _clock.date() == "Tuesday, 5 November" and _clock.clock() == "6:30 AM", [_clock.date(), _clock.clock()])
 	# food and money
 	Pocket.reset()
 	Pocket.awake = true
@@ -1336,3 +1344,227 @@ func _test_star() -> void:
 	_check("T98 every memory has its words at the right time", broken.is_empty() and side.memories.size() == 4, broken)
 	Pocket.reset()
 	evening.begin()
+
+
+## Chews until the memory of this step has been seen and the next step begins.
+func _remember(from: Step) -> void:
+	Pocket.stop()
+	Pocket.full = 0.0
+	Pocket.food = {"kamarkat": 3}
+	Pocket.chosen = "kamarkat"
+	var trail: Trail = _lane.get_node("Trail")
+	_place((trail.memories[from] as Memory).global_position + (trail.memories[from] as Memory).global_basis.z * 1.5)
+	await _ticks(20)
+	await _press(KEY_C)
+	for i in 60 * 60:
+		await get_tree().physics_frame
+		if QuestManager.step != from:
+			break
+
+
+## Until the dark screen between two days is over.
+func _until_free() -> void:
+	for i in 60 * 20:
+		await get_tree().physics_frame
+		if not _player.locked:
+			return
+
+
+func _say_to(who: Townsperson) -> void:
+	_place(who.global_position + who.global_basis.z * 1.6)
+	await _ticks(4)
+	who.talk_place.use(_player)
+	await _talk_through()
+	await _ticks(50)
+	await _until_free()
+
+
+func _test_trail() -> void:
+	await _fresh_lane()
+	var evening: Evening = _lane.get_node("Evening")
+	var trail: Trail = _lane.get_node("Trail")
+	var people := _lane.get_node("Neighbours")
+	Pocket.awake = true
+	QuestManager.go_to(Step.CRATER)
+	evening.star.resume(Step.CRATER)
+	trail.start()
+	await _ticks(100)
+	await _until_free()
+	var way: Array[Step] = [QuestManager.step]
+	await _say_to(evening.karthi)
+	way.append(QuestManager.step)
+	await _say_to(trail.durai)
+	way.append(QuestManager.step)
+	await _remember(Step.SAFE)
+	way.append(QuestManager.step)
+	await _remember(Step.BANK)
+	way.append(QuestManager.step)
+	for who: Townsperson in [evening.star.milkman, trail.murugesan, people.get_node("Sundar"), evening.dare.professor]:
+		_clock.set_hour(11.0)
+		await _say_to(who)
+		way.append(QuestManager.step)
+	_check("T99 part three: the news, the watchman, two memories, the cow, the barber, the photograph and the professor", way == ([Step.NEWS, Step.JEWELLER, Step.SAFE, Step.BANK, Step.COW, Step.BARBER, Step.PHOTO, Step.WARN, Step.NINE] as Array[Step]) and _clock.day == 6 and trail.window.shows == "Professor Raghavan", [way, _clock.day, trail.window.shows])
+	var nights: Array[String] = []
+	for night: Array in [[Step.NINE, Step.TEA, Step.POLICE, trail._tea, evening.dare.professor], [Step.TORCH, Step.COMB, Step.RELEASED, trail._torch, trail.durai], [Step.RADIO, Step.SONG, Step.THINK, trail._radio, people.get_node("Selvam")]]:
+		var before: bool = QuestManager.step == night[0] and _clock.power
+		_place((night[3] as Node3D).global_position + (night[3] as Node3D).global_basis.z * 2.5)
+		await _ticks(8)
+		var dark: bool = QuestManager.step == night[1] and not _clock.power and _clock.clock() == "9:00 PM" and (night[3] as Node3D).visible and not (night[4] as Townsperson).visible and trail._light.visible and _clock.lamps() == 0.0
+		trail.looks[night[1]].use(_player)
+		await _remember(night[1])
+		if not (before and dark and QuestManager.step == night[2]):
+			nights.append("%s: before %s, dark %s, step %d" % [Step.keys()[night[0]], before, dark, QuestManager.step])
+		await _ticks(60)
+		if night[2] != Step.THINK:
+			await _until_free()
+		if night[2] == Step.POLICE:
+			await _say_to(trail.inspector)
+			var in_cell: bool = trail.murugesan.global_position.distance_to(trail.main_road.police.global_position) < 4.0
+			await _say_to(trail.murugesan)
+			if not in_cell or QuestManager.step != Step.TORCH or trail.window.shows != "Durai":
+				nights.append("cell %s, step %d, window %s" % [in_cell, QuestManager.step, trail.window.shows])
+		elif night[2] == Step.RELEASED:
+			await _say_to(trail.murugesan)
+			await _say_to(people.get_node("Selvam"))
+			if QuestManager.step != Step.RADIO or trail.window.shows != "Selvam":
+				nights.append("radio: step %d, window %s" % [QuestManager.step, trail.window.shows])
+	_check("T100 three evenings at nine: the power is cut, somebody is gone, and the past shows the habit", nights.is_empty(), nights)
+	await _ticks(60)
+	var asks := trail.deduction.visible
+	await _press(KEY_E)  # the first answer is wrong
+	var wrong := trail.deduction.at == 0 and trail.deduction.visible
+	for question in Deduction.QUESTIONS:
+		for i in question[2] as int:
+			await _press(KEY_S)
+		await _press(KEY_E)
+	for i in 60 * 30:
+		await get_tree().physics_frame
+		if QuestManager.step == Step.WINDOW and not _player.locked:
+			break
+	_check("T101 the notebook asks four questions, a wrong answer does not count, and then he knows who it is", asks and wrong and not trail.deduction.visible and QuestManager.step == Step.WINDOW and trail.window.shows == "Arjun" and _clock.day == 11, [asks, wrong, QuestManager.step, trail.window.shows, _clock.day])
+	trail.window_place.use(_player)
+	await _ticks(60 * 8)
+	var to_kuppan := QuestManager.step == Step.KUPPAN
+	await _say_to(people.get_node("KuppanThatha"))
+	Pocket.food.clear()
+	trail.key_place.use(_player)
+	await _ticks(10)
+	var needs_a_sweet := QuestManager.step == Step.KEY
+	Pocket.give("gum")
+	var flat := trail.key_place.global_position * Vector3(1, 0, 1)
+	_place(flat + Vector3(0, 0, 2.6))
+	_rig.yaw = 0.0
+	Input.action_press("move_forward")
+	await _ticks(60)
+	_release_all()
+	await _ticks(20)
+	var reaches := (_player.get_node("Interactor") as Interactor).target == trail.key_place
+	trail.key_place.use(_player)
+	await _ticks(60 * 5)
+	var has_key := QuestManager.step == Step.CLOTH and Pocket.food.is_empty()
+	trail.cloth_place.use(_player)
+	await _ticks(80)
+	var has_cloth := QuestManager.step == Step.BAIT and not trail.cloth.visible
+	await _say_to(people.get_node("Sundar"))
+	_check("T102 his own portrait, the key from the red fish, the cloth, and the bait", to_kuppan and needs_a_sweet and reaches and has_key and has_cloth and QuestManager.step == Step.HIDE and _clock.hour > 20.0, [to_kuppan, needs_a_sweet, reaches, has_key, has_cloth, QuestManager.step, _clock.clock()])
+	var late: Array[String] = []
+	for past: Memory in trail.memories.values():
+		var lines := Lines.of(past.key)
+		if past.times.size() != lines.size():
+			late.append(past.key + ": lines and times")
+		for i in lines.size():
+			for language: String in ["en", "ta"]:
+				var sound := (load(Lines.path(past.key.get_slice("/", 0), lines[i], language)) as SpokenLine).sound
+				var until: float = past.times[i + 1] if i + 1 < past.times.size() else past.seconds
+				if past.times[i] + sound.get_length() > until + 0.05:
+					late.append("%s %d %s: %.1f s too long" % [past.key, i, language, past.times[i] + sound.get_length() - until])
+	_check("T103 in every memory of the story each line ends before the next one", late.is_empty(), late)
+
+
+func _test_trap() -> void:
+	await _fresh_lane()
+	var evening: Evening = _lane.get_node("Evening")
+	var trap: Trap = _lane.get_node("Trap")
+	var house := evening.dare.house
+	Pocket.awake = true
+	QuestManager.go_to(Step.HIDE)
+	evening.star.resume(Step.HIDE)
+	trap.resume(Step.HIDE)
+	_clock.set_day(11, 20.4)
+	await _ticks(5)
+	_place(house.outside())
+	house.door.use(_player)
+	await _ticks(160)
+	var inside: bool = QuestManager.step == Step.TRAP and house.is_lit and not _clock.power and trap.hide_place.enabled and not house.way_out.enabled
+	# running to the mirror: he hears it
+	trap.hide_place.use(_player)
+	await _sneaking(trap)
+	var watching := trap.phase == Trap.Phase.SNEAK and trap.sundar.visible
+	_rig.yaw = house.global_rotation.y
+	Input.action_press("move_forward")
+	Input.action_press("sprint")
+	await _ticks(75)
+	_release_all()
+	var caught := trap.phase == Trap.Phase.WATCH
+	await _ticks(60)
+	await _sneaking(trap)
+	_check("T104 the trap: in the hall he hides, Sundar comes to the mirror, and whoever runs is caught and begins again", inside and watching and caught and trap.phase == Trap.Phase.SNEAK and trap.alarm == 0.0, [inside, watching, caught, trap.phase, trap.alarm])
+	# softly along the wall
+	Input.action_press("walk")
+	for goal: Vector3 in [Vector3(4.05, 0, -4.0), Vector3(4.05, 0, -6.9), Vector3(1.95, 0, -7.35)]:
+		await _go_inside(house, goal, 60 * 9)
+	Input.action_release("walk")
+	var unheard := trap.phase == Trap.Phase.SNEAK and (_player.get_node("Interactor") as Interactor).target == trap.cover_place
+	trap.cover_place.use(_player)
+	for i in 60 * 3:
+		await get_tree().physics_frame
+		if trap.phase == Trap.Phase.BLIND:
+			break
+	var blind := trap.phase == Trap.Phase.BLIND and trap._cloth.visible
+	Input.action_press("sprint")
+	for goal: Vector3 in [Vector3(1.9, 0, -5.0), Vector3(0.2, 0, -0.8)]:
+		await _go_inside(house, goal, 60 * 3)
+	_release_all()
+	var at_door := (_player.get_node("Interactor") as Interactor).target == house.way_out
+	house.way_out.use(_player)
+	await _ticks(150)
+	_check("T105 softly along the wall to the mirror, the cloth over it, past the blind man, and the door is locked", unheard and blind and at_door and QuestManager.step == Step.RUN and _player.global_position.y > -1.0 and not house.inside, [unheard, blind, at_door, QuestManager.step, _player.global_position, trap.phase])
+	house.door.use(_player)
+	await _ticks(20)
+	var stays := _player.global_position.y > -1.0
+	var trail: Trail = _lane.get_node("Trail")
+	_place(trail.inspector.global_position + trail.inspector.global_basis.z * 2.2)
+	await _ticks(5)
+	var light: bool = _clock.power
+	trail.inspector.talk_place.use(_player)
+	await _talk_through()
+	var hidden := false
+	for i in 60 * 70:
+		await get_tree().physics_frame
+		hidden = hidden or trap._cast.size() == 8
+		if QuestManager.step == Step.DONE and not _player.locked:
+			break
+	_check("T106 the police, the morning at the door, the end, and Christmas", stays and light and hidden and trap._cast.is_empty() and QuestManager.step == Step.DONE and not _player.locked and _clock.date() == "Tuesday, 24 December" and _clock.endless and get_viewport().get_camera_3d() == _camera and trail._light.visible == false, [stays, light, hidden, QuestManager.step, _clock.date()])
+	var gone := [evening.dare.professor.visible, trail.durai.visible, (_lane.get_node("Neighbours/Sundar") as Node3D).visible]
+	_check("T107 the dead do not come back, and people speak of the end", gone == [false, false, false] and Lines.today("murugesan") == "murugesan/proud", gone)
+	Pocket.reset()
+	evening.begin()
+
+
+func _sneaking(trap: Trap) -> void:
+	for i in 60 * 30:
+		await get_tree().physics_frame
+		if trap.phase == Trap.Phase.SNEAK:
+			return
+
+
+## Walks to a place in the hall with the keys, as somebody who steers with the mouse.
+func _go_inside(house: HauntedHouse, goal: Vector3, ticks: int) -> void:
+	Input.action_press("move_forward")
+	for i in ticks:
+		var way := house.hall.to_global(goal) - _player.global_position
+		if (way * Vector3(1, 0, 1)).length() < 0.25:
+			break
+		_rig.yaw = atan2(-way.x, -way.z)
+		await get_tree().physics_frame
+	Input.action_release("move_forward")

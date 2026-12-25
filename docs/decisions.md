@@ -209,3 +209,24 @@
 ## D36: The test windows leave the keyboard alone
 - Date: 2026-12-25
 - Why: keys typed in another program ended up in the picture run. The window now takes no input. The walk presses its keys from inside.
+
+## D37: Nobody sees a murder
+- Date: 2026-12-25
+- Why: the game is for 16 and older, but without blood. Arjun comes too late every time. He finds two glasses of cold tea, a burning torch, a radio that still plays, and the memory stops before anything happens.
+
+## D38: The player finds the habit, not the game
+- Date: 2026-12-25
+- Why: the four questions in the notebook can only be answered by somebody who listened. The clues are fair: each victim says that his portrait hangs in the window, and the portrait really hangs there on that day.
+
+## D39: One place decides how a step looks
+- Date: 2026-12-25
+- Why: `Trail._set_up(step)` shows and hides every person and thing. The same call serves the running story and a saved game, so both cannot differ.
+
+## D40: The power cut is one switch
+- Date: 2026-12-25
+- Why: every lamp, window and tube reads `TimeManager.lamps()` or the shader value `lamps`. Only the moon, and the torch of Arjun, do not.
+
+## D41: The water has its own sun
+- Date: 2026-12-25
+- Why: the mirror in the tank drew all shadows of the sun or moon a second time. In ripples nobody sees them. A copy of the sun without shadows, on a drawing layer that only the water mirror shows, saves about 2 ms.
+- Every other camera skips that layer (`town.gd`).

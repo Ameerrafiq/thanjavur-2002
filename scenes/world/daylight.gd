@@ -35,11 +35,20 @@ const MOMENTS: Array[Dictionary] = [
 ]
 
 @onready var _sun: DirectionalLight3D = get_node("../Sun")
+## The same sun without shadows, only for the mirrors in the water: shadows cannot be seen in ripples, and cost 2 ms.
+var _sun_in_water: DirectionalLight3D
 @onready var _fill: DirectionalLight3D = get_node("../Fill")
 @onready var _air: Environment = (get_node("../WorldEnvironment") as WorldEnvironment).environment
 
 
 func _ready() -> void:
+	_sun_in_water = _sun.duplicate()
+	_sun_in_water.name = "SunInWater"
+	_sun_in_water.shadow_enabled = false
+	_sun_in_water.layers = Water.ONLY_MIRROR
+	_sun_in_water.light_bake_mode = Light3D.BAKE_DISABLED
+	_sun.layers = 2
+	_sun.add_sibling.call_deferred(_sun_in_water)
 	TimeManager.changed.connect(show_hour)
 	show_hour(TimeManager.hour)
 
@@ -54,10 +63,11 @@ func show_hour(hour: float) -> void:
 	var now := {}
 	for key: String in a:
 		now[key] = lerp(a[key], b[key], t)
-	_sun.rotation = Vector3(-deg_to_rad(now.height), PI - deg_to_rad(now.side), 0)
-	_sun.light_color = now.sun
-	_sun.light_energy = now.power
-	_sun.visible = now.power > 0.01
+	for sun: DirectionalLight3D in [_sun, _sun_in_water]:
+		sun.rotation = Vector3(-deg_to_rad(now.height), PI - deg_to_rad(now.side), 0)
+		sun.light_color = now.sun
+		sun.light_energy = now.power
+		sun.visible = now.power > 0.01
 	_fill.light_energy = now.fill
 	_air.fog_light_color = now.haze
 	_air.volumetric_fog_albedo = (now.haze as Color).lerp(Color.WHITE, 0.35)
@@ -74,3 +84,4 @@ func show_hour(hour: float) -> void:
 	sky.set_shader_parameter("cloudy", now.cloudy)
 	sky.set_shader_parameter("drift", hour * 0.35)
 	RenderingServer.global_shader_parameter_set("night", TimeManager.night())
+	RenderingServer.global_shader_parameter_set("lamps", TimeManager.lamps())

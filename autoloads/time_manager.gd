@@ -22,6 +22,11 @@ var fast := false
 var running := true
 ## After the story T goes on to the next morning. In the story only the story does.
 var endless := false
+## The power is cut: no lamp in the town burns.
+var power := true:
+	set(value):
+		power = value
+		changed.emit(hour)
 
 
 func _process(delta: float) -> void:
@@ -52,6 +57,11 @@ func set_day(value: int, at: float) -> void:
 ## 0 in daylight, 1 when it is dark.
 func night() -> float:
 	return smoothstep(18.3, 19.1, hour) if hour > 12.0 else 1.0 - smoothstep(5.3, 6.1, hour)
+
+
+## How much the lamps burn.
+func lamps() -> float:
+	return night() if power else 0.0
 
 
 func clock() -> String:

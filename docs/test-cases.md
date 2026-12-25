@@ -2,7 +2,7 @@
 
 Run with: `python3 -m unittest discover tests && python3 run.py test`. For T15 to T17: `python3 run.py shot`.
 
-T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's keys, without a window. So do T76 to T85 and T87 to T98. They run in seven parts, five at the same time, in about 50 seconds. Last run: 2026-12-25, on the Mac mini (M6).
+T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's keys, without a window. So do T76 to T85 and T87 to T107. They run in eight parts, five at the same time, in about 50 seconds. Last run: 2026-12-25, on the Mac mini (M6).
 
 | ID | Requirement | Steps | Expected | Result |
 |---|---|---|---|---|
@@ -86,7 +86,7 @@ T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's ke
 | T83 | R43 | Change a key, take a key that is in use, press Esc, go back to the first keys | Works at once, the two keys change places | Pass |
 | T84 | R42 | Open the start menu without a saved game | Clock and boy stand still, Continue is grey | Pass |
 | T85 | R42 | New game; then save and continue at each of the 7 steps | Everything stands where it was | Pass |
-| T86 | R41, R51 | `python3 run.py shot`: all five streets, day and night, at double speed | Slowest 1% under 16.7 ms | Pass: 10.8 to 16.5 ms with all people. The temple street at night is right at the limit |
+| T86 | R41, R51 | `python3 run.py shot`: all five streets, day and night, at double speed | Slowest 1% under 16.7 ms | Pass: 11.3 to 15.4 ms with all people and shops, after the water got its own sun |
 | T87 | R45, R51 | Look at a shop in the morning, by day and while you look | People have their own day, and nobody appears before your eyes | Pass |
 | T88 | R45 | Go through the days of the story | Festivals on their dates of 2002 | Pass |
 | T89 | R46 | New game | Bus stop, Karthi, later he stands in the lane | Pass |
@@ -99,6 +99,15 @@ T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's ke
 | T96 | R45 | Go on after 9:30 PM | The next morning, 6:30 | Pass |
 | T97 | R48 | Buy without money; eat six sweets | Nothing is sold; stomach ache | Pass |
 | T98 | R48, R50 | Go through all memories | Every word belongs to a figure and a time | Pass |
+| T99 | R49 | Play part three: news, watchman, two memories, cow, barber, photograph, professor | Every step leads to the next one | Pass |
+| T100 | R49 | Come to each of the three places before nine | The power is cut, somebody is gone, the past shows the habit, the next day begins | Pass |
+| T101 | R49 | Answer the four questions in the notebook, the first one wrong | A wrong answer does not count | Pass |
+| T102 | R49 | Portrait, key without and with a sweet, cloth, bait | The fish wants something sweet; he can reach it from the steps | Pass |
+| T103 | R49 | Compare each line of the memories with its recording, in both languages | It ends before the next one begins | Pass, after moving seven lines |
+| T104 | R49 | Run in the hall | He hears it, and it begins again behind the chair | Pass |
+| T105 | R49 | Walk along the wall, cover the mirror, run past him | The door is locked | Pass |
+| T106 | R49 | Go to the police | Morning, the end, Christmas Eve | Pass |
+| T107 | R49 | Look for the dead after the end | They are gone, and people speak of what happened | Pass |
 | T65 | R10 to R14 | Look at 19 pictures of the whole evening | Everything readable, faces visible, nothing in front of the camera | Pass, after moving the terrace camera out of the neem tree |
 | T66 | R8 | Sprint down both streets in a window of 1920 x 1080 with screen sync, by day and by night | No late frame | Pass: 101 to 103 on average, slowest 1% 14.4 to 15.4 ms, slowest frame 16.7 ms |
 | T67 | R24 | Measure each sound file | Not silent, not clipped, loops without a jump | Pass. Nobody has listened yet |

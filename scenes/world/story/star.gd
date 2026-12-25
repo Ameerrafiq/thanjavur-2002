@@ -137,6 +137,10 @@ func _talk_paati(_who: Player) -> void:
 			QuestManager.go_to(Step.MILKMAN)
 			EventBus.play("moo", cow.global_position)
 		_:
+			if Pocket.food.is_empty():
+				Pocket.give("adhirasam", 2)
+				await _say("paatti/chew")
+				return
 			await _say("paatti/everyday")
 
 
@@ -298,6 +302,8 @@ func _after_the_star() -> void:
 
 
 func _talk_milkman(_who: Player) -> void:
+	if await evening.trail.talk("govindan", milkman.model, milkman.who):
+		return
 	if QuestManager.step == Step.MILKMAN:
 		EventBus.play("thud", cow.global_position, 0.8, 1.5)
 		await dialogue.talk(player, milkman.model, "Govindan", "govindan/meet")
@@ -328,10 +334,7 @@ func _on_stranger_seen() -> void:
 	dialogue.say("night", line)
 	await curtain.words("", line[1], 4.0)
 	await curtain.words("Half past four", "End of part two", 4.5)
-	TimeManager.endless = true
-	QuestManager.go_to(Step.DONE)
-	player.locked = false
-	EventBus.thought.emit("The town is yours. Some people hide a memory. At night, %s goes on to the next morning." % Settings.key_name("fast_time"))
+	await evening.trail.start()
 
 
 func _reach(from: Step, to: Step, note: String) -> void:

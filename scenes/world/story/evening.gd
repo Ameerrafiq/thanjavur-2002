@@ -17,6 +17,8 @@ const STARS := 21.4
 @export var top_game: TopGame
 @export var dare: Dare
 @export var star: Star
+@export var trail: Trail
+@export var trap: Trap
 
 var amma := Townsperson.new()
 var annachi := Townsperson.new()
@@ -73,7 +75,7 @@ func keep() -> void:
 	_started = true
 	SavedGame.write({"step": QuestManager.step, "bag": QuestManager.bag, "hour": TimeManager.hour, "day": TimeManager.day, "festival": Festivals.current,
 		"money": Pocket.money, "food": Pocket.food, "notes": Pocket.notes, "seen": Pocket.seen,
-		"place": player.global_position if not player.locked and player.global_position.y > -5.0 else dare.house.outside() if QuestManager.step in [Step.PLATE, Step.PROFESSOR] else at_home(0.55, 0.05, 3.1)})
+		"place": player.global_position if not player.locked and player.global_position.y > -5.0 else dare.house.outside() if QuestManager.step in [Step.PLATE, Step.PROFESSOR, Step.HIDE, Step.TRAP] else at_home(0.55, 0.05, 3.1)})
 
 
 func _notification(what: int) -> void:
@@ -121,6 +123,8 @@ func resume(saved: Dictionary) -> void:
 		move_player(saved["place"] as Vector3 + Vector3.UP * 0.05, player.global_basis.z)
 	dare.resume(step)
 	star.resume(step)
+	trail.resume(step)
+	trap.resume(step)
 	Pocket.changed.emit()
 	_loading = false
 	keep()
@@ -133,6 +137,7 @@ func begin(step := Step.AMMA) -> void:
 	TimeManager.endless = false
 	dare.resume(Step.AMMA)
 	star.before()
+	trap.reset()
 	QuestManager.start(step)
 	player.global_position = at_home(0.55, 0.05, 3.1)
 	player.model.rotation.y = 0.0
@@ -267,7 +272,7 @@ func _talk_amma(_who: Player) -> void:
 		Step.WAIT:
 			await dialogue.talk(player, amma.model, "Amma", "amma/wait")
 		_:
-			await dialogue.talk(player, amma.model, "Amma", "amma/bag_later" if QuestManager.step in [Step.KARTHI, Step.PLATE, Step.PROFESSOR] else "amma/morning" if QuestManager.step >= Step.BATH else "amma/up" if QuestManager.step == Step.TERRACE else "amma/sky" if QuestManager.step >= Step.SKY else "amma/appa")
+			await dialogue.talk(player, amma.model, "Amma", Lines.mood("amma") if Lines.mood("amma") else "amma/bag_later" if QuestManager.step in [Step.KARTHI, Step.PLATE, Step.PROFESSOR] else "amma/morning" if QuestManager.step >= Step.BATH else "amma/up" if QuestManager.step == Step.TERRACE else "amma/sky" if QuestManager.step >= Step.SKY else "amma/appa")
 
 
 func _talk_annachi(_who: Player) -> void:
@@ -282,7 +287,7 @@ func _talk_annachi(_who: Player) -> void:
 		Step.AMMA:
 			await dialogue.talk(player, annachi.model, "Annachi", "annachi/nolist")
 		_:
-			await dialogue.talk(player, annachi.model, "Annachi", "annachi/late" if TimeManager.hour > 19.0 else "annachi/everyday")
+			await dialogue.talk(player, annachi.model, "Annachi", Lines.mood("annachi") if Lines.mood("annachi") else "annachi/late" if TimeManager.hour > 19.0 else "annachi/everyday")
 
 
 func _take(item: String, spot: Node3D, take: Interactable) -> void:
@@ -320,9 +325,11 @@ func glide(hour: float, seconds: float) -> void:
 # --- the top game
 
 func _talk_karthi(_who: Player) -> void:
+	if await trail.talk("karthi", karthi.model, "Karthi"):
+		return
 	if await dare.talk_karthi():
 		return
-	await dialogue.talk(player, karthi.model, "Karthi", "karthi/start")
+	await dialogue.talk(player, karthi.model, "Karthi", "karthi/proud" if QuestManager.step == Step.DONE else "karthi/start")
 	player.locked = true
 	player.face(_top.global_position)
 	var side := (_top.global_position - karthi.global_position).cross(Vector3.UP).normalized()

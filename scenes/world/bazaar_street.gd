@@ -21,12 +21,12 @@ const WEST: Array[Array] = [
 ]
 const EAST: Array[Array] = [
 	[Shop.Kind.TEA, "காவேரி டீ ஸ்டால்", "KAVERI TEA STALL", 5.2, 1, Color(0.66, 0.80, 0.62), Color(0.16, 0.42, 0.28)],
-	[Shop.Kind.CLOSED, "கணேஷ் எலக்ட்ரிக்கல்ஸ்", "GANESH ELECTRICALS", 4.8, 2, Color(0.90, 0.76, 0.44), Color(0.20, 0.30, 0.52)],
+	[Shop.Kind.SALON, "முருகன் சலூன்", "MURUGAN SALOON", 4.8, 2, Color(0.90, 0.76, 0.44), Color(0.20, 0.30, 0.52)],
 	[Shop.Kind.STUDIO, "கலை ஸ்டுடியோ", "KALAI STUDIO", 4.8, 2, Color(0.80, 0.60, 0.72), Color(0.30, 0.18, 0.40)],
 	[Shop.Kind.CYCLES, "ராஜா சைக்கிள் மார்ட்", "RAJA CYCLE MART", 6.0, 1, Color(0.62, 0.72, 0.82), Color(0.62, 0.20, 0.14)],
 	[Shop.Kind.CLOSED, "திலகம் ஸ்டோர்ஸ்", "THILAGAM STORES", 5.0, 2, Color(0.88, 0.58, 0.46), Color(0.42, 0.26, 0.16)],
 	["", 5.4],
-	[Shop.Kind.CLOSED, "பாண்டியன் ஹார்டுவேர்ஸ்", "PANDIAN HARDWARES", 5.2, 1, Color(0.76, 0.74, 0.70), Color(0.40, 0.44, 0.46)],
+	[Shop.Kind.BANK, "பொன்னி வங்கி", "PONNI BANK", 5.2, 1, Color(0.76, 0.74, 0.70), Color(0.40, 0.44, 0.46)],
 	[Shop.Kind.PHONE, "தொலைபேசி நிலையம்", "STD ISD PCO", 3.6, 1, Color(0.95, 0.86, 0.60), Color(0.80, 0.56, 0.10)],
 	[Shop.Kind.CLOTH, "அருணா சில்க்ஸ்", "ARUNA SILKS", 5.4, 2, Color(0.70, 0.62, 0.78), Color(0.44, 0.12, 0.30)],
 	[Shop.Kind.VESSELS, "லட்சுமி ஸ்டீல்ஸ்", "LAKSHMI STEELS", 4.8, 1, Color(0.84, 0.82, 0.70), Color(0.18, 0.36, 0.46)],

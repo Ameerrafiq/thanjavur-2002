@@ -44,7 +44,7 @@ Everybody loves Sundar. He photographs every wedding and gives children a free p
 | 3. Things disappear | 5 and 6 Nov, Ramadan begins | The ATM and the jeweller. The barber is blamed. The cold tea |
 | 4. The habit | 7 to 10 Nov | The second and the third. The police do not listen. In the studio window he sees the next portrait: his own |
 | 5. The haunted house | 11 Nov | He waits there as the bait, where the great mirror hangs. Sundar comes at nine, goes to the mirror and combs his hair. Arjun covers the mirror, runs, and locks the door from outside. Then to the police station. Inspector Kathiravan opens the door in the morning light. The end |
-| After | Christmas | The power fades with the last sweet. Free to walk around |
+| After | Christmas | Free to walk around, and to find the memories that people still hide |
 
 ## A small open world
 - **Free to go** from part 2 on, with festivals on their real dates and people who have their own day.

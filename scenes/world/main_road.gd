@@ -11,6 +11,7 @@ const FIELDS: Array[Rect2] = [Rect2(40.5, 9, 46, 46), Rect2(40.5, 55, 46, 23)]
 
 var bakery: Shop
 var sweets: Shop
+var police: Shop
 var _rice: Array[MultiMeshInstance3D] = []
 var shelter := Vector3(61.0, 0, 7.0)
 
@@ -25,9 +26,10 @@ func _ready() -> void:
 	for shop: Shop in [bakery, sweets]:
 		shop.name = shop.english.to_pascal_case()
 		add_child(shop)
-	var petrol := Shop.make(Shop.Kind.CLOSED, "காவேரி டயர்ஸ்", "KAVERI TYRES", 5.4, 1, Color(0.72, 0.78, 0.70), Color(0.20, 0.30, 0.44))
-	petrol.transform = Transform3D(Basis(Vector3.UP, -0.12), Vector3(66.4, 0, -4.9))
-	add_child(petrol)
+	police = Shop.make(Shop.Kind.POLICE, "காவல் நிலையம்", "POLICE STATION", 5.4, 1, Color(0.80, 0.52, 0.42), Color(0.16, 0.22, 0.44))
+	police.name = "PoliceStation"
+	police.transform = Transform3D(Basis(Vector3.UP, -0.12), Vector3(66.4, 0, -4.9))
+	add_child(police)
 	_walls()
 	_alley()
 	_shelter()
@@ -179,7 +181,7 @@ func _things() -> void:
 	for row: Array in [[Vector3(36.2, 0, 3.5), 0.9], [Vector3(37.0, 0, 2.8), 0.8], [Vector3(55.8, 0, -3.6), 0.2], [Vector3(63.4, 0, -4.0), -0.3], [Vector3(64.1, 0, -4.0), -0.2]]:
 		Vehicles.park(self, Vehicles.bicycle(), Vector3(0.4, 1.0, 1.7), Transform3D(Basis(Vector3.UP, row[1]) * Basis(Vector3.BACK, 0.12), row[0]), 45.0)
 	Vehicles.park(self, Vehicles.scooter(Color(0.30, 0.44, 0.62)), Vector3(0.6, 1.1, 1.8), Transform3D(Basis(Vector3.UP, 0.3), Vector3(62.6, 0, -4.1)))
-	Vehicles.park(self, Vehicles.auto(), Vector3(1.4, 1.75, 2.7), Transform3D(Basis(Vector3.UP, 1.75), Vector3(69.0, 0, -2.9)))
+	Vehicles.park(self, Vehicles.auto(), Vector3(1.4, 1.75, 2.7), Transform3D(Basis(Vector3.UP, 1.75), Vector3(72.4, 0, -2.2)))
 	Vehicles.park(self, Vehicles.auto(), Vector3(1.4, 1.75, 2.7), Transform3D(Basis(Vector3.UP, 0.1), Vector3(29.9, 0, 25.0)))
 	# a milestone, yellow and white, as along every road of the state
 	var kit := MeshKit.new()

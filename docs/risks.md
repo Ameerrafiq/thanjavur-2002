@@ -7,7 +7,7 @@
 | K2 | The disk fills up with asset packs | Medium | High | Packs stay outside the project; ask before a large download |
 | K3 | SDFGI is too slow on ordinary Windows computers | Medium | Medium | Add a quality setting, and test on one before a release |
 | K4 | The bounce light lags behind when time is speeded up | Medium | Low | Seen only in pictures so far; look at it while playing with T |
-| K6 | More things push the game under 60 frames per second: the slowest 1% takes up to 16.7 of the 16.7 ms in the temple street at night, with its people | Medium | Medium | Measure each addition with `run.py shot` |
+| K6 | More things push the game under 60 frames per second: the slowest 1% takes up to 15.4 of the 16.7 ms, in the temple street at night | Medium | Medium | Measure each addition with `run.py shot` |
 | K5 | Phase 1 grows into the whole town | High | High | One milestone at a time |
 
 ## Open issues

@@ -80,6 +80,9 @@ func talk_karthi() -> bool:
 		Step.PLATE:
 			await dialogue.talk(player, evening.karthi.model, "Karthi", "karthi/waits")
 			return true
+		Step.HIDE, Step.RUN:
+			await dialogue.talk(player, evening.karthi.model, "Karthi", "karthi/trap" if QuestManager.step == Step.HIDE else "karthi/hold")
+			return true
 	return _at_the_bus
 
 
@@ -93,6 +96,8 @@ func resume(step: Step) -> void:
 
 
 func _enter() -> void:
+	if await evening.trap.at_the_door():
+		return
 	if QuestManager.step < Step.PLATE:
 		EventBus.play("clank", house.door.global_position)
 		EventBus.thought.emit("A rusty chain. Everybody says that nobody has opened this door for forty years.")
@@ -105,6 +110,8 @@ func _enter() -> void:
 
 
 func _leave() -> void:
+	if await evening.trap.lock():
+		return
 	EventBus.play("creak", house.way_out.global_position)
 	await evening.through(house.outside(), house.global_basis.z)
 	house.inside = false
@@ -161,6 +168,8 @@ func _found() -> void:
 
 
 func _talk_professor(_who: Player) -> void:
+	if await evening.trail.talk("professor", professor.model, professor.who):
+		return
 	var words := "raghavan/everyday"
 	if QuestManager.step == Step.PROFESSOR:
 		words = "raghavan/plate"

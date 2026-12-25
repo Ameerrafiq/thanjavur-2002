@@ -62,6 +62,8 @@ var wave := 0.0
 var chewing := false
 ## Hands are in front of the body, holding something.
 var carries := false
+## Hands behind the back.
+var behind := false
 ## What he or she is doing, and how much of it shows (it stops while talking).
 var act := Act.NONE
 ## The head turns to this place, if it is not behind the back.
@@ -281,6 +283,10 @@ func _pose_arms(moving: float, running: float) -> void:
 			swing = lerpf(swing, now.x, _busy)
 			elbow = lerpf(elbow, now.y, _busy)
 			out = lerpf(out, now.z, _busy)
+		if behind:
+			swing = -40.0
+			elbow = 34.0
+			out = 0.06
 		var down := Vector3(out * mirror, -1.0, 0.02).normalized()
 		_rotate_bone(side + "UpperArm", Quaternion(Vector3.RIGHT, deg_to_rad(-swing)) * Quaternion(arm, down))
 		# the model has slightly bent elbows; turn from there to the wanted bend

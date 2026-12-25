@@ -4,7 +4,7 @@ extends StaticBody3D
 ## A shop of the bazaar, grown by rules: a bay that is open to the street, a painted board, upper floors with windows or a
 ## balcony, and a parapet. "sells" says what lies inside. +Z is the front, the origin is the middle of the doorstep.
 
-enum Kind { CLOSED, CLOTH, TAILOR, CYCLES, RADIOS, TEA, VESSELS, BOOKS, MEDICINE, FANCY, STUDIO, PHONE, CAKES, SWEETS }
+enum Kind { CLOSED, CLOTH, TAILOR, CYCLES, RADIOS, TEA, VESSELS, BOOKS, MEDICINE, FANCY, STUDIO, PHONE, CAKES, SWEETS, SALON, BANK, POLICE }
 
 const BAY := 2.55       ## height of the opening
 const GROUND := 3.05    ## to the top of the beam
@@ -66,6 +66,9 @@ func _ready() -> void:
 			Kind.PHONE: _phone()
 			Kind.CAKES: _cakes()
 			Kind.SWEETS: _sweets()
+			Kind.SALON: _salon()
+			Kind.BANK: _bank()
+			Kind.POLICE: _police()
 	_grammar.commit(self, 34.0).set_instance_shader_parameter("wall_top", height())
 	var solid := height() - GROUND + 0.5
 	if sells == Kind.CLOSED:
@@ -570,6 +573,92 @@ func _sweets() -> void:
 	for i in 7:
 		_grammar.copy(_part("ring"), Transform3D(Basis().scaled(Vector3.ONE * 0.11), Vector3(width / 2 - 0.72 + cos(i * 2.4) * 0.05 * sqrt(i), STEP + 0.81, 0.10 + sin(i * 2.4) * 0.05 * sqrt(i))), Color(0.95, 0.50, 0.10))
 	keeper = Vector3(0.0, STEP, -0.75)
+
+
+## The barber: two chairs before two mirrors, and more bottles than customers.
+func _salon() -> void:
+	for side: float in [-1.0, 1.0]:
+		var x := side * width * 0.21
+		_kit.box(Materials.wood(), Vector3(0.96, 1.16, 0.05), _at(x, 1.72, -DEEP + 0.04), Color(0.80, 0.62, 0.30), 0.02)
+		_kit.box(Materials.polished(), Vector3(0.84, 1.04, 0.06), _at(x, 1.72, -DEEP + 0.045), Color(0.44, 0.54, 0.58), 0.0)
+		_kit.box(Materials.wood(), Vector3(1.10, 0.06, 0.34), _at(x, 1.02, -DEEP + 0.20), TownHouse.TEAK, 0.015)
+		for i in 7:
+			_grammar.copy(_part("jar" if i % 3 else "glass"), Transform3D(Basis().scaled(Vector3(0.55, 0.75, 0.55)), Vector3(x - 0.44 + i * 0.145, 1.05, -DEEP + 0.16 + 0.05 * (i % 2))), _pick())
+		# the chair: iron foot, red seat, back and head rest
+		var seat := _at(x, STEP, -DEEP + 1.02)
+		_kit.lathe(Materials.iron(), PackedVector2Array([Vector2(0.26, 0.0), Vector2(0.24, 0.05), Vector2(0.06, 0.09), Vector2(0.05, 0.42), Vector2(0.0, 0.42)]), seat, Color(0.72, 0.73, 0.72), 18)
+		_kit.box(Materials.plastic(), Vector3(0.52, 0.13, 0.50), seat * _at(0, 0.48, 0), Color(0.62, 0.12, 0.12), 0.045)
+		_kit.box(Materials.plastic(), Vector3(0.50, 0.56, 0.11), seat * Transform3D(Basis(Vector3.RIGHT, 0.14), Vector3(0, 0.82, 0.24)), Color(0.62, 0.12, 0.12), 0.045)
+		_kit.box(Materials.plastic(), Vector3(0.26, 0.15, 0.09), seat * _at(0, 1.19, 0.29), Color(0.62, 0.12, 0.12), 0.035)
+		for arm: float in [-1.0, 1.0]:
+			_kit.box(Materials.iron(), Vector3(0.06, 0.05, 0.44), seat * _at(arm * 0.29, 0.70, 0.02), Color(0.74, 0.75, 0.74), 0.015)
+		_solid(Vector3(0.6, 1.1, 0.6), seat.origin + Vector3(0, 0.55, 0.05))
+	for i in 5:  # combs on a card, for sale
+		_kit.box(Materials.plastic(), Vector3(0.15, 0.028, 0.006), _at(-width / 2 + 0.62, 1.35 + i * 0.075, -0.30), BRIGHT[i], 0.004)
+	_kit.box(Materials.paper(), Vector3(0.22, 0.46, 0.006), _at(-width / 2 + 0.62, 1.50, -0.306), Color(0.92, 0.88, 0.74), 0.0)
+	for side: float in [-1.0, 1.0]:  # towels on a line
+		_kit.box(Materials.cloth(), Vector3(0.34, 0.46, 0.02), _at(side * 0.30, 2.05, -0.45), Color(0.90, 0.88, 0.82) if side > 0 else Color(0.46, 0.66, 0.70), 0.008, 0.6, 0.012)
+	_kit.tube(Materials.clay(), PackedVector3Array([Vector3(-width / 2 + 0.4, 2.32, -0.45), Vector3(0, 2.27, -0.45), Vector3(width / 2 - 0.4, 2.32, -0.45)]), PackedFloat32Array([0.006]), Color(0.8, 0.76, 0.66), 4)
+	keeper = Vector3(0.0, STEP, -0.75)
+
+
+## A closed bank, and in the bay the new wonder of the town: a machine that gives money.
+func _bank() -> void:
+	var blue := Color(0.12, 0.28, 0.52)
+	_kit.box(Materials.fresh_plaster(), Vector3(width - 0.76, BAY, 0.10), _at(0, BAY / 2, -DEEP + 0.55), Color(0.86, 0.88, 0.86), 0.0)
+	var at := _at(-width * 0.18, STEP, -DEEP + 0.86)
+	_kit.box(Materials.plastic(), Vector3(0.86, 1.62, 0.52), at * _at(0, 0.81, 0), blue, 0.04)
+	_kit.box(Materials.plastic(), Vector3(0.74, 0.30, 0.06), at * _at(0, 1.42, 0.26), Color(0.92, 0.80, 0.24), 0.015)
+	_kit.box(Materials.lamp(), Vector3(0.36, 0.27, 0.02), at * Transform3D(Basis(Vector3.RIGHT, -0.18), Vector3(-0.08, 1.10, 0.27)), Color(0.40, 0.72, 0.62), 0.0)
+	_kit.box(Materials.iron(), Vector3(0.70, 0.05, 0.26), at * Transform3D(Basis(Vector3.RIGHT, 0.25), Vector3(0, 0.88, 0.33)), Color(0.64, 0.66, 0.68), 0.012)
+	for i in 12:
+		_kit.box(Materials.plastic(), Vector3(0.042, 0.022, 0.042), at * Transform3D(Basis(Vector3.RIGHT, 0.25), Vector3(-0.10 + (i % 3) * 0.06, 0.915 - (i / 3) * 0.0125, 0.255 + (i / 3) * 0.05)), Color(0.94, 0.94, 0.90), 0.005)
+	_kit.box(Materials.iron(), Vector3(0.36, 0.05, 0.05), at * _at(0, 0.62, 0.265), Color(0.10, 0.11, 0.12), 0.0)
+	# the small round mirror, to see who stands behind you
+	_kit.lathe(Materials.iron(), PackedVector2Array([Vector2(0.17, 0.0), Vector2(0.17, 0.03), Vector2(0.15, 0.04)]), at * Transform3D(Basis(Vector3.RIGHT, PI / 2 + 0.2), Vector3(0.0, 1.86, 0.12)), Color(0.3, 0.3, 0.3), 24)
+	_kit.lathe(Materials.polished(), PackedVector2Array([Vector2(0.15, 0.03), Vector2(0.08, 0.055), Vector2(0.0, 0.065)]), at * Transform3D(Basis(Vector3.RIGHT, PI / 2 + 0.2), Vector3(0.0, 1.86, 0.12)), Color(0.66, 0.76, 0.80), 24)
+	add_child(MaligaiKadai.painted("ATM\n24 HOURS", at.origin + Vector3(0, 1.42, 0.30), 0.105, Color(0.10, 0.16, 0.36), Paper.serif()))
+	# the door of the bank with its steel gate, and a chair for the guard
+	var door := _at(width * 0.22, STEP, -DEEP + 0.62)
+	_kit.box(Materials.wood(), Vector3(1.0, 2.0, 0.06), door * _at(0, 1.0, 0), TownHouse.DARK_TEAK, 0.015)
+	for i in 9:
+		_kit.box(Materials.iron(), Vector3(0.022, 2.0, 0.03), door * _at(-0.48 + i * 0.12, 1.0, 0.08), Color(0.50, 0.52, 0.52), 0.0)
+	_solid(Vector3(width - 0.7, BAY, 0.7), Vector3(0, BAY / 2, -DEEP + 0.25))
+	_solid(Vector3(0.9, 1.8, 0.6), at.origin + Vector3(0, 0.9, 0))
+	keeper = Vector3(width * 0.3, STEP, -0.4)
+
+
+## A desk with files and a lamp, wanted papers on the wall, and a cell behind bars.
+func _police() -> void:
+	var khaki := Color(0.60, 0.50, 0.34)
+	var bars := width * 0.12
+	# the cell, on the right
+	for i in 13:
+		_kit.lathe(Materials.iron(), PackedVector2Array([Vector2(0.016, 0.0), Vector2(0.016, BAY - STEP)]), _at(bars + 0.05 + i * (width / 2 - bars - 0.4) / 12, STEP, -DEEP + 1.15), Color(0.24, 0.25, 0.26), 7)
+	for i in 8:
+		_kit.lathe(Materials.iron(), PackedVector2Array([Vector2(0.016, 0.0), Vector2(0.016, BAY - STEP)]), _at(bars, STEP, -DEEP + 0.08 + i * 0.152), Color(0.24, 0.25, 0.26), 7)
+	for y: float in [0.9, 1.9]:
+		_kit.box(Materials.iron(), Vector3(width / 2 - bars - 0.3, 0.05, 0.03), _at((bars + width / 2 - 0.36) / 2, STEP + y, -DEEP + 1.15), Color(0.24, 0.25, 0.26), 0.0)
+		_kit.box(Materials.iron(), Vector3(0.03, 0.05, 1.1), _at(bars, STEP + y, -DEEP + 0.6), Color(0.24, 0.25, 0.26), 0.0)
+	_solid(Vector3(width / 2 - bars, BAY, 1.2), Vector3((bars + width / 2) / 2, BAY / 2, -DEEP + 0.6))
+	# the desk, on the left
+	var desk := _at(-width * 0.20, STEP, -0.62)
+	_kit.box(Materials.wood(), Vector3(1.5, 0.06, 0.66), desk * _at(0, 0.76, 0), TownHouse.TEAK, 0.015)
+	_kit.box(Materials.wood(), Vector3(1.4, 0.66, 0.05), desk * _at(0, 0.42, 0.26), TownHouse.DARK_TEAK, 0.01)
+	for side: float in [-1.0, 1.0]:
+		_kit.box(Materials.wood(), Vector3(0.36, 0.72, 0.56), desk * _at(side * 0.54, 0.38, 0), TownHouse.TEAK.darkened(0.1), 0.012)
+	for i in 9:
+		_kit.box(Materials.paper(), Vector3(0.30, 0.028, 0.22), desk * Transform3D(Basis(Vector3.UP, 0.12 * sin(i * 2.0)), Vector3(-0.50 if i < 6 else 0.52, 0.805 + (i % 6) * 0.029, -0.05)), [khaki.lightened(0.2), Color(0.80, 0.72, 0.52), Color(0.66, 0.30, 0.24)][i % 3], 0.0)
+	_kit.box(Materials.plastic(), Vector3(0.20, 0.07, 0.18), desk * _at(0.16, 0.82, -0.08), Color(0.10, 0.10, 0.11), 0.02)
+	_kit.tube(Materials.plastic(), PackedVector3Array([desk * Vector3(0.06, 0.89, -0.08), desk * Vector3(0.16, 0.91, -0.08), desk * Vector3(0.26, 0.89, -0.08)]), PackedFloat32Array([0.026, 0.014, 0.026]), Color(0.10, 0.10, 0.11), 8)
+	_solid(Vector3(1.5, 0.85, 0.7), desk.origin + Vector3(0, 0.42, 0))
+	# red and blue, the colours of the police, and papers on a board
+	for i in 2:
+		_kit.box(Materials.fresh_plaster(), Vector3(width * 0.58, 0.22, 0.02), _at(-width * 0.17, 0.90 - i * 0.22, -DEEP + 0.03), [Color(0.70, 0.12, 0.12), Color(0.12, 0.20, 0.46)][i], 0.0)
+	_kit.box(Materials.wood(), Vector3(1.3, 0.78, 0.03), _at(-width * 0.18, 1.72, -DEEP + 0.03), Color(0.24, 0.36, 0.28), 0.01)
+	for i in 8:
+		_kit.box(Materials.paper(), Vector3(0.19, 0.25, 0.01), Transform3D(Basis(Vector3.BACK, 0.08 * sin(i * 3.1)), Vector3(-width * 0.18 - 0.48 + (i % 4) * 0.32, 1.88 - (i / 4) * 0.33, -DEEP + 0.05)), Color(0.90, 0.88, 0.80).darkened(0.06 * (i % 3)), 0.0)
+	keeper = Vector3(-width * 0.20, STEP, -1.25)
 
 
 func _ring(at: Vector3, radius: float, thick: float, color: Color, flat := false) -> void:

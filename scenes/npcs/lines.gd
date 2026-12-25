@@ -16,8 +16,17 @@ static func of(key: String) -> Array:
 	return all().get(key, [])
 
 
+## While the town is afraid, and after the end, many people have something else to say. Otherwise "".
+static func mood(voice: String) -> String:
+	const Step := QuestManager.Step
+	var key := voice + ("/proud" if QuestManager.step == Step.DONE else "/fear" if QuestManager.step >= Step.POLICE else "/")
+	return key if all().has(key) else ""
+
+
 ## What somebody says today: something about the festival, or else about an ordinary evening.
 static func today(voice: String) -> String:
+	if mood(voice):
+		return mood(voice)
 	var festive := "%s/%s" % [voice, ["everyday", "deepavali", "ramadan", "christmas"][Festivals.current]]
 	return festive if all().has(festive) else voice + "/everyday"
 

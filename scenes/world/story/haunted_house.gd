@@ -26,6 +26,7 @@ var mirror := Mirror.new()
 var inside := false
 var is_lit := false
 
+var _bright := 1.0
 var _lamp := OmniLight3D.new()
 var _match := OmniLight3D.new()
 var _flame: MeshInstance3D
@@ -69,12 +70,18 @@ func start() -> void:
 
 func light() -> void:
 	is_lit = true
+	_bright = 1.0
 	_lamp.visible = true
 	_flame.visible = true
 	lamp_place.enabled = false
 	mirror_place.enabled = mirror.dust > 0.5
 	clock_place.enabled = true
 	lit.emit()
+
+
+## The oil is nearly gone.
+func dim(share: float) -> void:
+	create_tween().tween_property(self, "_bright", share, 0.4)
 
 
 func wipe() -> void:
@@ -110,7 +117,7 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	var wind := 0.84 + 0.10 * sin(_time * 9.1) * sin(_time * 5.3) + 0.06 * sin(_time * 23.0)
-	_lamp.light_energy = 7.0 * wind
+	_lamp.light_energy = 7.0 * wind * _bright
 	_match.light_energy = (0.5 if is_lit else 2.2) * wind
 	_flame.scale = Vector3(1.0, 0.9 + 0.35 * (wind - 0.8), 1.0)
 

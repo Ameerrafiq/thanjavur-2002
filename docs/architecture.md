@@ -78,12 +78,15 @@ flowchart LR
 | Street | what every new street needs: road, places along it, walls, lamps, paving | `scenes/world/street.gd` | Built |
 | TempleStreet, BazaarStreet, MainRoad | the three new streets; the alley back to Home Lane is part of MainRoad | `scenes/world/` | Built |
 | ShapeGrammar, TempleParts | grows buildings from rules; the small temple parts | `scenes/world/shape_grammar.gd`, `props/temple_parts.gd` | Built |
-| Shop, Stall, Vehicles, Vimana | shops of 14 kinds, market stalls, bicycle, scooter, auto and bus, the great stone tower | `scenes/world/props/` | Built |
+| Shop, Stall, Vehicles, Vimana | shops of 17 kinds, the barber, the bank and the police station too, market stalls, bicycle, scooter, auto and bus, the great stone tower | `scenes/world/props/` | Built |
 | Water, TempleTank, Koi | clear water with a mirror, the tank with its steps, the fish | `scenes/world/props/` | Built |
 | StartMenu, SettingsMenu | the first screen; settings and keys | `scenes/ui/` | Built |
 | Settings, SavedGame | what the player chose, and the saved evening | `autoloads/` | Built |
 | Greenery, Ground, Horizon | creepers and pots; the field with a hole for the tank; far houses and trees | `scenes/world/` | Built |
 | Dare, Star | part 1 (bus, dare, professor) and part 2 (bath, sweet, comet, crater) of the story | `scenes/world/story/` | Built |
+| Trail | parts 3 and 4: who says what at which step, the days, the three evenings at nine, the portrait in the window. `_set_up(step)` alone puts everything in place | `scenes/world/story/trail.gd` | Built |
+| Trap | part 5: hide, sneak, cover, run; the police and the end | `scenes/world/story/trap.gd` | Built |
+| Clues, PortraitWindow, Deduction | the things he finds; the portrait, a photograph of the person himself; the questions in the notebook | `scenes/world/story/clues.gd`, `props/portrait_window.gd`, `scenes/ui/deduction.gd` | Built |
 | HauntedHouse, Mirror | the front in the temple street and the hall 60 m below the town, with a real mirror drawn by a second camera | `scenes/world/story/haunted_house.gd`, `props/mirror.gd` | Built |
 | Pocket | money, food, the notebook, and the power: chewing | `autoloads/pocket.gd` | Built |
 | Memory, SideStories | something that happened, played by figures of gold dust while he chews; the four side stories and the food shops | `scenes/world/story/` | Built |

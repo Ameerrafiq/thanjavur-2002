@@ -7,9 +7,13 @@ extends Node3D
 signal splashed(at: Vector3)
 
 const NEAR := 34.0
+## Drawing layer of what only the mirror shows. Its camera skips layer 2.
+const ONLY_MIRROR := 32
 ## The mirror has less than half as many pixels as the screen in each direction.
 const SHARE := 0.42
 
+## How far away the mirror still shows things, in metres.
+var reach := 60.0
 var size := Vector2(7.0, 4.6)
 var deep := 0.42
 ## How many metres you can see down. Small is murky.
@@ -76,7 +80,7 @@ func _process(_delta: float) -> void:
 	var over := func(way: Vector3) -> Vector3: return Vector3(way.x, -way.y, way.z)
 	_camera.fov = eye.fov
 	_camera.near = 0.1
-	_camera.far = 90.0
+	_camera.far = reach
 	_camera.global_transform = Transform3D(Basis(over.call(here.basis.x), -over.call(here.basis.y), over.call(here.basis.z)),
 		Vector3(here.origin.x, 2.0 * height - here.origin.y, here.origin.z))
 

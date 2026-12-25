@@ -3,6 +3,7 @@ extends StaticBody3D
 ## Somebody who lives here: stands, sits or walks up and down a street, looks at the boy, and talks when he presses [E].
 
 const FAR := 48.0
+const AFRAID := 20.5  ## after the first murder the streets are empty from this hour on
 const CALL_NEAR := 16.0  ## within so many metres you hear a seller call
 
 @export var person := "amma"
@@ -16,6 +17,13 @@ const CALL_NEAR := 16.0  ## within so many metres you hear a seller call
 ## Where this person is during the day: [from hour, to hour, place or null for the usual one, pose, act]. Outside these hours he
 ## or she is at home. Empty: always here. Nobody comes or goes while you look.
 var day: Array[Array] = []
+
+## Not in the town, whatever the hour.
+var gone := false:
+	set(value):
+		gone = value
+		if is_node_ready():
+			_go(_place_at(TimeManager.hour))
 
 ## When set, this is called instead of saying the lines.
 var on_talk: Callable
@@ -59,12 +67,18 @@ func _ready() -> void:
 	talk_place.used.connect(_on_used)
 	_usual = transform
 	_next_call = randf_range(4.0, 24.0)
-	if not day.is_empty():
+	if gone or not day.is_empty():
 		_go(_place_at(TimeManager.hour))
 
 
 ## Which row of the day counts now, or -1 for "at home".
 func _place_at(hour: float) -> int:
+	if gone:
+		return -1
+	if day.is_empty():
+		return 0
+	if hour > AFRAID and QuestManager.step >= QuestManager.Step.POLICE and QuestManager.step < QuestManager.Step.DONE:
+		return -1
 	for i in day.size():
 		if hour >= day[i][0] and hour < day[i][1]:
 			return i
@@ -77,7 +91,7 @@ func _go(row: int) -> void:
 	talk_place.enabled = visible
 	collision_layer = 4 if visible else 0
 	model.act = PersonModel.Act.NONE
-	if visible:
+	if visible and row < day.size():
 		if not _curve:
 			transform = day[row][2] if day[row][2] else _usual
 			reset_physics_interpolation()

@@ -1,7 +1,11 @@
 extends Node
 ## How far the story is: one step after the other, and what is in the bag.
 
-enum Step { ARRIVE, AMMA, SHOP, PAY, HOME, KARTHI, PLATE, PROFESSOR, WAIT, APPA, TERRACE, SKY, BATH, SWEET, STAR, PAATI, MEMORY, TELL, MILKMAN, CRATER, DONE }
+enum Step {
+	ARRIVE, AMMA, SHOP, PAY, HOME, KARTHI, PLATE, PROFESSOR, WAIT, APPA, TERRACE, SKY, BATH, SWEET, STAR, PAATI, MEMORY, TELL, MILKMAN, CRATER,
+	NEWS, JEWELLER, SAFE, BANK, COW, BARBER, PHOTO, WARN, NINE, TEA,
+	POLICE, CELL, TORCH, COMB, RELEASED, TAPE, RADIO, SONG, THINK,
+	WINDOW, KUPPAN, KEY, CLOTH, BAIT, HIDE, TRAP, RUN, DONE }
 
 signal changed(step: Step)
 signal item_taken(item: String)
@@ -28,6 +32,33 @@ const GOALS := {
 	Step.TELL: "Ask Paati about the sandals",
 	Step.MILKMAN: "Somebody in the lane argues with a cow",
 	Step.CRATER: "Look at the place next to the bus stop where the star fell. Chew there",
+	Step.NEWS: "Karthi shouts something in the lane",
+	Step.JEWELLER: "Annai Jewellers in Bazaar Street: ask Durai, the watchman",
+	Step.SAFE: "Chew in front of the jeweller. What happened here in the night?",
+	Step.BANK: "The money machine of Ponni Bank is empty too, further down Bazaar Street. Chew there",
+	Step.COW: "Lakshmi slept in front of the bank that night. Ask Govindan in Home Lane what she saw",
+	Step.BARBER: "Everybody talks about Murugesan, the barber in Bazaar Street",
+	Step.PHOTO: "Sundar waves from Kalai Studio, next to the barber",
+	Step.WARN: "Tell Professor Raghavan in the temple street what you have seen",
+	Step.NINE: "The professor waits for you at nine, in the temple street",
+	Step.TEA: "Where is the professor? Look around, and chew",
+	Step.POLICE: "Tell the police. The station is on the main road, behind the bus stop",
+	Step.CELL: "Murugesan the barber sits in the cell. Talk to him",
+	Step.TORCH: "Durai begins his watch at the jeweller at nine",
+	Step.COMB: "Where is Durai? Look around, and chew",
+	Step.RELEASED: "Murugesan is back in his shop. Show him the comb",
+	Step.TAPE: "Selvam of Selvam Radios has something on tape",
+	Step.RADIO: "Be at Selvam Radios before nine",
+	Step.SONG: "Where is Selvam? Look around, and chew",
+	Step.THINK: "",
+	Step.WINDOW: "Whose portrait hangs in the window of Kalai Studio today?",
+	Step.KUPPAN: "Kuppan Thatha at the temple tank knows where the key of the dark house is",
+	Step.KEY: "Go down the steps of the tank, and give the red fish something sweet",
+	Step.CLOTH: "Fetch the cloth from the professor's mirror, in the temple street",
+	Step.BAIT: "Tell Sundar where you will be tonight",
+	Step.HIDE: "Karthi waits at the dark house, at the end of the temple street. Go in before nine",
+	Step.TRAP: "First hide. Then cover the great mirror. Then run, and lock the door",
+	Step.RUN: "He is locked in! Run to the police station on the main road",
 	Step.DONE: "",
 }
 

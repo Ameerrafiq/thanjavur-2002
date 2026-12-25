@@ -3,7 +3,7 @@ render_mode unshaded, shadows_disabled;
 // Behind a window: a room with a bulb and a picture on the wall, and a cotton curtain on a wire over the lower half.
 // UV is in metres from the middle of the window.
 
-global uniform float night;
+global uniform float lamps;
 uniform float power = 1.0;
 
 varying flat float own;
@@ -34,5 +34,5 @@ void fragment() {
 	curtain *= 1.0 - 0.45 * smoothstep(0.03, 0.0, abs(at.y - edge + 0.02));
 	vec3 paint = mix(room, curtain, smoothstep(0.006, -0.006, at.y - edge));
 	float corner = smoothstep(0.50, 0.36, abs(at.x)) * smoothstep(0.60, 0.44, abs(at.y));
-	ALBEDO = paint * mix(0.45, 1.0, corner) * mix(0.10, power, night);
+	ALBEDO = paint * mix(0.45, 1.0, corner) * mix(0.10, power, lamps);
 }

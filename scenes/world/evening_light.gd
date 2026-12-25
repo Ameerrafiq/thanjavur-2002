@@ -14,5 +14,5 @@ func _ready() -> void:
 
 
 func _on_time(_hour: float) -> void:
-	light_energy = power * TimeManager.night()
+	light_energy = power * TimeManager.lamps()
 	visible = light_energy > 0.01

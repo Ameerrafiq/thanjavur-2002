@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
 #include "res://assets/materials/look.gdshaderinc"
+global uniform float lamps;
 // Paper and thin cloth: the light of the sun and of lamps goes through to the other side (translucency), with fibres and folds
 // that let less through. Colour comes from the vertices. COLOR.a below 1 is a lamp inside: 0.5 is a bright one.
 
@@ -21,7 +22,7 @@ void fragment() {
 	// a flame inside: brightest near its height, deeper in colour towards the edge
 	vec3 hot = mix(color * color * 2.4, color + vec3(0.30, 0.17, 0.04), smoothstep(0.35, 1.0, clamp(dot(NORMAL, VIEW), 0.0, 1.0)));
 	float flicker = 0.90 + 0.10 * sin(TIME * 7.0 + spot.x * 9.0) * sin(TIME * 4.3 + spot.z * 5.0);
-	EMISSION = night_glow(color) + hot * lamp * flicker * mix(0.25, 1.5, night) * mix(0.75, 1.1, fibres);
+	EMISSION = night_glow(color) + hot * lamp * flicker * mix(0.25, 1.5, lamps) * mix(0.75, 1.1, fibres);
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.12;
 }

@@ -9,6 +9,7 @@ uniform sampler2D shade : filter_linear_mipmap, repeat_enable, hint_default_whit
 uniform bool by_place = false;  // the picture lies on the world and not on each part, so blocks go on over neighbours
 uniform vec2 scale = vec2(1.0);
 uniform float brighter = 1.0;
+global uniform float lamps;
 uniform float lit = 0.0;  // how strongly a tube light in front of it shines on it at night
 uniform float roughness = 0.8;
 uniform float metal = 0.0;
@@ -49,7 +50,7 @@ void fragment() {
 	}
 	ALBEDO = color;
 	EMISSION = night_glow(color);
-	EMISSION += color * lit * night;
+	EMISSION += color * lit * lamps;
 	float below = smoothstep(water_level + 0.14, water_level, spot.y);
 	if (below > 0.0) {  // wet and green at the edge, and further down with waves of light
 		float deeper = clamp(water_level - spot.y, 0.0, 3.0);

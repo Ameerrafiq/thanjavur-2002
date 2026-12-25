@@ -51,6 +51,7 @@ func _ready() -> void:
 	TimeManager.changed.connect(func(_hour: float) -> void: _show_now())
 	QuestManager.changed.connect(func(_step: QuestManager.Step) -> void: _show_goal())
 	Settings.changed.connect(_show_keys)
+	Pocket.changed.connect(_show_keys)
 	_show_keys()
 	_show_now()
 	_show_goal()
@@ -64,7 +65,7 @@ func _show_keys() -> void:
 	var key := Settings.key_name
 	_key.text = "  %s  " % key.call("interact")
 	_hint.text = "   ·   ".join(["Click and move the mouse to look", "%s %s %s %s walk" % ["move_forward", "move_left", "move_back", "move_right"].map(key),
-		key.call("sprint") + " run", key.call("jump") + " jump", key.call("interact") + " talk or take", key.call("show_list") + " list",
+		key.call("sprint") + " run", key.call("jump") + " jump", key.call("interact") + " talk or take", key.call("show_list") + (" notebook" if Pocket.awake else " list")] + ([key.call("chew") + " chew"] if Pocket.awake else []) + [
 		key.call("next_festival") + " next festival", key.call("fast_time") + " faster time", "Esc settings"])
 
 

@@ -2,7 +2,7 @@
 
 A third-person 3D mystery in Thanjavur in 2002, seen through the eyes of Arjun, 16. For players of 16 and older. Made with Godot 4.8 and GDScript, for macOS and later Windows.
 
-**Now:** one whole evening can be played. Amma gives you a shopping list, you buy it at the *maligai kadai* at the corner, spin a *pambaram* with Karthi if you like, wait for Appa and his motorbike, and end on the terrace under the Milky Way. Five streets in a ring, with a temple and its tank, a mosque, a church, a bazaar and the main road, neighbours to talk to, sound, and three festivals: Deepavali, Ramadan and Christmas.
+**Now:** the whole story can be played, in five parts, from the last bus on 3 November 2002 to Christmas. A comet falls on Deepavali morning, and from then on Arjun sees the past, but only while he chews. Somebody else sees it too, and uses it to steal and to kill. Find his habit, and set a trap. Five streets in a ring, with a temple and its tank, a mosque, a church, a bazaar and the main road, neighbours to talk to, sound, and three festivals: Deepavali, Ramadan and Christmas.
 
 ## Play
 Needs [Godot 4.8](https://godotengine.org/download/macos/) (the plain version, not .NET) in Applications or Downloads. Somewhere else? Use `GODOT=/path/to/Godot.app python3 run.py`.
@@ -38,4 +38,4 @@ The game uses no language model. `run.py` first asks Ollama to unload its model,
 In Godot choose Import, pick `project.godot`, and open `scenes/world/home_lane.tscn`. Click a house to change its width, depth, floors, colours, porch, pillars, parapet and roof in the Inspector. The things in the street are placed in `scenes/world/street_details.gd`. The houses of the second street are a table at the top of `scenes/world/festival_street.gd`, and the colours of the evening one in `scenes/world/daylight.gd`. What the neighbours say is in `scenes/npcs/neighbours.gd`, the story in `scenes/world/story/evening.gd`, and how loud each sound is in `scenes/world/soundscape.gd`.
 
 ## What is next
-[The requirements](docs/requirements.md) say what is built. [The story](docs/story.md) is a proposal that waits for my decisions.
+[The requirements](docs/requirements.md) say what is built. [The story](docs/story.md) tells everything, the ending too.

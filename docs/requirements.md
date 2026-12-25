@@ -41,6 +41,30 @@
 | R24 | Sound: footsteps, birds, temple bell, call to prayer, church bell, fireworks | Must | Built |
 | R14 | The evening ends on the terrace *paai*, looking up at the Milky Way | Must | Built |
 
+## Phase 2: the whole neighbourhood, with much more detail
+The aim is the charm of Kena with far more detail in every street. GTA 6 is made by thousands of people: it is the direction, not a promise.
+
+| ID | Requirement | Priority | State |
+|---|---|---|---|
+| R26 | Everybody speaks Tamil in the dialogue, with English subtitles; everything else on the screen is English | Must | Planned |
+| R27 | Settings (Esc): language Tamil or English, sound, music, mouse, full screen; they are remembered. The English is simple and light | Must | Planned |
+| R28 | Lips and faces follow the words: open, wide, round and closed mouths, smiles, raised brows, blinking | Must | Planned, with our own method: no NVIDIA Audio2Face |
+| R29 | The people have a day of their own: they work, shop, pray, sit, talk to each other and go home, and can be talked to at every moment | Must | Planned |
+| R30 | Shape grammar: rules split a plain box into storeys, bays, pillars, niches and roofs, for the temple, the church, the mosque, shops and houses | Must | Planned |
+| R31 | Bazaar Street: shops with roller shutters, painted Tamil and English signs, awnings and tube lights | Must | Planned |
+| R32 | Temple stretch: striped walls, flower stalls, the *gopuram* from nearby, and the temple tank | Must | Planned |
+| R33 | Main road edge: bus shelter, bicycles, scooters, bakery and sweet shop, orange street lamps | Must | Planned |
+| R34 | Roof tiles, wood, stone and road have real texture maps (colour, bumps, roughness, shade in the joints), and repeated parts are drawn as copies (instancing) | Must | Planned |
+| R35 | Light shines through paper lanterns, cloth and leaves | Must | Planned |
+| R36 | Soft shadows that get wider with distance, and dark corners (ambient occlusion), so nothing looks flat | Must | Planned |
+| R37 | You look into the water of the temple tank: it bends the picture (refraction), mirrors at a flat angle, and gets darker with depth | Must | Planned |
+| R38 | Wavy light moves over its floor (caustics), and koi swim in it and flee from splashes | Must | Planned |
+| R39 | Sunbeams, evening mist and falling petals | Should | Planned |
+| R40 | A cinematic finish: road with cracks, patches, puddles and tyre marks, towering clouds, film colours, focus and grain | Should | Planned |
+| R41 | 60 frames per second or more everywhere at 1920 x 1080, with all of the above | Must | Planned |
+
+**Decided against:** spoken voices and NVIDIA Audio2Face. Both need large downloads, and I chose to download nothing (2026-12-25).
+
 ## Use cases
 ```mermaid
 flowchart LR

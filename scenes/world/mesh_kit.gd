@@ -12,6 +12,9 @@ func box(material: Material, size: Vector3, at: Transform3D, color := Color.WHIT
 	var tool := _tool(material)
 	var half := size / 2
 	bevel = minf(bevel, minf(half.x, minf(half.y, half.z)) * 0.98)
+	if bevel <= 0.005 and cells == 0.0:
+		_sharp_box(tool, half, at, color)
+		return
 	for axis in 3:
 		var u := (axis + 1) % 3
 		var v := (axis + 2) % 3
@@ -151,6 +154,30 @@ func commit(parent: Node3D) -> MeshInstance3D:
 	part.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	parent.add_child(part)
 	return part
+
+
+## For small parts whose edges nobody can see: 12 triangles.
+func _sharp_box(tool: SurfaceTool, half: Vector3, at: Transform3D, color: Color) -> void:
+	for axis in 3:
+		var u := (axis + 1) % 3
+		var v := (axis + 2) % 3
+		for direction: float in [-1.0, 1.0]:
+			var normal := Vector3.ZERO
+			normal[axis] = direction
+			normal = (at.basis * normal).normalized()
+			var points: Array[Vector3] = []
+			var uvs: Array[Vector2] = []
+			for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				var point := Vector3.ZERO
+				point[axis] = half[axis] * direction
+				point[u] = half[u] * corner.x
+				point[v] = half[v] * corner.y
+				points.append(at * point)
+				uvs.append(Vector2(point[v], point[u]) if half[u] > half[v] else Vector2(point[u], point[v]))
+			if direction < 0:
+				points.reverse()
+				uvs.reverse()
+			_quad(tool, points, [normal, normal, normal, normal], uvs, color)
 
 
 func _tool(material: Material) -> SurfaceTool:

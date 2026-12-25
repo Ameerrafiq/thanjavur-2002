@@ -64,4 +64,17 @@
 - Date: 2026-12-25
 - Why: cheap to change while I decide whether I like it.
 - Other options: the whole lane at once.
-- Cost: for now the corner and the grey boxes do not match.
+- Cost: for a while the corner and the grey boxes did not match.
+- After that: I approved the corner, and the whole lane has the same detail.
+
+## D12: One house script with choices, instead of a script per kind of house
+- Date: 2026-12-25
+- Why: three kinds of pillars, three parapets, two porches, and colours give every house its own look with one file to keep right.
+- Other options: a separate model per house.
+- Cost: all houses share the same doors and windows.
+
+## D13: What is far away or out of sight is not drawn
+- Date: 2026-12-25
+- Why: grass, stones and small objects disappear beyond 40 to 60 m, and yard trees throw no shadow. With the shadows, the whole lane ran at 89 frames per second; without them at 96.
+- Other options: simpler shadows everywhere, which look grainy.
+- Cost: a yard tree that comes into full view later needs its shadow back.

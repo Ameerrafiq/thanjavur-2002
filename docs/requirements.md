@@ -14,8 +14,8 @@
 | R5 | The lane bends, the houses differ in height, width and colour, and a tall landmark shows above it | Must | Built |
 | R6 | The light is a warm golden hour: soft shadows, bounce light, glow and haze | Should | Built |
 | R7 | The game is stopped before the Mac uses 25 GB of memory in total | Must | Built |
-| R15 | One corner of the lane looks lived in: aged plaster, clay tiles, carved doors, a real tree, everyday things | Must | Built, waiting for my approval |
-| R16 | The boy is a real character who walks, runs, jumps and stands naturally | Must | Built, waiting for my approval |
+| R15 | The whole lane looks lived in: aged plaster, clay tiles, carved doors, real trees, everyday things, no two equal neighbours | Must | Built; corner approved, rest waiting for my approval |
+| R16 | The boy is a real character who walks, runs, jumps and stands naturally | Must | Built |
 | R8 | It runs at 60 frames per second or more at 1920 x 1080 on the Mac mini (M6) | Should | Built |
 
 ## Rest of phase 1: one street, one evening

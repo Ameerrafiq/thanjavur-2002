@@ -10,6 +10,8 @@ const BARK := Color(0.56, 0.51, 0.45)
 		tree_seed = value
 		if is_node_ready():
 			_grow()
+## A tree in the lane has a round seat. One in a yard has none, and its shadow, that nobody sees, is not drawn.
+@export var seat := true
 
 var _random := RandomNumberGenerator.new()
 var _leaves: Array[Transform3D] = []
@@ -27,20 +29,23 @@ func _grow() -> void:
 	_leaves.clear()
 	var kit := MeshKit.new()
 	_trunk(kit)
-	_seat(kit)
+	if seat:
+		_seat(kit)
 	kit.commit(self)
 	_crown()
 	_collide(0.24, 3.0)
-	_collide(0.86, 0.46)
+	if seat:
+		_collide(0.86, 0.46)
 
 
 func _trunk(kit: MeshKit) -> void:
+	var ground := 0.0 if not seat else 0.42
 	for i in 7:  # roots that spread at the foot
 		var a := TAU * i / 7 + _random.randf_range(-0.3, 0.3)
 		var out := Vector3(cos(a), 0, sin(a))
-		kit.tube(Materials.bark(), PackedVector3Array([Vector3.UP * 0.95 + out * 0.09, Vector3.UP * 0.62 + out * 0.20, Vector3.UP * 0.42 + out * 0.46]),
+		kit.tube(Materials.bark(), PackedVector3Array([Vector3.UP * 0.95 + out * 0.09, Vector3.UP * 0.62 + out * 0.20, Vector3.UP * ground + out * 0.46]),
 			PackedFloat32Array([0.12, 0.10, 0.03]), BARK, 7)
-	var path := PackedVector3Array([Vector3(0, 0.3, 0), Vector3(0.03, 1.0, 0.02), Vector3(0.12, 1.8, -0.05), Vector3(0.10, 2.6, 0.04)])
+	var path := PackedVector3Array([Vector3(0, minf(ground, 0.3), 0), Vector3(0.03, 1.0, 0.02), Vector3(0.12, 1.8, -0.05), Vector3(0.10, 2.6, 0.04)])
 	kit.tube(Materials.bark(), path, PackedFloat32Array([0.27, 0.215, 0.19, 0.175]), BARK, 14)
 	var top := path[path.size() - 1]
 	for i in 5:
@@ -106,6 +111,8 @@ func _crown() -> void:
 		crown.set_instance_color(i, Color(light, light, light * 0.95))
 	var part := MultiMeshInstance3D.new()
 	part.multimesh = crown
+	if not seat:
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(part)
 
 

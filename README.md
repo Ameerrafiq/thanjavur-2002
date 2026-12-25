@@ -33,7 +33,7 @@ It opens full screen with a menu: New game, Continue, Settings, Quit game. The e
 | Esc | settings, keys, and back to the start menu |
 | Cmd + Q | quit |
 
-The game uses no language model. `run.py` first asks Ollama to unload its model, so the game has room, and Ollama loads it again with the next question. It then watches the memory and closes the game if the whole Mac uses more than 22 GB, or the game alone more than 6 GB. Starting the game from the Godot editor works too, but without that guard.
+The game uses no language model. `run.py` first asks Ollama to unload its model, so the game has room, and Ollama loads it again with the next question. It then watches the memory and closes the game if less than 4 GB of the Mac's memory is still available, or the game alone uses more than 6 GB. Starting the game from the Godot editor works too, but without that guard.
 
 ## Change the town
 In Godot choose Import, pick `project.godot`, and open `scenes/world/home_lane.tscn`. Click a house to change its width, depth, floors, colours, porch, pillars, parapet and roof in the Inspector. The things in the street are placed in `scenes/world/street_details.gd`. The houses of the second street are a table at the top of `scenes/world/festival_street.gd`, and the colours of the evening one in `scenes/world/daylight.gd`. What the neighbours say is in `scenes/npcs/neighbours.gd`, the story in `scenes/world/story/evening.gd`, and how loud each sound is in `scenes/world/soundscape.gd`.

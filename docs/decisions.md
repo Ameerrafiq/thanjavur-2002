@@ -8,7 +8,7 @@
 
 ## D2: A guard outside the game watches the memory
 - Date: 2026-12-25
-- Why: the Mac matters more than the game. The promise is 25 GB for the whole Mac, so it stops at 22 GB to leave room to react. A guard outside still works when the game hangs.
+- Why: the Mac matters more than the game. It stops when less than 4 GB is still available: at 28 GB in use on this Mac of 32 GB. Until 25 December 2026 it stopped at 22 GB; the user widened it. A guard outside still works when the game hangs.
 - Other options: a check inside the game, which stops working exactly when it is needed.
 - Added the same day: `run.py` first asks Ollama to unload its model. The largest one stays 30 minutes and takes the Mac to 26 GB, so the game would not start. Ollama finishes a running answer first.
 - Cost: no guard when the game is started from the Godot editor. macOS only. Asking a large model something while playing closes the game.

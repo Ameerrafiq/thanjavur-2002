@@ -13,7 +13,7 @@
 | R4 | Home Lane can be walked from end to end, and the boy cannot leave it or get stuck | Must | Built |
 | R5 | The lane bends, the houses differ in height, width and colour, and a tall landmark shows above it | Must | Built |
 | R6 | The light is a warm golden hour: soft shadows, bounce light, glow and haze | Should | Built |
-| R7 | The game is stopped before the Mac uses 25 GB of memory in total | Must | Built |
+| R7 | The game may run while 4 GB of the Mac's memory stay available, and is stopped below that | Must | Built |
 | R15 | The whole lane looks lived in: aged plaster, clay tiles, carved doors, real trees, everyday things, no two equal neighbours | Must | Built; corner approved, rest waiting for my approval |
 | R16 | The boy is a real character who walks, runs, jumps and stands naturally | Must | Built |
 | R8 | It runs at 60 frames per second or more at 1920 x 1080 on the Mac mini (M6), with all people and effects | Must | Built |

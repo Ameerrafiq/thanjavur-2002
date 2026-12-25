@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent
 GODOT_PLACES = [Path(p) for p in (os.environ.get("GODOT"), "/Applications/Godot.app", Path.home() / "Downloads/Godot.app") if p]
 GB = 1024 ** 3
 OLLAMA = "http://127.0.0.1:11434"
-MAC_LIMIT = 22 * GB   # memory in use by the whole Mac. The promise is 25; this leaves room to react.
+KEEP_FREE = 4 * GB    # so much memory of the Mac always stays available for everything else
 GAME_LIMIT = 6 * GB   # memory in use by the game alone
 MODES = {
     "play": ["--fullscreen"],
@@ -40,6 +40,10 @@ def mac_memory():
     return parse_vm_stat(subprocess.check_output(["vm_stat"], text=True))
 
 
+def mac_total():
+    return int(subprocess.check_output(["sysctl", "-n", "hw.memsize"], text=True))
+
+
 def game_memory(pid):
     out = subprocess.run(["footprint", "-p", str(pid)], capture_output=True, text=True).stdout
     found = re.search(r"Footprint: ([\d.]+) (KB|MB|GB)", out)
@@ -47,8 +51,9 @@ def game_memory(pid):
 
 
 def too_much(mac, game):
-    if mac > MAC_LIMIT:
-        return f"the Mac uses {mac / GB:.1f} GB, the limit is {MAC_LIMIT / GB:.0f} GB"
+    free = mac_total() - mac
+    if free < KEEP_FREE:
+        return f"only {free / GB:.1f} GB of memory is available, and {KEEP_FREE / GB:.0f} GB must stay free"
     if game > GAME_LIMIT:
         return f"the game uses {game / GB:.1f} GB, the limit is {GAME_LIMIT / GB:.0f} GB"
     return None

@@ -8,7 +8,7 @@ Everything, without a window, in about a minute: `python3 -m unittest discover t
 Pictures and frame rate, in a window that closes by itself: `python3 run.py shot` (saved in `build/`).
 
 ## Limits of this Mac
-- Always start Godot through `run.py`. It stops the game before the whole Mac uses 25 GB of memory. Never raise its limits without asking.
+- Always start Godot through `run.py`. It stops the game when less than 4 GB of the Mac's memory is still available. Never raise its limits without asking.
 - Disk space is short. Ask before downloading anything over 100 MB. Asset packs and zips stay outside the project.
 
 ## Code

@@ -28,18 +28,21 @@ class GuardTest(unittest.TestCase):
                 "Anonymous pages:      100.\nPages occupied by compressor:   5.\n")
         self.assertEqual(run.parse_vm_stat(text), 16384 * 115)
 
-    def test_limit_is_below_25_gb(self):
-        self.assertLess(run.MAC_LIMIT, 25 * run.GB)
+    def test_runs_while_4_gb_stay_available(self):
+        with mock.patch.object(run, "mac_total", return_value=32 * run.GB):
+            self.assertIsNone(run.too_much(27.9 * run.GB, 3 * run.GB))
+            self.assertIn("3.9 GB", run.too_much(28.1 * run.GB, 3 * run.GB))
 
     def test_does_not_start_when_the_mac_is_full(self):
-        with mock.patch.object(run, "mac_memory", return_value=23 * run.GB), \
+        with mock.patch.object(run, "mac_memory", return_value=29 * run.GB), \
+                mock.patch.object(run, "mac_total", return_value=32 * run.GB), \
                 mock.patch.object(run.subprocess, "Popen") as start:
             with self.assertRaises(SystemExit):
                 run.guarded(SLEEP)
             start.assert_not_called()
 
     def test_stops_when_the_mac_fills_up(self):
-        with mock.patch.object(run, "mac_memory", side_effect=[1, 1, 23 * run.GB]):
+        with mock.patch.object(run, "mac_memory", side_effect=[1, 1, run.mac_total() - 3 * run.GB]):
             code, text, seconds = guarded(SLEEP)
         self.assertEqual(code, 1)
         self.assertIn("STOPPED", text)

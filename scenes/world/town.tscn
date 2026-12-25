@@ -23,6 +23,11 @@
 [ext_resource type="Script" path="res://scenes/world/bazaar_street.gd" id="20"]
 [ext_resource type="Script" path="res://scenes/world/main_road.gd" id="21"]
 [ext_resource type="Script" path="res://scenes/ui/start_menu.gd" id="22"]
+[ext_resource type="Script" path="res://scenes/ui/page.gd" id="23"]
+[ext_resource type="Script" path="res://scenes/ui/pocket_view.gd" id="24"]
+[ext_resource type="Script" path="res://scenes/world/story/dare.gd" id="25"]
+[ext_resource type="Script" path="res://scenes/world/story/star.gd" id="26"]
+[ext_resource type="Script" path="res://scenes/world/story/side_stories.gd" id="27"]
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("4")
@@ -92,6 +97,7 @@ transform = Transform3D(-0.9703, -0.1022, 0.2193, 0.0000, 0.9063, 0.4226, -0.241
 light_color = Color(1, 0.79, 0.53, 1)
 light_energy = 2.3
 light_angular_distance = 0.6
+light_cull_mask = 1048551
 light_bake_mode = 2
 shadow_enabled = true
 shadow_blur = 1.2
@@ -104,6 +110,7 @@ light_color = Color(0.66, 0.78, 1, 1)
 light_energy = 0.22
 light_indirect_energy = 0.0
 light_specular = 0.0
+light_cull_mask = 1048551
 sky_mode = 1
 
 [node name="Ground" type="StaticBody3D" parent="."]
@@ -153,7 +160,7 @@ script = ExtResource("18")
 [node name="TopGame" type="CanvasLayer" parent="."]
 script = ExtResource("13")
 
-[node name="Evening" type="Node3D" parent="." node_paths=PackedStringArray("player", "home_lane", "street", "dialogue", "list", "curtain", "top_game")]
+[node name="Evening" type="Node3D" parent="." node_paths=PackedStringArray("player", "home_lane", "street", "dialogue", "list", "curtain", "top_game", "dare", "star")]
 script = ExtResource("14")
 player = NodePath("../Player")
 home_lane = NodePath("../HomeLane")
@@ -162,11 +169,46 @@ dialogue = NodePath("../Dialogue")
 list = NodePath("../GroceryList")
 curtain = NodePath("../Curtain")
 top_game = NodePath("../TopGame")
+dare = NodePath("../Dare")
+star = NodePath("../Star")
 
-[node name="Neighbours" type="Node3D" parent="." node_paths=PackedStringArray("home_lane", "street")]
+[node name="Neighbours" type="Node3D" parent="." node_paths=PackedStringArray("home_lane", "street", "temple", "bazaar", "main_road")]
 script = ExtResource("15")
 home_lane = NodePath("../HomeLane")
 street = NodePath("../FestivalStreet")
+temple = NodePath("../TempleStreet")
+bazaar = NodePath("../BazaarStreet")
+main_road = NodePath("../MainRoad")
+
+[node name="Page" type="CanvasLayer" parent="."]
+script = ExtResource("23")
+
+[node name="PocketView" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("24")
+player = NodePath("../Player")
+
+[node name="Dare" type="Node3D" parent="." node_paths=PackedStringArray("player", "evening", "dialogue", "curtain", "temple", "page")]
+script = ExtResource("25")
+player = NodePath("../Player")
+evening = NodePath("../Evening")
+dialogue = NodePath("../Dialogue")
+curtain = NodePath("../Curtain")
+temple = NodePath("../TempleStreet")
+page = NodePath("../Page")
+
+[node name="Star" type="Node3D" parent="." node_paths=PackedStringArray("player", "evening", "dialogue", "curtain", "main_road")]
+script = ExtResource("26")
+player = NodePath("../Player")
+evening = NodePath("../Evening")
+dialogue = NodePath("../Dialogue")
+curtain = NodePath("../Curtain")
+main_road = NodePath("../MainRoad")
+
+[node name="SideStories" type="Node3D" parent="." node_paths=PackedStringArray("evening", "main_road", "neighbours")]
+script = ExtResource("27")
+evening = NodePath("../Evening")
+main_road = NodePath("../MainRoad")
+neighbours = NodePath("../Neighbours")
 
 [node name="Soundscape" type="Node" parent="." node_paths=PackedStringArray("home_lane", "street")]
 script = ExtResource("17")

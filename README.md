@@ -20,10 +20,12 @@ It opens full screen with a menu: New game, Continue, Settings, Quit game. The e
 | Ctrl + W A S D | walk |
 | Space | jump |
 | E | talk, take, sit down, go on in a conversation; in the top game hold it and let go in the green |
-| L | show or hide Amma's list |
+| C | chew: from the night of the star on, he then sees the past |
+| X | take another food out of the pocket |
+| L | show or hide the notebook, or Amma's list |
 | Q | leave the top game |
 | F | next festival: Deepavali, Ramadan, Christmas, an ordinary evening |
-| T | time goes faster, press again for normal speed; after 9:30 PM it starts the evening again |
+| T | time goes faster, press again for normal speed; after 9:30 PM the next morning comes |
 | Walk into things | kick a ball, push a crate, tip over a pot |
 | Click, then move the mouse | look around |
 | M | sound off and on |

@@ -2,7 +2,7 @@
 
 Run with: `python3 -m unittest discover tests && python3 run.py test`. For T15 to T17: `python3 run.py shot`.
 
-T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's keys, without a window. So do T76 to T85. They run in six parts at the same time, in about 30 seconds. Last run: 2026-12-25, on the Mac mini (M6).
+T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's keys, without a window. So do T76 to T85 and T87 to T98. They run in seven parts, five at the same time, in about 50 seconds. Last run: 2026-12-25, on the Mac mini (M6).
 
 | ID | Requirement | Steps | Expected | Result |
 |---|---|---|---|---|
@@ -86,7 +86,19 @@ T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's ke
 | T83 | R43 | Change a key, take a key that is in use, press Esc, go back to the first keys | Works at once, the two keys change places | Pass |
 | T84 | R42 | Open the start menu without a saved game | Clock and boy stand still, Continue is grey | Pass |
 | T85 | R42 | New game; then save and continue at each of the 7 steps | Everything stands where it was | Pass |
-| T86 | R41 | `python3 run.py shot`: all five streets, day and night, at double speed | Slowest 1% under 16.7 ms | Pass: 11.9 to 16.7 ms. The temple street at night is right at the limit |
+| T86 | R41, R51 | `python3 run.py shot`: all five streets, day and night, at double speed | Slowest 1% under 16.7 ms | Pass: 10.8 to 16.5 ms with all people. The temple street at night is right at the limit |
+| T87 | R45, R51 | Look at a shop in the morning, by day and while you look | People have their own day, and nobody appears before your eyes | Pass |
+| T88 | R45 | Go through the days of the story | Festivals on their dates of 2002 | Pass |
+| T89 | R46 | New game | Bus stop, Karthi, later he stands in the lane | Pass |
+| T90 | R46 | Open the haunted house before and after the dare | Only after it | Pass |
+| T91 | R46 | Lamp, mirror, plate; walk against every wall | Only in this order, and nobody gets out | Pass |
+| T92 | R46 | Show the plate to the professor | Then Appa may come | Pass |
+| T93 | R47 | Oil bath, sweet, 4:30 | The star falls, then it is morning | Pass |
+| T94 | R48 | Chew next to Paati, stop, chew again | The past waits with the last bite and goes on with the next | Pass |
+| T95 | R47 | Milkman, then the crater | The stranger with the comb, the end of part two | Pass |
+| T96 | R45 | Go on after 9:30 PM | The next morning, 6:30 | Pass |
+| T97 | R48 | Buy without money; eat six sweets | Nothing is sold; stomach ache | Pass |
+| T98 | R48, R50 | Go through all memories | Every word belongs to a figure and a time | Pass |
 | T65 | R10 to R14 | Look at 19 pictures of the whole evening | Everything readable, faces visible, nothing in front of the camera | Pass, after moving the terrace camera out of the neem tree |
 | T66 | R8 | Sprint down both streets in a window of 1920 x 1080 with screen sync, by day and by night | No late frame | Pass: 101 to 103 on average, slowest 1% 14.4 to 15.4 ms, slowest frame 16.7 ms |
 | T67 | R24 | Measure each sound file | Not silent, not clipped, loops without a jump | Pass. Nobody has listened yet |

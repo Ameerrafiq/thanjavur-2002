@@ -393,7 +393,76 @@ def night_music(rng):
     return loudest(hall(out, 0.5, around=True), 0.55)
 
 
+def chew(rng):
+    """Something soft and sticky between the teeth."""
+    out = silence(0.34)
+    for at in (0.0, 0.16):
+        add(out, shape(ring(low(noise(0.12, rng), 1100), 420 + 80 * rng.random(), 3), fade(0.018, 0.035)), at, 1.6)
+        add(out, shape(high(low(noise(0.05, rng), 3000), 900), fade(0.004, 0.010)), at + 0.07, 0.25)
+    return loudest(out, 0.6)
+
+
+def crunch(rng):
+    """Murukku: so loud that people turn around."""
+    out = silence(0.42)
+    for i in range(26):
+        t = rng.random() ** 1.6 * 0.30
+        add(out, shape(ring(noise(0.02, rng), rng.uniform(1300, 4200), 5), fade(0.0004, 0.0035)), t, rng.uniform(0.5, 1.6))
+    add(out, shape(low(noise(0.2, rng), 700), fade(0.003, 0.05)), 0, 0.7)
+    return loudest(out, 0.8)
+
+
+def comet(rng):
+    """Something very large comes down through the air: a growing roar with a singing edge."""
+    seconds = 6.0
+    grows = lambda t: (t / seconds) ** 2.2 * min(1.0, (seconds - t) / 0.12)
+    out = shape(low(noise(seconds, rng), lambda t: 160 + 900 * (t / seconds) ** 2), grows)
+    add(out, shape(ring(noise(seconds, rng), 640, 26), grows), 0, 0.8)
+    add(out, tone(seconds, lambda t: 210 - 80 * t / seconds, grows, ((1, 0.18), (2.01, 0.10), (3.02, 0.05))))
+    return loudest(out, 0.8)
+
+
+def boom(rng):
+    """It hits the field: a deep blow, earth that rains down, and a long echo."""
+    out = silence(3.4)
+    add(out, tone(1.6, lambda t: 58 - 18 * t, fade(0.004, 0.45), ((1, 1.0), (1.5, 0.5))), 0, 1.6)
+    add(out, shape(low(noise(2.4, rng), lambda t: 900 * math.exp(-t * 2.4) + 90), fade(0.004, 0.55)), 0, 3.0)
+    for i in range(90):
+        add(out, shape(low(noise(0.05, rng), 1800), fade(0.001, 0.010)), 0.5 + rng.random() ** 1.4 * 2.2, rng.uniform(0.05, 0.30))
+    return loudest(hall(out, 0.5, 1.4), 0.9)
+
+
+def moo(rng):
+    """Lakshmi has an opinion."""
+    pitch = lambda t: 118 + 46 * math.sin(min(1.0, t / 1.5) * math.pi) + 2 * math.sin(t * 34)
+    raw = tone(1.7, pitch, lambda t: min(1.0, t / 0.16) * min(1.0, (1.7 - t) / 0.35), [(k, 0.8 / k ** 0.8) for k in range(1, 16)])
+    out = [a + 0.8 * b + 0.3 * c for a, b, c in zip(ring(raw, 330, 5), ring(raw, 720, 6), ring(raw, 2100, 7))]
+    return loudest(hall(out, 0.2, 0.5), 0.7)
+
+
+def creak(rng):
+    """An old door that nobody has opened for forty years."""
+    out, phase = [], 0.0
+    for i in range(int(1.5 * RATE)):
+        t = i / RATE
+        phase += (38 + 34 * math.sin(t * 2.1) + 9 * math.sin(t * 13)) / RATE
+        out.append(1.0 if phase % 1.0 < 0.04 else 0.0)
+    out = [a + 0.7 * b for a, b in zip(ring(out, 780, 14), ring(out, 1730, 18))]
+    out = shape(out, lambda t: min(1.0, t / 0.1) * min(1.0, (1.5 - t) / 0.3) * (0.55 + 0.45 * math.sin(t * 9)))
+    return loudest(hall(out, 0.4, 0.8), 0.6)
+
+
+def shimmer(rng):
+    """The past wakes up: small glass bells, one over the other."""
+    out = silence(2.6)
+    for i, step_up in enumerate((0, 4, 7, 11, 14, 19, 23)):
+        hz = 660 * 2 ** (step_up / 12)
+        add(out, tone(1.8, lambda t, hz=hz: hz, fade(0.02, 0.55), ((1, 0.5), (2.76, 0.12, 0.2))), i * 0.09, 0.5)
+    return loudest(hall(out, 0.5, 1.0), 0.45)
+
+
 SOUNDS = {
+    "chew_1": chew, "chew_2": chew, "crunch_1": crunch, "crunch_2": crunch, "comet": comet, "boom": boom, "moo": moo, "creak": creak, "shimmer": shimmer,
     **{f"step_{i}": lambda r: step(r) for i in range(1, 5)},
     **{f"step_stone_{i}": lambda r: step(r, True) for i in range(1, 5)},
     "crow_1": lambda r: crow(r, 520), "crow_2": lambda r: crow(r, 575), "crow_3": lambda r: crow(r, 485),

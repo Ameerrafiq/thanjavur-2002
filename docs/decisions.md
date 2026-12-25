@@ -192,3 +192,20 @@
 - Date: 2026-12-25
 - Why: one file outside the project, written after every step of the story and when you leave. "Continue" sets the step up as if you had just reached it, so the file stays small: step, bag, time, festival and place.
 - Going to the start menu loads the town again (a few seconds), so nothing half finished stays behind.
+
+## D33: The hall of the haunted house lies 60 m below the town
+- Date: 2026-12-25
+- Why: inside it must be dark at any hour, and larger than the front allows. A door that fades to black hides the step. The sun leaves out the drawing layer of the hall.
+
+## D34: The past is played, not filmed
+- Date: 2026-12-25
+- Why: a memory is a list of places, times and words, played by the same people as the town but in gold dust. So a new memory is a few lines of data, and he can walk around in it.
+- It stops with the last bite and goes on with the next. That makes food worth finding.
+
+## D35: Real dates
+- Date: 2026-12-25
+- Why: the story needs days, mornings and "the day before". Day 3 is Sunday 3 November 2002. The festivals follow their dates of that year; F still changes them by hand.
+
+## D36: The test windows leave the keyboard alone
+- Date: 2026-12-25
+- Why: keys typed in another program ended up in the picture run. The window now takes no input. The walk presses its keys from inside.

@@ -16,6 +16,8 @@ const RUN_FOOT: Array[float] = [4, 17, 14, -14, -24, -12, 0, 6]
 const LEG_IN := 4.0  # the bodies stand with their feet apart; this brings them together
 
 enum Pose { STAND, SIT, SIT_FLOOR, LIE, RIDE }
+## What the hands do while somebody is busy.
+enum Act { NONE, SELL, WORK, SWEEP, PRAY, POUR, READ, COMB, MILK }
 ## Hip forward, hip outward, knee, foot, and the lean of the back, in degrees.
 const POSES := {
 	Pose.SIT: [86.0, 4.0, 82.0, 2.0, 5.0], Pose.SIT_FLOOR: [94.0, 46.0, 128.0, -22.0, 8.0],
@@ -56,8 +58,12 @@ var talking := false
 var reach := 0.0
 ## Waves with the right hand, 0 to 1.
 var wave := 0.0
+## The jaw goes round.
+var chewing := false
 ## Hands are in front of the body, holding something.
 var carries := false
+## What he or she is doing, and how much of it shows (it stops while talking).
+var act := Act.NONE
 ## The head turns to this place, if it is not behind the back.
 var looks_at: Node3D
 
@@ -77,6 +83,10 @@ var _posed := 0.0
 var _last_pose := Pose.STAND
 var _carrying := 0.0
 var _talk := 0.0
+var _busy := 0.0
+var _last_act := Act.NONE
+var _holds_for := Act.NONE
+var _held: Dictionary = {}  # Act -> what is in the hand
 var _turned := Vector2.ZERO
 var _next_blink := 1.5
 var _ankle := 0.05
@@ -136,6 +146,11 @@ func _process(delta: float) -> void:
 	_posed = move_toward(_posed, 0.0 if pose == Pose.STAND else 1.0, delta * 2.2)
 	_carrying = move_toward(_carrying, 1.0 if carries else 0.0, delta * 4.0)
 	_talk = move_toward(_talk, 1.0 if talking else 0.0, delta * 3.0)
+	if act != Act.NONE:
+		_last_act = act
+	_busy = move_toward(_busy, 0.0 if act == Act.NONE or talking or _speed > 0.3 else 1.0, delta * 1.6)
+	if act != _holds_for:
+		_take(act)
 	_look(delta)
 	_pose_legs(moving, running)
 	_pose_body(moving, running)
@@ -149,7 +164,7 @@ func _look(delta: float) -> void:
 	if looks_at and is_instance_valid(looks_at):
 		var way := global_transform.basis.orthonormalized().inverse() * (looks_at.global_position + Vector3.UP * 1.45 - head())
 		var angle := atan2(way.x, way.z)
-		if absf(angle) < 1.9 and way.length() < 7.0:
+		if absf(angle) < 1.9 and way.length() < 15.0:
 			wanted = Vector2(clampf(angle, -1.15, 1.15), clampf(atan2(-way.y, Vector2(way.x, way.z).length()), -0.5, 0.6))
 	_turned = _turned.lerp(wanted, 1.0 - exp(-5.0 * delta))
 
@@ -172,6 +187,8 @@ func _face(delta: float) -> void:
 			"frown": wanted -= mood * calm if mood < 0.0 else 0.0
 			"brow_up": wanted += 0.35 * _talk * maxf(0.0, sin(_time * 1.3) + sin(_time * 2.9) - 0.6)
 			"brow_down": wanted -= mood * 0.7 if mood < 0.0 else 0.0
+			"pucker": wanted += 0.45 * maxf(0.0, sin(_time * 8.5 + 1.2)) if chewing and speech.is_empty() else 0.0
+			"jaw": wanted += 0.18 + 0.16 * sin(_time * 8.5) if chewing and speech.is_empty() else 0.0
 			"squint": wanted += mood * 0.5 if mood > 0.0 else 0.0
 			"blink": wanted = maxf(shut, wanted)
 		_mouth[i] = wanted if FACE[i] == "blink" else lerpf(_mouth[i], wanted, 1.0 - exp(-30.0 * delta))
@@ -214,6 +231,9 @@ func _pose_legs(moving: float, running: float) -> void:
 func _pose_body(moving: float, running: float) -> void:
 	var twist := cos(_phase * TAU) * lerpf(5.0, 9.0, running) * moving
 	var lean := (lerpf(2.0, 9.0, running) + 4.0 * smoothstep(3.5, 5.4, _speed)) * moving + 10.0 * _landing
+	if _busy > 0.0:
+		lean += _busy * ({Act.WORK: 14.0 + 3.0 * sin(_time * 1.1), Act.SWEEP: 44.0, Act.PRAY: 4.0, Act.READ: 6.0, Act.MILK: 16.0}.get(_last_act, 0.0) as float)
+		twist += _busy * (10.0 * sin(_time * 2.6) if _last_act == Act.SWEEP else 0.0)
 	var breath := sin(_time * 1.9)
 	var shift := sin(_time * 0.55) * 1.6 * (1.0 - moving)
 	var roll := sin(_phase * TAU) * 2.4 * moving
@@ -256,11 +276,74 @@ func _pose_arms(moving: float, running: float) -> void:
 			swing = lerpf(swing, 96.0, wave)
 			elbow = lerpf(elbow, 88.0 + 16.0 * sin(_time * 11.0), wave)
 			out = lerpf(out, 0.55, wave)
+		if _busy > 0.0:
+			var now := _doing(mirror)
+			swing = lerpf(swing, now.x, _busy)
+			elbow = lerpf(elbow, now.y, _busy)
+			out = lerpf(out, now.z, _busy)
 		var down := Vector3(out * mirror, -1.0, 0.02).normalized()
 		_rotate_bone(side + "UpperArm", Quaternion(Vector3.RIGHT, deg_to_rad(-swing)) * Quaternion(arm, down))
 		# the model has slightly bent elbows; turn from there to the wanted bend
 		var forearm: Vector3 = _direction(side + "LowerArm", side + "Hand")
 		_rotate_bone(side + "LowerArm", Quaternion(arm.cross(forearm).normalized(), deg_to_rad(elbow) - arm.angle_to(forearm)))
+
+
+## Upper arm forward, elbow (in degrees) and how far the arm is from the body, for one arm. mirror is 1 for the left one.
+func _doing(mirror: float) -> Vector3:
+	var beat := sin(_time * 2.6)
+	match _last_act:
+		Act.SELL:  # shows something with one hand, now and then
+			var shows := smoothstep(0.2, 0.7, sin(_time * 0.7 + mirror))
+			return Vector3(12.0 + 40.0 * shows, 40.0 + 20.0 * shows + 6.0 * beat * shows, 0.22)
+		Act.WORK:
+			return Vector3(30.0 + 7.0 * sin(_time * 3.4 + mirror * 1.2), 62.0 + 9.0 * sin(_time * 4.1 + mirror), 0.12)
+		Act.SWEEP:
+			return Vector3(34.0 + 10.0 * beat, 22.0, 0.16) if mirror < 0.0 else Vector3(-12.0, 78.0, 0.3)
+		Act.PRAY:
+			return Vector3(46.0, 110.0, -0.55)
+		Act.POUR:  # the glass high above the other one, and down again
+			var high := smoothstep(-0.5, 0.6, sin(_time * 1.3))
+			return Vector3(38.0 + 96.0 * high, 62.0 - 34.0 * high, 0.10) if mirror < 0.0 else Vector3(26.0, 48.0, 0.02)
+		Act.READ:
+			return Vector3(30.0, 88.0, 0.02)
+		Act.COMB:
+			return Vector3(78.0 + 6.0 * beat, 128.0 - 8.0 * beat, 0.14) if mirror < 0.0 else Vector3(48.0, 84.0, 0.05)
+		Act.MILK:
+			return Vector3(52.0 + 6.0 * sin(_time * 7.0 + mirror * PI / 2), 34.0 + 10.0 * sin(_time * 7.0 + mirror * PI / 2), 0.08)
+	return Vector3(16.0, 16.0, 0.17)
+
+
+## What somebody needs for his work: a broom, something to read, a comb.
+func _take(what: Act) -> void:
+	_holds_for = what
+	if not _held.has(what) and what in [Act.SWEEP, Act.READ, Act.COMB]:
+		var hold := BoneAttachment3D.new()
+		_skeleton.add_child(hold)
+		hold.bone_name = "RightHand"
+		_held[what] = hold
+		var kit := MeshKit.new()
+		match what:
+			Act.SWEEP: _broom(kit)
+			Act.READ:  # a newspaper, folded in the middle
+				var at := Transform3D(Basis(Vector3.UP, 0.25) * Basis(Vector3.RIGHT, -0.5), Vector3(0.16, 0.06, 0.05))
+				for side: float in [-1.0, 1.0]:
+					kit.box(Materials.paper(), Vector3(0.20, 0.30, 0.004), at * Transform3D(Basis(Vector3.UP, side * 0.22), Vector3(side * 0.10, 0, 0)), Color(0.84, 0.82, 0.74), 0.0)
+					for line in 9:
+						kit.box(Materials.paper(), Vector3(0.15 if line % 4 else 0.11, 0.008 if line else 0.022, 0.006), at * Transform3D(Basis(Vector3.UP, side * 0.22), Vector3(side * 0.10, 0.12 - line * 0.028, 0)), Color(0.24, 0.23, 0.22), 0.0)
+			Act.COMB:
+				kit.box(Materials.polished(), Vector3(0.020, 0.13, 0.006), Transform3D(Basis(Vector3.BACK, 0.4), Vector3(0, -0.08, 0.03)), Color(0.16, 0.09, 0.06), 0.002)
+		kit.commit(hold)
+	for other: Act in _held:
+		(_held[other] as Node3D).visible = other == what
+
+
+## A short broom of palm ribs.
+func _broom(kit: MeshKit) -> void:
+	for i in 16:
+		var a := i * 2.4
+		var tip := Vector3(cos(a), 0, sin(a)) * 0.035 * sqrt(float(i)) * 0.5
+		kit.tube(Materials.clay(), PackedVector3Array([Vector3(0, 0.10, 0) + tip * 0.2, Vector3(0, -0.62, 0) + tip * 1.6]), PackedFloat32Array([0.006]), Color(0.72, 0.60, 0.36).darkened(0.02 * (i % 5)), 4)
+	kit.tube(Materials.cloth(), PackedVector3Array([Vector3(0, 0.06, 0), Vector3(0, -0.06, 0)]), PackedFloat32Array([0.024]), Color(0.62, 0.16, 0.14), 8)
 
 
 ## Lower or lift the body so that the lowest foot is exactly on the ground. Running adds a short flight.
@@ -277,6 +360,12 @@ func _stand_on_ground(running: float) -> void:
 		var low := {Pose.SIT: seat_height - _hip + 0.085, Pose.SIT_FLOOR: 0.095 - _hip, Pose.LIE: 0.0, Pose.RIDE: seat_height - _hip + 0.07}
 		step_height = lerpf(step_height, low[_last_pose], smoothstep(0.0, 1.0, _posed))
 	_skeleton.position.y = step_height
+
+
+## Other clothes.
+func wear(colors: Dictionary) -> void:
+	other_colors = colors
+	_dress()
 
 
 ## Clothes, hair and skin get the materials of the game, with the colours of this person.

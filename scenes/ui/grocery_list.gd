@@ -1,6 +1,6 @@
 class_name GroceryList
 extends CanvasLayer
-## Amma's list on a page of a school notebook. What is in the bag gets crossed out. [L] shows and hides it.
+## The notebook. During the shopping it holds Amma's list, later what Arjun has found out. What is in the bag gets crossed out. [L] shows and hides it.
 
 const NOTES := {"Milk packet": "Milk – 1 packet", "Coriander": "Coriander – 1 bunch, fresh!", "Mysore pak": "Mysore pak – 250 g"}
 const SIZE := Vector2(330, 330)
@@ -71,15 +71,19 @@ func peek() -> void:
 
 
 func _settle() -> void:
+	_page.queue_redraw()
 	_page.position = Vector2(_page.get_viewport_rect().size.x - SIZE.x - 46, 60)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("show_list") and QuestManager.step != QuestManager.Step.AMMA:
+	if event.is_action_pressed("show_list") and QuestManager.step > QuestManager.Step.AMMA:
 		toggle()
 
 
 func _draw_page() -> void:
+	if QuestManager.step > QuestManager.Step.HOME:
+		_draw_notes()
+		return
 	_page.draw_rect(Rect2(Vector2(7, 9), SIZE), Color(0, 0, 0, 0.25))
 	_page.draw_rect(Rect2(Vector2.ZERO, SIZE), Color(0.97, 0.95, 0.86))
 	for i in 10:
@@ -101,3 +105,45 @@ func _draw_page() -> void:
 				line.append(at + Vector2(-6 + wide * share * k / 12.0, -7 + sin(k * 1.9 + i) * 2.2))
 			_page.draw_polyline(line, Color(0.70, 0.12, 0.10), 2.6, true)
 	_page.draw_string(_font, Vector2(76, 292), "Come home before dark!  – Amma", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, ink)
+
+
+## The newest notes on two pages' height, newest last.
+func _draw_notes() -> void:
+	const WIDE := 430.0
+	var lines: Array[PackedStringArray] = []
+	var high := 74.0
+	var first := Pocket.notes.size()
+	while first > 0:
+		var part := _wrapped("– " + Pocket.notes[first - 1], WIDE - 84.0)
+		if high + part.size() * 25.0 + 8.0 > 600.0:
+			break
+		first -= 1
+		high += part.size() * 25.0 + 8.0
+		lines.push_front(part)
+	var left := SIZE.x - WIDE
+	var ink := Color(0.12, 0.18, 0.50)
+	_page.draw_rect(Rect2(Vector2(left + 7, 9), Vector2(WIDE, maxf(high + 20, 200))), Color(0, 0, 0, 0.25))
+	_page.draw_rect(Rect2(Vector2(left, 0), Vector2(WIDE, maxf(high + 20, 200))), Color(0.97, 0.95, 0.86))
+	_page.draw_line(Vector2(left + 40, 0), Vector2(left + 40, maxf(high + 20, 200)), Color(0.85, 0.35, 0.35, 0.6), 1.5)
+	_page.draw_string(_font, Vector2(left + 56, 44), "What I know", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, ink)
+	var y := 80.0
+	if lines.is_empty():
+		_page.draw_string(_font, Vector2(left + 56, y), "Nothing yet.", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ink)
+	for part in lines:
+		for line in part:
+			_page.draw_string(_font, Vector2(left + 56, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ink)
+			y += 25.0
+		y += 8.0
+
+
+func _wrapped(text: String, wide: float) -> PackedStringArray:
+	var made := PackedStringArray()
+	var line := ""
+	for word in text.split(" "):
+		if line and _font.get_string_size(line + " " + word, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x > wide:
+			made.append(line)
+			line = "   " + word
+		else:
+			line = word if not line else line + " " + word
+	made.append(line)
+	return made

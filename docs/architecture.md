@@ -76,15 +76,21 @@ flowchart LR
 | FestivalDecor, Fireworks | lamps, garlands, lanterns, star, crib, tree, sparks; made when first chosen | `scenes/world/` | Built |
 | Daylight, EveningLight | sun, moon, sky and haze per moment; lamps that go on at dusk | `scenes/world/` | Built |
 | Street | what every new street needs: road, places along it, walls, lamps, paving | `scenes/world/street.gd` | Built |
-| TempleStreet, BazaarStreet, MainRoad | the three new streets; the alley back to Home Lane is part of MainRoad | `scenes/world/` | Built, no people yet |
+| TempleStreet, BazaarStreet, MainRoad | the three new streets; the alley back to Home Lane is part of MainRoad | `scenes/world/` | Built |
 | ShapeGrammar, TempleParts | grows buildings from rules; the small temple parts | `scenes/world/shape_grammar.gd`, `props/temple_parts.gd` | Built |
 | Shop, Stall, Vehicles, Vimana | shops of 14 kinds, market stalls, bicycle, scooter, auto and bus, the great stone tower | `scenes/world/props/` | Built |
 | Water, TempleTank, Koi | clear water with a mirror, the tank with its steps, the fish | `scenes/world/props/` | Built |
 | StartMenu, SettingsMenu | the first screen; settings and keys | `scenes/ui/` | Built |
 | Settings, SavedGame | what the player chose, and the saved evening | `autoloads/` | Built |
 | Greenery, Ground, Horizon | creepers and pots; the field with a hole for the tank; far houses and trees | `scenes/world/` | Built |
+| Dare, Star | part 1 (bus, dare, professor) and part 2 (bath, sweet, comet, crater) of the story | `scenes/world/story/` | Built |
+| HauntedHouse, Mirror | the front in the temple street and the hall 60 m below the town, with a real mirror drawn by a second camera | `scenes/world/story/haunted_house.gd`, `props/mirror.gd` | Built |
+| Pocket | money, food, the notebook, and the power: chewing | `autoloads/pocket.gd` | Built |
+| Memory, SideStories | something that happened, played by figures of gold dust while he chews; the four side stories and the food shops | `scenes/world/story/` | Built |
+| PocketView, Page | food, chewing bar, hints and the golden look; the copper plate to read | `scenes/ui/` | Built |
+| Crater, Cow | what the star left, and Lakshmi | `scenes/world/props/` | Built |
 | Hud | time, festival and a short list of keys | `scenes/ui/hud.gd` | Built |
-| TimeManager, Festivals | the clock, and the chosen festival | `autoloads/` | Built |
+| TimeManager, Festivals | the clock and the date (days since 1 November 2002), and the festival of that day | `autoloads/` | Built |
 | Props | CoconutPalm, StreetLamp, Gopuram; the far water tank is still a grey box | `scenes/world/props/` | Built |
 | Memory guard | asks Ollama to unload its model, starts Godot, stops it when memory runs out | `run.py` | Built |
 | QuestManager, EventBus | the step of the story and the bag; signals for sounds and thoughts | `autoloads/` | Built |
@@ -150,7 +156,7 @@ classDiagram
 ## Collision layers
 1 `world`: ground, houses, walls, trunks and poles. 2 `player`. 3 `objects`: everything of StreetDetails that stands on the ground. 4 `loose`: things that can be kicked. 5 `interact`: what [E] works on; nothing bumps into it. The boy is stopped by 1 and 3 and pushes 4; the camera only avoids 1. He is not carried along by things on layer 4, or a rolling ball would throw him into the air.
 
-Drawing layer 2 holds the ground and the paving. The mirror camera of the pool skips it.
+Drawing layer 2 holds the ground and the paving; the mirror camera of the pool skips it. Layer 8 is the hall of the haunted house, which the sun does not reach. Layer 16 is what only the great mirror shows: the man behind him.
 
 ## Outside the project
 Godot 4.8, and the macOS tools `vm_stat` and `footprint` for the memory guard, which also asks Ollama on this Mac to unload. No internet, accounts or keys.

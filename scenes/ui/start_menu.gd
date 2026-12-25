@@ -114,9 +114,8 @@ func _on_new_game() -> void:
 	SavedGame.forget()
 	await _leave()
 	evening.asleep = false
-	Festivals.choose(Festivals.Festival.DEEPAVALI)
-	TimeManager.set_hour(TimeManager.START)
-	evening.begin()
+	TimeManager.set_day(3, TimeManager.START)
+	evening.dare.arrive()
 	_play()
 
 

@@ -31,12 +31,16 @@ var _parts: Array[Array] = [
 	[_test_story, _test_tank],
 	[_test_ways_of_the_story, _test_people, _test_sound, _test_trees, _test_voices, _test_settings],
 	[_test_cannot_leave_temple_street, _test_walk_around, _test_keys_can_change, _test_continue],
-	[_test_cannot_leave_bazaar]]
+	[_test_cannot_leave_bazaar, _test_days],
+	[_test_dare, _test_star]]
 
 
 func _run() -> void:
 	var part := OS.get_cmdline_user_args()
-	for test: Callable in _parts[int(part[0])] if part else _parts[0] + _parts[1] + _parts[2] + _parts[3] + _parts[4] + _parts[5]:
+	if part and int(part[0]) >= _parts.size():  # only to see whether everything compiles
+		get_tree().quit()
+		return
+	for test: Callable in _parts[int(part[0])] if part else _parts[0] + _parts[1] + _parts[2] + _parts[3] + _parts[4] + _parts[5] + _parts[6]:
 		await test.call()
 	print("%d failures" % _failures)
 	get_tree().quit(1 if _failures else 0)
@@ -176,8 +180,8 @@ func _test_time() -> void:
 	# nothing may jump: compare the light at every minute with the minute before
 	var biggest := 0.0
 	var before := -1.0
-	for minute in 241:
-		_clock.set_hour(_clock.START + minute / 60.0)
+	for minute in 1051:
+		_clock.set_hour(_clock.DAWN + minute / 60.0)
 		if before >= 0.0:
 			biggest = maxf(biggest, absf(sun.light_energy - before))
 		before = sun.light_energy
@@ -255,7 +259,7 @@ func _in_town(at: Vector3) -> bool:
 		if absf(off.x) < street[1] and absf(off.z) < 3.2 and at.y > -0.1:
 			return true
 	# yard of the mosque, yard of the church, temple street with its square, and the steps of the tank
-	for yard: Array in [[Rect2(-21.5, 33, 24.1, 21), -0.1], [Rect2(2, 69, 15.8, 12), -0.1], [Rect2(-35.6, -95, 87.4, 22.4), -0.1], [Rect2(1, -96.6, 6, 3), -0.1], [Rect2(53.4, 5, 12.2, 3.7), -0.1], [Rect2(38, -7.4, 30, 9), -0.1], [Rect2(36.3, -2.4, 2, 4), -0.1], [Rect2(-33.8, -107.8, 24, 18), -0.95]]:
+	for yard: Array in [[Rect2(-21.5, 33, 24.1, 21), -0.1], [Rect2(2, 69, 15.8, 12), -0.1], [Rect2(-36.45, -95, 88.25, 22.4), -0.1], [Rect2(1, -96.6, 6, 3), -0.1], [Rect2(53.4, 5, 12.2, 3.7), -0.1], [Rect2(38, -7.4, 30, 9), -0.1], [Rect2(36.3, -2.4, 2, 4), -0.1], [Rect2(-33.8, -107.8, 24, 18), -0.95]]:
 		if (yard[0] as Rect2).has_point(Vector2(at.x, at.z)) and at.y > yard[1]:
 			return true
 	# the shops of the bazaar, the gaps between them, and the alley
@@ -670,7 +674,9 @@ func _test_story() -> void:
 	await _press(KEY_E)
 	await _talk_through()
 	await _ticks(60 * 8)
-	_check("T42 brings the bag home, and dusk falls", arrived and QuestManager.step == Step.WAIT and TimeManager.hour > 18.6, [arrived, QuestManager.step, TimeManager.hour])
+	_check("T42 brings the bag home, and dusk falls", arrived and QuestManager.step == Step.KARTHI and TimeManager.hour > 18.6, [arrived, QuestManager.step, TimeManager.hour])
+	QuestManager.go_to(Step.WAIT)  # what Karthi has in mind is another test
+	evening.wait_for_appa()
 	evening.seat.use(_player)  # which of two near places [E] takes is checked by hand
 	await _ticks(60)
 	var sits := _player.model.pose == PersonModel.Pose.SIT and _player.locked
@@ -720,15 +726,15 @@ func _test_story() -> void:
 	_check("T47 lies on the paai and looks up at the sky at 9:30", _player.model.pose == PersonModel.Pose.LIE and -camera.global_basis.z.y > 0.85 and TimeManager.hour >= Evening.STARS, [camera.name, -camera.global_basis.z])
 	for i in 60 * 60:
 		await get_tree().physics_frame
-		if QuestManager.step == Step.DONE and not _player.locked:
+		if QuestManager.step == Step.BATH and not _player.locked:
 			break
 	await _ticks(10)
-	_check("T48 after the last words he can walk around again", QuestManager.step == Step.DONE and _player.model.pose == PersonModel.Pose.STAND and get_viewport().get_camera_3d() == _camera, QuestManager.step)
-	TimeManager.set_hour(TimeManager.END)
-	await _press(KEY_T)
-	await _ticks(20)
-	_check("T49 T starts the whole evening again", QuestManager.step == Step.AMMA and QuestManager.bag.is_empty() and TimeManager.hour < 17.6 and not evening.appa.visible
-		and evening.amma.global_position.y < 0.5 and _player.global_position.y < 0.5, [QuestManager.step, TimeManager.hour, _player.global_position])
+	_check("T48 after the stars it is four in the morning of Deepavali, in front of the house", QuestManager.step == Step.BATH and _player.model.pose == PersonModel.Pose.STAND and get_viewport().get_camera_3d() == _camera
+		and TimeManager.date() == "Monday, 4 November" and TimeManager.clock() == "4:06 AM" and _player.global_position.y < 0.5, [QuestManager.step, TimeManager.date(), TimeManager.clock()])
+	evening.begin()
+	await _ticks(10)
+	_check("T49 a new beginning puts everything back", QuestManager.step == Step.AMMA and QuestManager.bag.is_empty() and not evening.appa.visible
+		and evening.amma.global_position.y < 0.5 and _player.global_position.y < 0.5, [QuestManager.step, _player.global_position])
 
 
 func _test_ways_of_the_story() -> void:
@@ -765,6 +771,8 @@ func _test_ways_of_the_story() -> void:
 	TimeManager.set_hour(TimeManager.END)
 	evening.amma.talk_place.use(_player)
 	await _talk_through()
+	QuestManager.go_to(Step.WAIT)
+	evening.wait_for_appa()
 	await _ticks(10)
 	var comes := evening.bike.riding
 	# he stands in the middle of the road: the motorbike has to wait
@@ -805,7 +813,7 @@ func _test_people() -> void:
 				silent.append(who.who)
 			words[talk._text.text] = true
 			await _talk_through()
-	_check("T56 all %d people have something to say, at some festivals something special" % people.size(), people.size() >= 18 and silent.is_empty() and words.size() > people.size(), [people.size(), silent, words.size()])
+	_check("T56 all %d people have something to say, at some festivals something special" % people.size(), people.size() >= 32 and silent.is_empty() and words.size() > people.size(), [people.size(), silent, words.size()])
 	_check("T57 nobody stands inside a wall", inside.is_empty(), inside)
 	var walkers := people.filter(func(who: Townsperson) -> bool: return who._curve != null)
 	var before := walkers.map(func(who: Townsperson) -> Vector3: return who.global_position)
@@ -814,7 +822,7 @@ func _test_people() -> void:
 	for i in walkers.size():
 		if walkers[i].global_position.distance_to(before[i]) > 1.0:
 			walked += 1
-	_check("T58 neighbours stroll up and down both streets", walkers.size() == 4 and walked >= 3, [walkers.size(), walked])
+	_check("T58 neighbours stroll up and down the streets", walkers.size() == 6 and walked >= 5, [walkers.size(), walked])
 
 
 func _test_sound() -> void:
@@ -950,6 +958,7 @@ func _fresh_lane() -> void:
 		_clock.set_hour(_clock.START)
 		_lane = (load(TOWN) as PackedScene).instantiate()
 		get_tree().root.add_child(_lane)
+		await _ticks(2)  # the story puts everybody in place
 	_player = _lane.get_node("Player")
 	_rig = _player.get_node("CameraRig")
 	_camera = _rig.get_node("SpringArm3D/Camera3D")
@@ -1117,21 +1126,23 @@ func _test_continue() -> void:
 	_check("T84 the start menu stops the clock and holds the boy; without a saved game there is nothing to continue", menu.visible and _player.locked and not _clock.running and menu.go_on.disabled, "")
 	menu.new_game.pressed.emit()
 	await _ticks(130)
-	var started: bool = not menu.visible and not _player.locked and _clock.running and QuestManager.step == Step.AMMA
+	var started: bool = not menu.visible and not _player.locked and _clock.running and QuestManager.step == Step.ARRIVE
 	_clock.running = false
 	var wrong: Array[String] = []
 	var there := (_lane.get_node("HomeLane/Route") as Path3D).curve.sample_baked(12.0)
-	for step: Step in [Step.SHOP, Step.PAY, Step.HOME, Step.WAIT, Step.APPA, Step.TERRACE, Step.SKY]:
+	for step: Step in [Step.SHOP, Step.PAY, Step.HOME, Step.WAIT, Step.APPA, Step.TERRACE, Step.SKY, Step.SWEET, Step.MEMORY, Step.CRATER, Step.DONE]:
 		QuestManager.bag.assign(["Coriander"] if step == Step.SHOP else QuestManager.ITEMS)
 		_player.global_position = there
 		_clock.set_hour(19.25 if step < Step.APPA else 20.5)
+		Pocket.food = {"gum": 2}
+		Pocket.notes.assign(["a clue"])
 		QuestManager.go_to(step)
 		evening.keep()
 		var saved := SavedGame.read()
 		QuestManager.start()  # something else in between
 		evening.resume(saved)
 		await _ticks(8)
-		var fine: bool = QuestManager.step == step and QuestManager.bag.size() == (1 if step == Step.SHOP else 3) and absf(_clock.hour - (19.25 if step < Step.APPA else 20.5)) < 0.01
+		var fine: bool = QuestManager.step == step and QuestManager.bag.size() == (1 if step == Step.SHOP else 3) and (step == Step.SWEET or absf(_clock.hour - (19.25 if step < Step.APPA else 20.5)) < 0.01)
 		match step:
 			Step.SHOP:
 				fine = fine and evening.shelves["Milk packet"].enabled and not evening.shelves["Coriander"].enabled and _flat_distance(there) < 0.5
@@ -1143,8 +1154,185 @@ func _test_continue() -> void:
 				fine = fine and evening.door.enabled and _player.model.carries
 			Step.SKY:
 				fine = fine and evening.terrace.mat_place.enabled and evening.terrace.plates.visible and _player.global_position.y > 2.5
+			Step.SWEET:
+				fine = fine and evening.star.sweets.enabled and evening.appa.visible and not evening.star.crater.visible and _clock.hour < 4.5
+			Step.MEMORY, Step.CRATER, Step.DONE:
+				fine = fine and Pocket.awake and evening.star.crater.visible and evening.star.cow.visible and not evening.bike.visible and Pocket.food.get("gum", 0) == 2 and "a clue" in Pocket.notes and _clock.endless == (step == Step.DONE)
 		if not fine:
 			wrong.append(Step.keys()[step])
 	_check("T85 New game starts, and Continue sets up every step of the evening again", started and wrong.is_empty(), [started, wrong])
 	SavedGame.forget()
+	evening.begin()
+
+
+# --- the first two parts of the story
+
+## The people have their own day: shops open and close, nobody comes or goes while you look.
+func _test_days() -> void:
+	await _fresh_lane()
+	var valli: Townsperson = _lane.get_node("Neighbours/ValliAkka")
+	var tailor: Townsperson = _lane.get_node("Neighbours/Nathan")
+	_place(START)
+	_clock.set_day(5, 5.0)
+	await _ticks(80)
+	var early := [valli.visible, tailor.visible]
+	_clock.set_hour(8.0)
+	await _ticks(80)
+	var morning := [valli.visible, tailor.visible]
+	_place(tailor.global_position + tailor.global_basis.z * 5.0)
+	_look_at(tailor.global_position)
+	await _ticks(30)
+	_clock.set_hour(10.0)
+	await _ticks(80)
+	var watched := tailor.visible
+	_rig.yaw += PI
+	await _ticks(80)
+	_check("T87 people have their own day, and nobody appears while you look", early == [false, false] and morning == [true, false] and not watched and tailor.visible and tailor.model.act == PersonModel.Act.WORK, [early, morning, watched, tailor.visible])
+	var names: Array[String] = []
+	for day: int in [3, 5, 6, 35, 36, 55]:
+		_clock.set_day(day, 12.0)
+		names.append("%s %s" % [_clock.date(), _festivals.title()])
+	_check("T88 the festivals are on their dates of 2002", names == ["Sunday, 3 November Deepavali", "Tuesday, 5 November An ordinary day", "Wednesday, 6 November Ramadan", "Thursday, 5 December Ramadan", "Friday, 6 December An ordinary day", "Wednesday, 25 December Christmas"], names)
+	_clock.set_day(3, _clock.START)
+
+
+func _test_dare() -> void:
+	await _fresh_lane()
+	var evening: Evening = _lane.get_node("Evening")
+	var dare: Dare = _lane.get_node("Dare")
+	var house := dare.house
+	dare.arrive()
+	await _ticks(20)
+	var starts := QuestManager.step == Step.ARRIVE and _flat_distance(evening.karthi.global_position) < 3.5
+	evening.karthi.talk_place.use(_player)
+	await _talk_through()
+	var home := _lane.get_node("HomeLane/Route") as Path3D
+	_place(home.curve.sample_baked(12.0))
+	await _ticks(10)
+	_check("T89 the game begins at the bus stop with Karthi, who later stands in the lane again", starts and QuestManager.step == Step.AMMA and evening.karthi.global_position.distance_to(home.curve.sample_baked(15.2)) < 2.5, [starts, QuestManager.step, evening.karthi.global_position])
+	_place(house.outside())
+	house.door.use(_player)
+	await _ticks(90)
+	var locked := _player.global_position.y > -1.0
+	QuestManager.go_to(Step.KARTHI)
+	evening.karthi.talk_place.use(_player)
+	await _talk_through()
+	var dared := QuestManager.step == Step.PLATE
+	house.door.use(_player)
+	await _ticks(130)
+	_check("T90 the haunted house opens only after Karthi's dare", locked and dared and house.inside and _player.global_position.y < -50.0 and not house.is_lit, [locked, dared, _player.global_position])
+	var out := 0
+	for turn in 8:
+		_place(house.arrival() - house.global_basis.z * 2.5)
+		_rig.yaw = turn * TAU / 8
+		Input.action_press("sprint")
+		Input.action_press("move_forward")
+		await _ticks(110)
+		_release_all()
+		var here := house.hall.to_local(_player.global_position)
+		if absf(here.x) > 4.6 or here.z > 0.1 or here.z < -8.1 or here.y < -0.2:
+			out += 1
+	var order: Array[bool] = []
+	for place: Interactable in [house.lamp_place, house.mirror_place, house.board_place]:
+		order.append(place.enabled)
+		_place(place.global_position * Vector3(1, 0, 1) + Vector3.UP * house.hall.global_position.y - house.global_basis.x * 0.0)
+		place.use(_player)
+		await _ticks(190)
+	var page: Page = _lane.get_node("Page")
+	var reads := page.visible
+	await _press(KEY_E)
+	await _ticks(60 * 8)
+	_check("T91 inside he lights the lamp, wipes the mirror and finds the plate, in this order, and cannot get lost", out == 0 and order == [true, true, true] and reads and not page.visible and QuestManager.step == Step.PROFESSOR and not _player.locked and Pocket.notes.size() == 2,
+		[out, order, reads, QuestManager.step, _player.locked, Pocket.notes.size()])
+	house.way_out.use(_player)
+	await _ticks(130)
+	var back := _player.global_position.y > -0.5 and not house.inside
+	dare.professor.talk_place.use(_player)
+	await _talk_through()
+	_check("T92 the professor reads the plate, and then Appa may come home", back and QuestManager.step == Step.WAIT and evening.seat.enabled, [back, QuestManager.step, evening.seat.enabled])
+
+
+func _test_star() -> void:
+	await _fresh_lane()
+	var evening: Evening = _lane.get_node("Evening")
+	var star := evening.star
+	Pocket.give("gum")
+	await _press(KEY_C)
+	var nothing := Pocket.now == ""
+	Pocket.reset()
+	star.wake()
+	await _ticks(100)
+	star.paati.talk_place.use(_player)
+	await _talk_through()
+	for i in 60 * 8:
+		await get_tree().physics_frame
+		if (_lane.get_node("Dialogue") as Dialogue).open:
+			break
+	await _talk_through()
+	var bathed: bool = QuestManager.step == Step.SWEET and star.sweets.enabled and _clock.hour < 4.5
+	evening.door.use(_player)
+	await _ticks(130)
+	star.sweets.use(_player)
+	var flew := false
+	for i in 60 * 60:
+		await get_tree().physics_frame
+		flew = flew or star._comet.visible
+		if QuestManager.step == Step.PAATI and not _player.locked:
+			break
+	_check("T93 oil bath, a stolen sweet, and at 4:30 the star falls; then it is morning", nothing and bathed and flew and star.crater.visible and Pocket.awake and _clock.hour > 6.7 and _player.global_position.y < 0.5
+		and get_viewport().get_camera_3d() == _camera, [nothing, bathed, flew, QuestManager.step, _clock.clock()])
+	star.paati.talk_place.use(_player)
+	await _talk_through()
+	var given: int = Pocket.food.get("adhirasam", 0)
+	_place(evening.at_home(0.6, 0, 2.8))
+	await _ticks(30)
+	var hint := Pocket.near == star.paati_past
+	await _press(KEY_C)
+	await _ticks(60 * 17)
+	var half := star.paati_past.at
+	await _ticks(60 * 3)
+	var waits := is_equal_approx(star.paati_past.at, half) and star.paati_past.amount == 0.0
+	await _press(KEY_C)
+	await _ticks(60 * 8)
+	_check("T94 while he chews he sees Paati as a girl; the past stops with the last bite and goes on with the next", given == 3 and hint and half > 14.0 and half < 17.5 and waits and QuestManager.step == Step.TELL, [given, hint, half, waits, QuestManager.step])
+	star.paati.talk_place.use(_player)
+	await _talk_through()
+	star.milkman.talk_place.use(_player)
+	await _talk_through()
+	var told := QuestManager.step == Step.CRATER
+	_place(star.look_place.global_position * Vector3(1, 0, 1))
+	Pocket.stop()
+	Pocket.give("kamarkat", 2)
+	Pocket.chosen = "kamarkat"
+	await _press(KEY_C)
+	for i in 60 * 50:
+		await get_tree().physics_frame
+		if QuestManager.step == Step.DONE:
+			break
+	await _ticks(20)
+	_check("T95 the milkman tells of the crater, and there he sees the stranger with the comb", told and QuestManager.step == Step.DONE and not _player.locked and "crater/memory" in Pocket.seen, [told, QuestManager.step, Pocket.seen])
+	_clock.set_hour(_clock.END)
+	await _press(KEY_T)
+	_check("T96 after part two the days go on", _clock.date() == "Tuesday, 5 November" and _clock.clock() == "6:30 AM", [_clock.date(), _clock.clock()])
+	# food and money
+	Pocket.reset()
+	Pocket.awake = true
+	Pocket.money = 6
+	var bought := [Pocket.buy("mysore_pak"), Pocket.buy("mysore_pak"), Pocket.money]
+	Pocket.give("kamarkat", 7)
+	for i in 6:
+		Pocket.left = 0.0
+		Pocket.now = ""
+		Pocket.chosen = "kamarkat"
+		Pocket.chew()
+	Pocket.stop()
+	Pocket.chew()
+	_check("T97 no money, no sweets; and too many sweets make his stomach ache", bought == [true, false, 1] and Pocket.ache > 0.0 and Pocket.now == "", [bought, Pocket.ache, Pocket.now])
+	var side: SideStories = _lane.get_node("SideStories")
+	var broken: Array[String] = []
+	for past: Memory in side.memories + ([star.paati_past, star.crater_past] as Array[Memory]):
+		if past.times.size() != Lines.of(past.key).size() or past.times[-1] > past.seconds - 3.0 or _solid_at(past.global_position + Vector3.UP):
+			broken.append(past.key)
+	_check("T98 every memory has its words at the right time", broken.is_empty() and side.memories.size() == 4, broken)
+	Pocket.reset()
 	evening.begin()

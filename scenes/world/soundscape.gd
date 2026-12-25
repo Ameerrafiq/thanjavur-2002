@@ -11,7 +11,7 @@ const NATURE := {
 	"crow": [-13.0, 14.0], "koel": [-12.0, 16.0], "sparrows": [-13.0, 9.0], "burst": [-7.0, 60.0], "fountain": [-14.0, 5.0],
 	"temple_bell": [-8.0, 34.0], "church_bell": [-7.0, 36.0], "call_to_prayer": [-6.0, 34.0], "top_spin": [-6.0, 4.0], "splash": [-10.0, 5.0]}
 ## Hour, sound, how often, and the seconds in between. They never overlap: the bells wait until the call to prayer is over.
-const EVENING: Array[Array] = [[18.0, "temple_bell", 5, 1.5], [18.55, "call_to_prayer", 1, 0.0], [19.0, "church_bell", 3, 2.4], [20.75, "temple_bell", 3, 1.8]]
+const EVENING: Array[Array] = [[5.1, "call_to_prayer", 1, 0.0], [6.0, "temple_bell", 5, 1.5], [7.0, "church_bell", 3, 2.4], [18.0, "temple_bell", 5, 1.5], [18.55, "call_to_prayer", 1, 0.0], [19.0, "church_bell", 3, 2.4], [20.75, "temple_bell", 3, 1.8]]
 
 @export var home_lane: Node3D
 @export var street: FestivalStreet
@@ -102,11 +102,12 @@ func _free_player() -> AudioStreamPlayer3D:
 
 func _process(delta: float) -> void:
 	var night := TimeManager.night()
+	var late := smoothstep(18.9, 19.9, TimeManager.hour) if TimeManager.hour > 12.0 else 1.0 - smoothstep(5.0, 6.0, TimeManager.hour)
 	var quiet := 0.12 if _ringing == "call_to_prayer" else 1.0  # everything else is silent for the call to prayer
 	_level("wind", 0.16, delta)
 	_level("crickets", 0.30 * night, delta)
-	_level("music_evening", 0.20 * quiet * (1.0 - smoothstep(18.9, 19.6, TimeManager.hour)), delta)
-	_level("music_night", 0.22 * quiet * smoothstep(19.3, 20.0, TimeManager.hour), delta)
+	_level("music_evening", 0.20 * quiet * (1.0 - late), delta)
+	_level("music_night", 0.22 * quiet * late, delta)
 	_next_bird -= delta
 	if _next_bird < 0.0:
 		_next_bird = _random.randf_range(3.0, 9.0)

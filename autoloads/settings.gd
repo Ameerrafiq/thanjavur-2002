@@ -15,7 +15,7 @@ var full_screen := false
 ## Everything that has a key, and what it is called in the menu.
 const KEYS := {"move_forward": "Walk forward", "move_back": "Walk back", "move_left": "Walk left", "move_right": "Walk right",
 	"sprint": "Run", "walk": "Walk slowly", "jump": "Jump", "interact": "Talk, take, use",
-	"show_list": "Amma's list", "leave_game": "Leave a small game", "fast_time": "Faster time", "next_festival": "Next festival", "sound": "Sound on or off"}
+	"chew": "Chew", "next_food": "Other food", "show_list": "Notebook, Amma's list", "leave_game": "Leave a small game", "fast_time": "Faster time", "next_festival": "Next festival", "sound": "Sound on or off"}
 
 var _first_keys: Dictionary = {}
 
@@ -25,6 +25,12 @@ var _quiet := DisplayServer.get_name() == "headless"  # tests neither read nor w
 func _ready() -> void:
 	AudioServer.add_bus()
 	AudioServer.set_bus_name(1, "Music")
+	AudioServer.add_bus()
+	AudioServer.set_bus_name(2, "Past")  # voices from the past have an echo
+	var echo := AudioEffectReverb.new()
+	echo.room_size = 0.7
+	echo.wet = 0.35
+	AudioServer.add_bus_effect(2, echo)
 	for action: String in KEYS:
 		_first_keys[action] = key_of(action)
 	full_screen = get_window().mode >= Window.MODE_FULLSCREEN

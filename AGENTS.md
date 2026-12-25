@@ -3,7 +3,7 @@
 A nostalgic third-person 3D mystery set in Thanjavur, Tamil Nadu, in 2002, seen by Arjun, 16. For players of 16 and older; murders happen, but blood is never shown. For macOS and Windows (Steam).
 
 ## Test
-Everything, without a window, in about 30 seconds: `python3 -m unittest discover tests && python3 run.py test`
+Everything, without a window, in about a minute: `python3 -m unittest discover tests && python3 run.py test`
 
 Pictures and frame rate, in a window that closes by itself: `python3 run.py shot` (saved in `build/`).
 
@@ -13,7 +13,7 @@ Pictures and frame rate, in a window that closes by itself: `python3 run.py shot
 
 ## Code
 - Godot 4.8, strongly typed GDScript, Forward+ renderer.
-- Small, separate systems that talk through signals. Autoloads go in `autoloads/`: `TimeManager`, `Festivals`, `QuestManager`, `Settings` and `EventBus`. A sound is asked for with `EventBus.play(name, place)`.
+- Small, separate systems that talk through signals. Autoloads go in `autoloads/`: `TimeManager`, `Festivals`, `QuestManager`, `Settings`, `Pocket` and `EventBus`. A sound is asked for with `EventBus.play(name, place)`.
 - `PascalCase` for scenes, classes and nodes. `snake_case` for variables, functions and files.
 - One system at a time. Summarise a change to several files and wait for my yes before writing it.
 

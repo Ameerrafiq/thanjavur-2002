@@ -5,6 +5,10 @@ extends Node
 signal used(what: String, at: Vector3)
 ## A short thought or remark at the bottom of the screen.
 signal thought(text: String)
+## Somebody calls out, near enough to hear.
+signal overheard(who: String, words: String)
+## Words from the past, in English and in Tamil.
+signal remembered(english: String, tamil: String)
 ## A sound somewhere in the town. Soundscape plays it.
 signal noise(sound: String, at: Vector3, loud: float, pitch: float)
 

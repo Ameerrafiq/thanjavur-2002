@@ -16,7 +16,7 @@ At 4:30 the power ties itself to what you were doing. It works only while you do
 | Who | Was doing | So the power works |
 |---|---|---|
 | **Arjun** | eating a stolen *adhirasam* on the terrace | only while he chews: food is his fuel |
-| **Kuppusamy, the milkman** | milking his cow Lakshmi | only while he pats the behind of an animal. The comedy, and the best witness: animals see everything. Never people |
+| **Govindan, the milkman** | milking his cow Lakshmi | only while he pats the behind of an animal. The comedy, and the best witness: animals see everything. Never people |
 | **Sundar of Kalai Studio** | combing his hair at the mirror | only while he sees himself. Without mirrors he is blind |
 
 **What Arjun chews matters.** *Mysore pak*: clear, but gone in seconds. *Kamarkat*: slow and long. Bubble gum: very long, but the pictures are blurred. *Murukku*: long and clear, but so loud that people turn around.
@@ -29,7 +29,7 @@ Everybody loves Sundar. He photographs every wedding and gives children a free p
 | Night | Victim | What he knew | What Arjun finds. Nobody sees blood |
 |---|---|---|---|
 | 6 Nov | Professor Raghavan, who read the plate | that three people saw the star | cold tea for two, a cloth over the mirror |
-| 8 Nov | Velu, watchman of the jeweller | who opened the safe without breaking it | a torch that still burns, a comb on the ground |
+| 8 Nov | Durai, watchman of the jeweller | who opened the safe without breaking it | a torch that still burns, a comb on the ground |
 | 10 Nov | Selvam, the radio man | had a voice on tape that sells people their secrets | a radio that still plays, an empty cassette box |
 
 **The habit**, which Arjun puts together from the three memories: on the day before, the victim's portrait appears in the window of the studio. He comes at nine, when the power is cut and the street is dark. He first looks for a mirror and combs his hair, because without it he sees nothing.

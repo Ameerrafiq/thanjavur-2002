@@ -15,6 +15,8 @@ const STARS := 21.4
 @export var list: GroceryList
 @export var curtain: Curtain
 @export var top_game: TopGame
+@export var dare: Dare
+@export var star: Star
 
 var amma := Townsperson.new()
 var annachi := Townsperson.new()
@@ -39,6 +41,7 @@ var _treats: Array[String] = []
 var asleep := false
 var _loading := false
 var _started := false
+var _karthis_place: Transform3D
 
 
 func _ready() -> void:
@@ -58,7 +61,7 @@ func _ready() -> void:
 	_sky.far = 400.0
 	add_child(_sky)
 	TimeManager.changed.connect(_on_time)
-	begin()
+	begin.call_deferred()
 	QuestManager.changed.connect(func(_step: Step) -> void: keep())
 	QuestManager.item_taken.connect(func(_item: String) -> void: keep())
 
@@ -68,11 +71,9 @@ func keep() -> void:
 	if asleep or _loading or QuestManager.step == Step.AMMA and not _started:
 		return
 	_started = true
-	if QuestManager.step == Step.DONE:
-		SavedGame.forget()
-		return
-	SavedGame.write({"step": QuestManager.step, "bag": QuestManager.bag, "hour": TimeManager.hour, "festival": Festivals.current,
-		"place": player.global_position if not player.locked else at_home(0.55, 0.05, 3.1)})
+	SavedGame.write({"step": QuestManager.step, "bag": QuestManager.bag, "hour": TimeManager.hour, "day": TimeManager.day, "festival": Festivals.current,
+		"money": Pocket.money, "food": Pocket.food, "notes": Pocket.notes, "seen": Pocket.seen,
+		"place": player.global_position if not player.locked and player.global_position.y > -5.0 else dare.house.outside() if QuestManager.step in [Step.PLATE, Step.PROFESSOR] else at_home(0.55, 0.05, 3.1)})
 
 
 func _notification(what: int) -> void:
@@ -85,7 +86,14 @@ func resume(saved: Dictionary) -> void:
 	_loading = true
 	begin()
 	curtain.clear()
+	TimeManager.day = saved["day"]
 	Festivals.choose(saved["festival"])
+	Pocket.money = saved["money"]
+	Pocket.food = (saved["food"] as Dictionary).duplicate()
+	Pocket.chosen = "" if Pocket.food.is_empty() else Pocket.food.keys()[0]
+	Pocket.notes.assign(saved["notes"])
+	Pocket.seen.assign(saved["seen"])
+	TimeManager.endless = saved["step"] == Step.DONE
 	QuestManager.bag.assign(saved["bag"])
 	var step: Step = saved["step"]
 	QuestManager.go_to(step)
@@ -95,30 +103,37 @@ func resume(saved: Dictionary) -> void:
 		((shelves[item] as Interactable).get_parent() as Node3D).visible = step <= Step.SHOP and not item in QuestManager.bag
 	player.carry_bag(step in [Step.SHOP, Step.PAY, Step.HOME])
 	seat.enabled = step == Step.WAIT
-	if step >= Step.APPA:
+	if step >= Step.APPA and step < Step.BATH:
 		bike.process_mode = Node.PROCESS_MODE_INHERIT
 		bike.show()
 		bike.global_transform = Transform3D(_house.global_basis * Basis(Vector3.UP, PI / 2), at_home(1.0, 0, 3.2))
 		_on_appa_home()
 		QuestManager.go_to(step)
-	if step >= Step.TERRACE:
+	if step in [Step.TERRACE, Step.SKY]:
 		_take_parcel()
 		door.enabled = true
 	if step == Step.SKY:
 		door.enabled = false
 		_set_table()
 		terrace.mat_place.enabled = true
-		_move_player(terrace.global_transform * terrace.arrival, terrace.global_basis * Vector3(0.90, 0, -0.42))
-	else:
-		_move_player(saved["place"] as Vector3 + Vector3.UP * 0.05, player.global_basis.z)
+		move_player(terrace.global_transform * terrace.arrival, terrace.global_basis * Vector3(0.90, 0, -0.42))
+	elif step != Step.ARRIVE:
+		move_player(saved["place"] as Vector3 + Vector3.UP * 0.05, player.global_basis.z)
+	dare.resume(step)
+	star.resume(step)
+	Pocket.changed.emit()
 	_loading = false
 	keep()
 
 
-## The start of the evening: he stands in front of his house, and Amma waits at the door.
-func begin() -> void:
+## The start of the evening: he stands in front of his house, and Amma waits at the door. The game itself begins with Dare.arrive.
+func begin(step := Step.AMMA) -> void:
 	_put_back()
-	QuestManager.start()
+	Pocket.reset()
+	TimeManager.endless = false
+	dare.resume(Step.AMMA)
+	star.before()
+	QuestManager.start(step)
 	player.global_position = at_home(0.55, 0.05, 3.1)
 	player.model.rotation.y = 0.0
 	var way := amma.global_position - player.global_position
@@ -127,7 +142,7 @@ func begin() -> void:
 	var rig: CameraRig = player.get_node("CameraRig")
 	rig.yaw = atan2(-way.x, -way.z) + 0.35
 	rig.global_position = player.global_position + Vector3.UP * CameraRig.HEIGHT
-	curtain.words("Thanjavur, 2002", "One street, one evening", 3.0)
+	curtain.words("Thanjavur", "Sunday, 3 November 2002", 3.0)
 
 
 ## Everybody and everything where they were at half past five. Also used when the evening starts again.
@@ -143,6 +158,7 @@ func _put_back() -> void:
 	amma.talk_place.position = Vector3(0, 0.8, 0.2)
 	appa.model.pose = PersonModel.Pose.STAND
 	appa.model.carries = false
+	appa.model.act = PersonModel.Act.NONE
 	appa.talk_place.position = Vector3(0, 0.8, 0.2)
 	_show_person(appa, false)
 	_rider.show()
@@ -193,6 +209,7 @@ func _place_people() -> void:
 	var lane := (home_lane.get_node("Route") as Path3D).curve
 	var spot := lane.sample_baked(15.2)
 	_put(karthi, "friend", "Karthi", Transform3D(Basis(Vector3.UP, -0.4), spot + Vector3(-1.4, 0, 0)), _talk_karthi)
+	_karthis_place = karthi.transform
 	_top.position = karthi.position + Vector3(0.10, 0.0, 0.95)
 	_top.rotation.z = 1.25
 	add_child(_top)
@@ -243,17 +260,14 @@ func _talk_amma(_who: Player) -> void:
 		Step.HOME:
 			await dialogue.talk(player, amma.model, "Amma", "amma/bag")
 			player.carry_bag(false)
-			QuestManager.go_to(Step.WAIT)
-			seat.enabled = true
+			QuestManager.go_to(Step.KARTHI)
 			if TimeManager.hour < DUSK:
 				glide(DUSK, 7.0)
 				EventBus.thought.emit("The sun goes down behind the temple. The street lights flicker on.")
-			else:
-				_on_time(TimeManager.hour)  # he was late, and the clock may stand still
 		Step.WAIT:
 			await dialogue.talk(player, amma.model, "Amma", "amma/wait")
 		_:
-			await dialogue.talk(player, amma.model, "Amma", "amma/up" if QuestManager.step == Step.TERRACE else "amma/sky" if QuestManager.step >= Step.SKY else "amma/appa")
+			await dialogue.talk(player, amma.model, "Amma", "amma/bag_later" if QuestManager.step in [Step.KARTHI, Step.PLATE, Step.PROFESSOR] else "amma/morning" if QuestManager.step >= Step.BATH else "amma/up" if QuestManager.step == Step.TERRACE else "amma/sky" if QuestManager.step >= Step.SKY else "amma/appa")
 
 
 func _talk_annachi(_who: Player) -> void:
@@ -268,7 +282,7 @@ func _talk_annachi(_who: Player) -> void:
 		Step.AMMA:
 			await dialogue.talk(player, annachi.model, "Annachi", "annachi/nolist")
 		_:
-			await dialogue.talk(player, annachi.model, "Annachi", "annachi/late")
+			await dialogue.talk(player, annachi.model, "Annachi", "annachi/late" if TimeManager.hour > 19.0 else "annachi/everyday")
 
 
 func _take(item: String, spot: Node3D, take: Interactable) -> void:
@@ -306,6 +320,8 @@ func glide(hour: float, seconds: float) -> void:
 # --- the top game
 
 func _talk_karthi(_who: Player) -> void:
+	if await dare.talk_karthi():
+		return
 	await dialogue.talk(player, karthi.model, "Karthi", "karthi/start")
 	player.locked = true
 	player.face(_top.global_position)
@@ -347,8 +363,6 @@ func _process(delta: float) -> void:
 func _on_time(hour: float) -> void:
 	if hour >= APPA_COMES and QuestManager.step == Step.WAIT and not bike.riding:
 		_appa_comes()
-	elif QuestManager.step == Step.DONE and hour < DUSK and not player.locked:  # T started the evening again
-		begin()
 
 
 func _appa_comes() -> void:
@@ -397,7 +411,7 @@ func _hold(who: PersonModel, thing: Node3D) -> void:
 
 func _talk_appa(_who: Player) -> void:
 	if QuestManager.step != Step.APPA:
-		await dialogue.talk(player, appa.model, "Appa", "appa/wash" if QuestManager.step == Step.TERRACE else "appa/roof")
+		await dialogue.talk(player, appa.model, "Appa", "appa/wash" if QuestManager.step == Step.TERRACE else "appa/roof" if QuestManager.step < Step.BATH else "appa/morning")
 		return
 	await dialogue.talk(player, appa.model, "Appa", "appa/home")
 	_take_parcel()
@@ -456,7 +470,7 @@ func _go_up() -> void:
 		_set_table()
 		QuestManager.go_to(Step.SKY)
 		terrace.mat_place.enabled = true
-	_move_player(terrace.global_transform * terrace.arrival, terrace.global_basis * Vector3(0.90, 0, -0.42))
+	move_player(terrace.global_transform * terrace.arrival, terrace.global_basis * Vector3(0.90, 0, -0.42))
 	await curtain.light()
 	player.locked = false
 	if TimeManager.hour < STARS:
@@ -466,13 +480,13 @@ func _go_up() -> void:
 func _go_down() -> void:
 	player.locked = true
 	await curtain.dark()
-	_move_player(at_home(0, 0.05, 1.9), _house.global_basis.z)
+	move_player(at_home(0, 0.05, 1.9), _house.global_basis.z)
 	door.enabled = true
 	await curtain.light()
 	player.locked = false
 
 
-func _move_player(at: Vector3, way: Vector3) -> void:
+func move_player(at: Vector3, way: Vector3) -> void:
 	player.velocity = Vector3.ZERO
 	player.global_position = at
 	player.model.rotation.y = atan2(way.x, way.z)
@@ -521,15 +535,61 @@ func _lie_down() -> void:
 		dialogue.say("night", line)
 		await curtain.words("", line[1] if line[0] == "me" else "%s: %s" % [(line[0] as String).capitalize(), line[1]], 2.4)
 	await curtain.words("Thanjavur, 2002", "The evening when everybody was at home", 5.0)
-	QuestManager.go_to(Step.DONE)
 	await curtain.dark(1.5)
 	player.model.pose = PersonModel.Pose.STAND
 	player.model.basis = Basis(Vector3.UP, PI)
-	_move_player(terrace.global_transform * terrace.arrival, terrace.global_basis * Vector3(0.90, 0, -0.42))
 	player.set_physics_process(true)
-	_player_camera().make_current()
+	back_to_player()
 	(get_node("../Hud") as CanvasLayer).show()
-	await curtain.light(1.5)
+	await star.wake()
 	player.locked = false
-	terrace.mat_place.enabled = true
-	EventBus.thought.emit("You can walk around as long as you like. %s starts the evening again at half past five." % Settings.key_name("fast_time"))
+
+
+# --- for the other parts of the story
+
+func home_transform() -> Transform3D:
+	return _house.global_transform
+
+
+## From now on Appa may come home.
+func wait_for_appa() -> void:
+	seat.enabled = true
+	_on_time(TimeManager.hour)
+
+
+func karthi_home() -> void:
+	karthi.transform = _karthis_place
+	karthi.reset_physics_interpolation()
+
+
+func player_wears(colors: Dictionary) -> void:
+	player.model.wear(colors)
+
+
+func back_to_player() -> void:
+	_player_camera().make_current()
+
+
+func reach(out: bool) -> void:
+	await _reach(out)
+
+
+## Through a door, with a dark moment in between.
+func through(to: Vector3, way: Vector3) -> void:
+	player.locked = true
+	await curtain.dark()
+	move_player(to, way)
+	await get_tree().create_timer(0.25).timeout
+	await curtain.light()
+	player.locked = false
+
+
+## Deepavali morning: Amma at the door, and Appa on the other side of it with the newspaper.
+func morning_people() -> void:
+	_put_back()
+	_show_person(appa, true)
+	appa.model.pose = PersonModel.Pose.SIT
+	appa.model.act = PersonModel.Act.READ
+	appa.global_transform = _house.global_transform * Transform3D(Basis(), Vector3(-1.75, 0, 0.62))
+	appa.talk_place.position = Vector3(0, 0.8, 0.2)
+	_rider.hide()

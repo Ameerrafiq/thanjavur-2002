@@ -71,13 +71,13 @@ The aim is the charm of Kena with far more detail in every street. GTA 6 is made
 | ID | Requirement | Priority | State |
 |---|---|---|---|
 | R44 | Arjun is 16: body, voice, words and camera | Must | Built |
-| R45 | Days and mornings: the clock runs from 4 in the morning to 9:30 at night, on real dates from 3 November 2002, with festivals on their day | Must | Planned |
-| R46 | Part 1 can be played: bus, list, dare, haunted house from inside, plate, professor, terrace | Must | Planned |
-| R47 | Part 2 can be played: the comet, the first memory, the milkman, the crater | Must | Planned |
-| R48 | The power: while Arjun chews, the past plays around him as gold figures; each food has its own length, clearness and noise | Must | Planned |
+| R45 | Days and mornings: the clock runs from 4 in the morning to 9:30 at night, on real dates from 3 November 2002, with festivals on their day | Must | Built |
+| R46 | Part 1 can be played: bus, list, dare, haunted house from inside, plate, professor, terrace | Must | Built |
+| R47 | Part 2 can be played: the comet, the first memory, the milkman, the crater | Must | Built |
+| R48 | The power: while Arjun chews, the past plays around him as gold figures; each food has its own length, clearness and noise | Must | Built |
 | R49 | Parts 3 to 5 can be played: three murders, clues in a notebook, a false trail, the trap, the police, the end | Must | Planned |
-| R50 | Side stories: people hide a memory of their own, found by chewing next to them | Should | Planned |
-| R51 | The five streets have people: shopkeepers, a bus conductor, visitors | Must | Planned |
+| R50 | Side stories: people hide a memory of their own, found by chewing next to them | Should | Built |
+| R51 | The five streets have people: shopkeepers, a bus conductor, visitors | Must | Built |
 
 The voices and Audio2Face are only needed to make new lines (0.5 GB, outside the project). The game itself holds the finished lines, 8 MB.
 

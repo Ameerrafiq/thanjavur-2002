@@ -11,6 +11,7 @@ const FIELDS: Array[Rect2] = [Rect2(40.5, 9, 46, 46), Rect2(40.5, 55, 46, 23)]
 
 var bakery: Shop
 var sweets: Shop
+var _rice: Array[MultiMeshInstance3D] = []
 var shelter := Vector3(61.0, 0, 7.0)
 
 
@@ -221,6 +222,20 @@ func _tall_lamp(here: Transform3D) -> void:
 	add_child(light)
 
 
+## The star has burnt the rice around this place.
+func burn(at_place: Vector3, radius: float) -> void:
+	for part: MultiMeshInstance3D in _rice:
+		if part.position.distance_to(at_place) > radius + 11.0:
+			continue
+		for n in part.multimesh.instance_count:
+			var here := part.multimesh.get_instance_transform(n)
+			var far := (part.position + here.origin).distance_to(at_place)
+			if far < radius and here.basis.x.length() > 0.01:
+				part.multimesh.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), here.origin))
+			elif far < radius * 1.5:
+				part.multimesh.set_instance_color(n, Color(0.20, 0.14, 0.08))
+
+
 ## Rice, nearly ripe, in squares with small earth dams between them.
 func _fields() -> void:
 	var kit := MeshKit.new()
@@ -263,6 +278,7 @@ func _fields() -> void:
 				part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 				part.visibility_range_end = 62.0
 				add_child(part)
+				_rice.append(part)
 	kit.commit(self)
 	for place: Vector3 in [Vector3(55, 0, 21), Vector3(57, 0, 32), Vector3(72, 0, 15), Vector3(44.5, 0, 31), Vector3(66, 0, 46), Vector3(50, 0, 46), Vector3(80, 0, 26)]:
 		var palm := CoconutPalm.new()

@@ -43,7 +43,7 @@ func is_lit() -> bool:
 
 ## A tube blinks a few times before it stays on, and each lamp has its own moment.
 func _on_time(hour: float) -> void:
-	var since := (hour - 18.45 - _own * 0.25) * 60.0
+	var since := (hour - 18.45 - _own * 0.25 if hour > 12.0 else 5.75 + _own * 0.2 - hour) * 60.0
 	var blinking := since < 1.5 and sin(since * 40.0 + _own * 9.0) < 0.2
 	_light.visible = since > 0.0
 	_light.light_energy = 0.25 if blinking else POWER

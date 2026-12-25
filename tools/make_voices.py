@@ -39,6 +39,9 @@ CAST = {
     "gurukkal": (36, D, 0.98, 1.15), "kuppan": (38, M, 0.90, 1.12), "tea": (33, D, 1.08, 0.95), "metre": (25, M, 0.98, 1.0),
     "tailor": (31, D, 1.02, 1.05), "radio": (26, M, 0.92, 1.05), "sethu": (24, D, 1.05, 0.95), "bala": (29, M, 1.02, 0.92),
     "raja": (23, M, 1.05, 1.0), "velu": (39, D, 0.98, 1.1),
+    "sundar": (29, D, 0.96, 0.98), "gowri": (6, W, 0.94, 1.08), "somu": (27, M, 0.96, 1.05), "fathima": (4, W, 1.0, 0.96), "anbu": (25, M, 1.12, 0.92),
+    "raghavan": (28, D, 0.90, 1.16), "paatti": (12, W, 0.84, 1.18), "littlepaatti": (12, W, 1.18, 1.0), "father": (24, D, 0.92, 1.08),
+    "govindan": (30, M, 1.12, 0.94), "stranger": (29, D, 0.86, 1.15),
 }
 # The face shapes of Audio2Face that make up each movement of our people, in the order of FACE in person_model.gd.
 MOVES = [

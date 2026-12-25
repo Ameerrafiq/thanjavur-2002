@@ -37,7 +37,7 @@ func _process(delta: float) -> void:
 		flash.light_energy = move_toward(flash.light_energy, 0.0, delta * 3.2)
 		flash.visible = flash.light_energy > 0.01
 	_next_fountain -= delta
-	if _next_fountain < 0.0 and TimeManager.hour > 18.0:
+	if _next_fountain < 0.0 and (TimeManager.hour > 18.0 or TimeManager.hour < 7.5):
 		_next_fountain = _random.randf_range(1.5, 3.0)
 		var fountain := _fountains[_turn % _fountains.size()]
 		fountain.emitting = true

@@ -1,6 +1,6 @@
 class_name SavedGame
 extends RefCounted
-## One saved evening, in a small file outside the project: the step of the story, the bag, the time and the place.
+## One saved game, in a small file outside the project: the step of the story, the bag, the pocket, the notebook, the time and the place.
 ## It is written by itself after every step and when you leave; "Continue" in the start menu reads it.
 
 const FILE := "user://saved_game.cfg"
@@ -32,7 +32,7 @@ static func read() -> Dictionary:
 	if file.load(path()) == OK and file.has_section("evening"):
 		for key in file.get_section_keys("evening"):
 			values[key] = file.get_value("evening", key)
-	for needed: String in ["step", "bag", "hour", "festival", "place"]:
+	for needed: String in ["step", "bag", "hour", "day", "festival", "money", "food", "notes", "seen", "place"]:
 		if not values.has(needed):
 			return {}
 	return values

@@ -12,6 +12,7 @@ const STONE := Color(0.88, 0.78, 0.66)
 const FIRST := Vector3(44, 0, -75)  ## here the bazaar begins
 
 var tank := TempleTank.new()
+var haunted := HauntedHouse.new()
 
 
 func _ready() -> void:
@@ -83,7 +84,12 @@ func _walls() -> void:
 	wall(PackedVector3Array([Vector3(-9.8, 0, WALL), Vector3(-9.8, 0, -107.6)]), 4.0, true)
 	wall(PackedVector3Array([Vector3(-9.6, 0, -107.8), Vector3(-21.5, 0, -107.8), Vector3(-33.6, 0, -107.8)]), 2.0, true)
 	wall(PackedVector3Array([Vector3(-33.8, 0, -107.8), Vector3(-33.8, 0, -96.5), Vector3(-33.8, 0, -86.8)]), 2.0, true)
-	wall(PackedVector3Array([Vector3(-33.8, 0, -86.8), Vector3(-35.6, 0, -86.8), Vector3(-35.6, 0, -76.9), Vector3(-29.6, 0, -76.9)]), 2.4)
+	# at the end of the street stands the haunted house
+	wall(PackedVector3Array([Vector3(-33.8, 0, -86.8), Vector3(-36.6, 0, -86.8)]), 2.4)
+	wall(PackedVector3Array([Vector3(-36.6, 0, -76.9), Vector3(-29.6, 0, -76.9)]), 2.4)
+	haunted.name = "HauntedHouse"
+	haunted.transform = Transform3D(Basis(Vector3.UP, PI / 2), Vector3(-36.4, 0, -81.85))
+	add_child(haunted)
 	# to the lane, and on to the bazaar
 	wall(PackedVector3Array([Vector3(-6.6, 0, -76.9), Vector3(-0.4, 0, -76.6), Vector3(0.27, 0, -73.75)]))
 	wall(PackedVector3Array([Vector3(9.12, 0, -75.5), Vector3(10.2, 0, -77.0), Vector3(17.0, 0, -77.3), Vector3(24.0, 0, -77.0), Vector3(31.0, 0, -76.2), Vector3(37.0, 0, -74.4), Vector3(39.4, 0, -71.4)]))

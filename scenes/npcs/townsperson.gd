@@ -3,6 +3,7 @@ extends StaticBody3D
 ## Somebody who lives here: stands, sits or walks up and down a street, looks at the boy, and talks when he presses [E].
 
 const FAR := 48.0
+const CALL_NEAR := 16.0  ## within so many metres you hear a seller call
 
 @export var person := "amma"
 @export var who := "Amma"
@@ -11,6 +12,10 @@ const FAR := 48.0
 @export var colors: Dictionary = {}
 ## The name of this person in lines.json.
 @export var voice := ""
+
+## Where this person is during the day: [from hour, to hour, place or null for the usual one, pose, act]. Outside these hours he
+## or she is at home. Empty: always here. Nobody comes or goes while you look.
+var day: Array[Array] = []
 
 ## When set, this is called instead of saying the lines.
 var on_talk: Callable
@@ -26,6 +31,11 @@ var _way := 1.0
 var _speed := 0.0
 var _pause := 0.0
 var _player: Player
+var _usual: Transform3D
+var _now := -2
+var _next_look := 0.0
+var _next_call := 6.0
+var _mouth: AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -47,6 +57,58 @@ func _ready() -> void:
 	add_child(collision)
 	talk_place = Interactable.make(self, "Talk to " + who, Vector3(0, 0.8, 0.2), 1.5)
 	talk_place.used.connect(_on_used)
+	_usual = transform
+	_next_call = randf_range(4.0, 24.0)
+	if not day.is_empty():
+		_go(_place_at(TimeManager.hour))
+
+
+## Which row of the day counts now, or -1 for "at home".
+func _place_at(hour: float) -> int:
+	for i in day.size():
+		if hour >= day[i][0] and hour < day[i][1]:
+			return i
+	return -1
+
+
+func _go(row: int) -> void:
+	_now = row
+	visible = row >= 0
+	talk_place.enabled = visible
+	collision_layer = 4 if visible else 0
+	model.act = PersonModel.Act.NONE
+	if visible:
+		if not _curve:
+			transform = day[row][2] if day[row][2] else _usual
+			reset_physics_interpolation()
+		model.pose = day[row][3]
+		model.act = day[row][4]
+
+
+## Can the player see this place at this moment? Walls do not count: better too careful.
+func _seen(at: Vector3) -> bool:
+	var camera := get_viewport().get_camera_3d()
+	return camera != null and camera.global_position.distance_to(at) < FAR and camera.is_position_in_frustum(at + Vector3.UP)
+
+
+## "Tea! Hot tea!", now and then, to whoever is near.
+func _call_out(far: float) -> void:
+	_next_call = randf_range(14.0, 32.0)
+	var words := Lines.of(voice + "/call")
+	if words.is_empty() or not visible or far > CALL_NEAR or _player.locked:
+		return
+	var spoken := Lines.spoken(voice, words[0])
+	if not spoken:
+		return
+	if not _mouth:
+		_mouth = AudioStreamPlayer3D.new()
+		_mouth.position.y = 1.4
+		_mouth.unit_size = 4.0
+		_mouth.volume_db = -3.0
+		add_child(_mouth)
+	_mouth.stream = spoken.sound
+	_mouth.play()
+	EventBus.overheard.emit(who, words[0][1])
 
 
 ## Walks between two places of a street, "aside" metres from its middle.
@@ -73,8 +135,20 @@ func _physics_process(delta: float) -> void:
 		if not _player:
 			return
 	var far := _player.global_position.distance_to(global_position)
-	model.set_process(far < FAR)
-	model.looks_at = _player if far < 4.5 else null
+	_next_look -= delta
+	if _next_look < 0.0 and not day.is_empty():
+		_next_look = randf_range(0.5, 1.0)
+		var row := _place_at(TimeManager.hour)
+		if row != _now and not model.talking and not (visible and _seen(global_position)) and not (row >= 0 and _seen((get_parent() as Node3D).global_transform * ((day[row][2] if day[row][2] else _usual) as Transform3D).origin)):
+			_go(row)
+	if not visible:
+		return
+	_next_call -= delta
+	if _next_call < 0.0 and voice:
+		_call_out(far)
+	var camera := get_viewport().get_camera_3d()
+	model.set_process(not camera or camera.global_position.distance_to(global_position) < FAR + 2.0)
+	model.looks_at = _player if far < (14.0 if Pocket.is_loud() else 4.5) else null  # murukku can be heard far away
 	if _curve:
 		_walk(delta, far)
 

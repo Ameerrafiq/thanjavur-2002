@@ -12,18 +12,28 @@ var _prompt := Paper.panel(Color(0.98, 0.93, 0.82, 0.92), 8, 20)
 var _prompt_text := Paper.label("", 19)
 var _key := Paper.label("", 17, Paper.CREAM)
 var _thinking: Tween
+var _call := Paper.caption("", 15)
 
 
 func _ready() -> void:
 	_now.position = Vector2(26, 18)
 	_goal.position = Vector2(26, 42)
 	_goal.add_theme_font_override("font", Paper.serif())
-	for part: Control in [_now, _goal, _hint, _thought, _prompt]:
+	for part: Control in [_now, _goal, _hint, _thought, _prompt, _call]:
 		add_child(part)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 24)
 	_thought.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 150)
 	_thought.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_thought.modulate.a = 0.0
+	_call.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 60)
+	_call.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_call.modulate.a = 0.0
+	EventBus.overheard.connect(func(who: String, words: String) -> void:
+		_call.text = "%s: %s" % [who, words]
+		var show := create_tween()
+		show.tween_property(_call, "modulate:a", 0.85, 0.3)
+		show.tween_interval(2.4)
+		show.tween_property(_call, "modulate:a", 0.0, 0.6))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	var key := Paper.panel(Paper.RED, 3, 9)
@@ -88,4 +98,4 @@ func _process(_delta: float) -> void:
 
 
 func _show_now() -> void:
-	_now.text = "%s   ·   %s%s" % [TimeManager.clock(), Festivals.title(), "   ▸▸" if TimeManager.fast else ""]
+	_now.text = "%s   ·   %s%s%s" % [TimeManager.date(), TimeManager.clock(), "" if Festivals.current == Festivals.Festival.EVERYDAY else "   ·   " + Festivals.title(), "   ▸▸" if TimeManager.fast else ""]

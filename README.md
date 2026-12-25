@@ -79,3 +79,6 @@ Paused on 25 December 2026. Every requirement is built, and everything is in `ma
 
 ## Credits
 Voices: made with Piper from recordings by Google ([openslr.org/65](https://openslr.org/65/), CC BY-SA 4.0) and from the VCTK recordings of the University of Edinburgh (CC BY 4.0). Everything else is our own or free to use: see [the full list](assets/CREDITS.md).
+
+## Licence
+Copyright (c) 2026 Ameerkhan Rafiq. All rights reserved. You may download the game and play it for free. You may not sell it, publish it somewhere else, or use its story, code or art in another work: see [LICENSE](LICENSE).

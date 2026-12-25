@@ -1,6 +1,6 @@
 # Where the assets come from
 
-Everything here may be used in a game that is sold. CC0 means that no permission or credit is needed. The voices are the exception: they need the credit below, also inside the game when it is published.
+"Ours" means that it belongs to the author of the game: see [LICENSE](../LICENSE). The parts of others may be used in a game that is sold. CC0 means that no permission or credit is needed. The voices are the exception: they need the credit below, also inside the game when it is published.
 
 | File | Source | Licence |
 |---|---|---|

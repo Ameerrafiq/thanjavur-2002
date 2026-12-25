@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/world/home_lane.tscn" id="2"]
+[ext_resource type="Script" path="res://scenes/world/daylight.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/world/festival_street.tscn" id="6"]
+[ext_resource type="Script" path="res://scenes/world/festival_decor.gd" id="7"]
+[ext_resource type="Script" path="res://scenes/ui/hud.gd" id="8"]
+[ext_resource type="Script" path="res://scenes/world/horizon.gd" id="9"]
+[ext_resource type="Shader" path="res://assets/materials/sky.gdshader" id="4"]
+[ext_resource type="Script" path="res://scenes/world/ground.gd" id="5"]
+
+[sub_resource type="ShaderMaterial" id="SkyMaterial"]
+shader = ExtResource("4")
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+process_mode = 2
+radiance_size = 2
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_energy = 1.0
+tonemap_mode = 3
+tonemap_exposure = 1.25
+tonemap_white = 7.0
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+sdfgi_bounce_feedback = 0.5
+sdfgi_energy = 1.9
+ssao_enabled = true
+ssao_radius = 0.8
+ssao_intensity = 2.0
+ssao_light_affect = 0.2
+adjustment_enabled = true
+adjustment_contrast = 1.02
+adjustment_saturation = 1.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.006
+volumetric_fog_albedo = Color(1, 0.88, 0.72, 1)
+volumetric_fog_anisotropy = 0.6
+volumetric_fog_length = 48.0
+volumetric_fog_gi_inject = 0.6
+volumetric_fog_sky_affect = 0.25
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.05
+fog_enabled = true
+fog_light_color = Color(1, 0.80, 0.58, 1)
+fog_density = 0.0024
+fog_aerial_perspective = 0.5
+fog_sun_scatter = 0.12
+fog_sky_affect = 0.2
+
+[sub_resource type="BoxShape3D" id="GroundShape"]
+size = Vector3(400, 1, 400)
+
+[node name="Town" type="Node3D"]
+
+[node name="Daylight" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.9703, -0.1022, 0.2193, 0.0000, 0.9063, 0.4226, -0.2419, 0.4101, -0.8794, 0, 20, 0)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 2.3
+light_angular_distance = 0.6
+light_bake_mode = 2
+shadow_enabled = true
+shadow_blur = 1.2
+shadow_normal_bias = 2.5
+directional_shadow_max_distance = 90.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+script = ExtResource("5")
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("GroundShape")
+
+[node name="Horizon" type="Node3D" parent="." node_paths=PackedStringArray("routes")]
+script = ExtResource("9")
+routes = [NodePath("../HomeLane/Route"), NodePath("../FestivalStreet/Route")]
+
+[node name="HomeLane" parent="." instance=ExtResource("2")]
+
+[node name="FestivalStreet" parent="." instance=ExtResource("6")]
+
+[node name="Player" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0031, 0.05, -1.5)
+
+[node name="FestivalDecor" type="Node3D" parent="." node_paths=PackedStringArray("home_lane", "street")]
+script = ExtResource("7")
+home_lane = NodePath("../HomeLane")
+street = NodePath("../FestivalStreet")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("8")

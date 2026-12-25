@@ -79,3 +79,39 @@
 - Why: grass, stones and small objects disappear beyond 40 to 60 m, and yard trees throw no shadow. With the shadows, the whole lane ran at 89 frames per second; without them at 96.
 - Other options: simpler shadows everywhere, which look grainy.
 - Cost: a yard tree that comes into full view later needs its shadow back.
+
+## D14: One surface shader with noise, instead of plain colours
+- Date: 2026-12-25
+- Why: flat colours and clean edges made everything look like blocks. One shader gives wood, clay, metal and stone uneven colour and roughness, small bumps, worn edges and rim light. The noise is calculated, so it needs no pictures and no disk space.
+- Other options: painted textures per object (hours of work each), or bought models.
+- Cost: a little more work for the graphics chip per pixel.
+
+## D15: The mirror in the water is a second camera
+- Date: 2026-12-25
+- Why: Godot has no planar reflection of its own, and its screen-space one loses everything outside the picture. The second camera draws at half size, without bounce light and fog, and only when the pool is near and in sight.
+- Other options: a reflection probe, which is wrong for a flat pool.
+- Cost: the mirror shows the town without bounce light, so it is a bit plainer.
+
+## D16: One lamp is both sun and moon
+- Date: 2026-12-25
+- Why: a second light with shadows would cost as much as the first. At dusk it fades out, turns, and comes back as the moon.
+- Other options: two lights.
+- Cost: for about a minute of the evening nothing throws a shadow.
+
+## D17: Festivals are a choice (F), not a calendar
+- Date: 2026-12-25
+- Why: in 2002 Deepavali was on 4 November, Ramadan began about two days later and Christmas followed, so they belong to one season. A key shows each at once. The story can choose later.
+- Other options: a date that runs. That comes with the story.
+- Cost: none.
+
+## D18: The mosque faces east and the church faces west
+- Date: 2026-12-25
+- Why: in Thanjavur people pray towards the west, so the hall opens to the east. Old churches have the altar in the east. The sun sets behind Home Lane, so the church front gets the last light and the mosque stands against the sunset.
+- Other options: both towards the street.
+- Cost: from the street you see the side of the mosque first.
+
+## D19: Smooth edges with SMAA, bounce light at half size
+- Date: 2026-12-25
+- Why: the new look brought the slowest 1% of frames to 18 to 19 ms. Every effect was measured by switching it off. This change saves most and shows least: 15 to 16.4 ms, with all effects on.
+- Other options: a shorter shadow range or fewer shadow steps (measured: no gain), or leaving out an effect.
+- Cost: thin lines far away shimmer a little more than with MSAA.

@@ -6,7 +6,7 @@ extends RefCounted
 var _tools: Dictionary = {}  # Material -> SurfaceTool
 
 
-## A box with soft edges. "cells" splits large faces, so that "wobble" can make them slightly uneven.
+## A box with soft edges. The alpha of its colour is 0 there, so that a material can show wear. "cells" splits large faces, so that "wobble" can make them slightly uneven.
 func box(material: Material, size: Vector3, at: Transform3D, color := Color.WHITE, bevel := 0.02,
 		cells := 0.0, wobble := 0.0) -> void:
 	var tool := _tool(material)
@@ -31,6 +31,7 @@ func box(material: Material, size: Vector3, at: Transform3D, color := Color.WHIT
 					var points: Array[Vector3] = []
 					var normals: Array[Vector3] = []
 					var uvs: Array[Vector2] = []
+					var worn: Array[float] = []
 					for corner in corners:
 						var point := Vector3.ZERO
 						point[axis] = half[axis] * direction
@@ -44,7 +45,8 @@ func box(material: Material, size: Vector3, at: Transform3D, color := Color.WHIT
 						points.append(at * point)
 						normals.append((at.basis * normal).normalized())
 						uvs.append(Vector2(corner.y, corner.x) if along_u else corner)
-					_quad(tool, points, normals, uvs, color)
+						worn.append(0.0 if absf(corner.x) > half[u] - 0.0001 or absf(corner.y) > half[v] - 0.0001 else 1.0)
+					_quad(tool, points, normals, uvs, color, worn)
 
 
 ## A flat wall that faces +Z, with rectangular holes. Each hole gets sides that go "depth" inwards.
@@ -73,6 +75,44 @@ func wall(material: Material, area: Rect2, z: float, holes: Array[Rect2], depth:
 		_side(tool, a, Vector2(b.x, a.y), z, depth, color)
 		_side(tool, Vector2(b.x, a.y), b, z, depth, color)
 		_side(tool, b, Vector2(a.x, b.y), z, depth, color)
+
+
+## A piece of wall with an arched opening. "at" is the middle of its foot; it faces +Z. size is width, height and depth.
+## "lean" 0 gives a round arch, 1 a pointed one. rise is the height of the arch above "spring".
+func arch(material: Material, at: Transform3D, size: Vector3, opening: float, spring: float, rise: float, lean: float, color := Color.WHITE) -> void:
+	var pier := (size.x - opening) / 2
+	if pier > 0.01:
+		for side: float in [-1.0, 1.0]:
+			box(material, Vector3(pier, size.y, size.z), at * Transform3D(Basis(), Vector3(side * (opening + pier) / 2, size.y / 2, 0)), color, 0.02)
+	var tool := _tool(material)
+	var outline := arch_line(opening, spring, rise, lean, 18)
+	var z := size.z / 2
+	var front := (at.basis * Vector3.BACK).normalized()
+	for i in outline.size() - 1:
+		var a := outline[i]
+		var b := outline[i + 1]
+		var uvs: Array[Vector2] = [a, b, Vector2(b.x, size.y), Vector2(a.x, size.y)]
+		var face: Array[Vector3] = [at * Vector3(a.x, a.y, z), at * Vector3(b.x, b.y, z), at * Vector3(b.x, size.y, z), at * Vector3(a.x, size.y, z)]
+		_quad(tool, face, [front, front, front, front], uvs, color)
+		var back: Array[Vector3] = [at * Vector3(b.x, b.y, -z), at * Vector3(a.x, a.y, -z), at * Vector3(a.x, size.y, -z), at * Vector3(b.x, size.y, -z)]
+		_quad(tool, back, [-front, -front, -front, -front], [b, a, Vector2(a.x, size.y), Vector2(b.x, size.y)], color)
+		var under: Array[Vector3] = [at * Vector3(a.x, a.y, -z), at * Vector3(b.x, b.y, -z), at * Vector3(b.x, b.y, z), at * Vector3(a.x, a.y, z)]
+		var normal := (under[1] - under[0]).cross(under[3] - under[0]).normalized()
+		_quad(tool, under, [normal, normal, normal, normal], [Vector2(0, a.x), Vector2(0, b.x), Vector2(size.z, b.x), Vector2(size.z, a.x)], color)
+
+
+## The line of an arch from left to right.
+static func arch_line(opening: float, spring: float, rise: float, lean: float, steps: int) -> PackedVector2Array:
+	var line := PackedVector2Array()
+	var half := opening / 2
+	var shift := half * lean
+	var radius := half + shift
+	var top := sqrt(radius * radius - shift * shift)
+	for i in steps + 1:
+		var x := -half * cos(PI * i / steps)
+		var y := sqrt(maxf(radius * radius - pow(absf(x) + shift, 2.0), 0.0))
+		line.append(Vector2(x, spring + rise * y / top))
+	return line
 
 
 ## A turned shape, such as a pillar or a pot. The profile holds (radius, height), from bottom to top.
@@ -188,9 +228,10 @@ func _tool(material: Material) -> SurfaceTool:
 	return _tools[material]
 
 
-func _quad(tool: SurfaceTool, points: Array[Vector3], normals: Array[Vector3], uvs: Array[Vector2], color: Color) -> void:
+func _quad(tool: SurfaceTool, points: Array[Vector3], normals: Array[Vector3], uvs: Array[Vector2], color: Color,
+		inside: Array[float] = []) -> void:
 	for i: int in [0, 2, 1, 0, 3, 2]:  # Godot wants the front of a triangle clockwise
-		tool.set_color(color)
+		tool.set_color(Color(color, inside[i]) if inside else color)
 		tool.set_normal(normals[i])
 		tool.set_uv(uvs[i])
 		tool.add_vertex(points[i])

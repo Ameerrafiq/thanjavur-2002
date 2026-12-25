@@ -2,7 +2,7 @@
 
 Run with: `python3 -m unittest discover tests && python3 run.py test`. For T15 to T17: `python3 run.py shot`.
 
-T1 to T13, T20, T21 and T23 press the game's input actions, without a window. Last run: 2026-12-25, on the Mac mini (M6).
+T1 to T13, T20, T21, T23 and T25 to T36 press the game's input actions, without a window. Last run: 2026-12-25, on the Mac mini (M6).
 
 | ID | Requirement | Steps | Expected | Result |
 |---|---|---|---|---|
@@ -20,15 +20,28 @@ T1 to T13, T20, T21 and T23 press the game's input actions, without a window. La
 | T12 | R6 | Read the light settings | Bounce light, glow, haze and a warm sun are on | Pass |
 | T13 | R1, R2 | Press the real keys | Each does what the README says | Pass |
 | T14 | R7 | `tests/test_run.py`: Mac full, game too big, game hangs | Not started, or stopped | Pass |
-| T15 | R7 | Measure while the game draws the lane | Far below the limit | Pass: game 1.3 GB, whole Mac 13.7 GB at most |
-| T16 | R8 | Sprint down the lane, drawing as many pixels as 1920 x 1080 | 60 frames per second or more | Pass: 96 on average, slowest 1% of frames 15.4 ms |
-| T17 | R5, R6 | Look at the four pictures | Gopuram in sight, soft warm light, nothing sticking through walls | Pass, one small flaw: O4 |
+| T15 | R7 | Measure while the game draws the lane | Far below the limit | Pass: game 1.8 GB, whole Mac 11.2 GB at most |
+| T16 | R8 | Sprint down both streets, by day and by night, drawing as many pixels as 1920 x 1080 | 60 frames per second or more | Pass: 93 to 103 on average, slowest 1% of frames 14.7 to 16.2 ms |
+| T17 | R5, R6 | Look at the five pictures | Gopuram in sight, soft warm light, nothing sticking through walls | Pass, one small flaw: O4 |
 | T18 | R3 | In a window: click, move the mouse, Esc | Mouse taken, camera turns, mouse free | Pass, tried once with simulated input |
 | T20 | R16 | Walk and sprint, and follow both feet | Feet step on the ground, never through it | Pass |
 | T21 | R15 | Walk into each of the 15 objects in the street | He is stopped | Pass |
 | T22 | R15, R16 | Look at the lane, and at the steps of the boy frame by frame | Nothing broken, natural steps | Pass |
 | T23 | R4, R15 | Walk up to the door of all 20 houses | Nothing stands in the way | Pass |
 | T24 | R7 | Start with the 26B loaded, with a busy model, and without Ollama | The model leaves first, or the game's memory check decides | Pass: 26.1 GB became 9.8 GB. Busy and no Ollama: automated |
+| T25 | R9 | Read sun, moon and lamps at 5:30, dusk and night | Warm sun, blue moon, all 9 street lamps on | Pass |
+| T26 | R9 | Go through the evening minute by minute | No jump in the light | Pass |
+| T27 | R9 | Switch fast time on, and wait for the end | About 12 minutes per second, stops at 9:30 | Pass |
+| T28 | R17, R18 | Read the settings and the shaders | All effects of the list are on | Pass |
+| T29 | R20 | Walk from Home Lane to the church door and into the mosque | Nothing in the way | Pass |
+| T30 | R20 | Sprint and jump at every edge of the new street, 136 tries | He is still inside | Pass |
+| T31 | R21 | Choose each festival, press F | Only its own decorations | Pass |
+| T32 | R22 | Kick a football, push a crate | The ball flies much farther | Pass |
+| T33 | R22 | Drop a rubber ball and a coconut | Only the ball bounces | Pass |
+| T34 | R22 | Look where all loose things are | None fell through the ground | Pass |
+| T35 | R18, R22 | Drop a ball in the pool | It floats | Pass |
+| T36 | R22 | Land and sprint on each kind of loose thing | He is not thrown up | Pass: it failed first, he flew 800 m high |
+| T37 | R17 to R21 | Look at pictures of both streets, three festivals, day and night | Looks right, nothing broken | Pass, small flaws: O7 |
 | T19 | R1, R3 | Play it by hand | Walking and camera feel good | Not run: this is for you |
 
 T3 to T9 were also run on copies with a fault put in: no walls, no camera collision, double jump, camera ignored. The matching tests failed, as they should.

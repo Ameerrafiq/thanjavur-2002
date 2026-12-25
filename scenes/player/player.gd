@@ -12,6 +12,8 @@ const JUMP_HEIGHT := 0.75
 const GRAVITY := 16.0
 ## Seconds after stepping off an edge in which a jump still counts.
 const COYOTE_TIME := 0.1
+## The heaviest thing, in kilograms, that he pushes at his own speed.
+const STRENGTH := 3.0
 
 var _time_off_floor := 0.0
 
@@ -22,7 +24,9 @@ var _time_off_floor := 0.0
 func _physics_process(delta: float) -> void:
 	_move(delta)
 	_jump_and_fall(delta)
+	var wanted := velocity
 	move_and_slide()
+	_push(wanted)
 	var ground_speed := Vector2(velocity.x, velocity.z).length()
 	_model.animate(ground_speed, is_on_floor())
 	_camera_rig.bounce(_model.step_height)
@@ -38,6 +42,23 @@ func _move(delta: float) -> void:
 	if not direction.is_zero_approx():
 		var facing := atan2(direction.x, direction.z)
 		_model.rotation.y = lerp_angle(_model.rotation.y, facing, 1.0 - exp(-TURN_SPEED * delta))
+
+
+## Things that lie loose get a push. Light ones fly off and are lifted a little, like a kick; heavy ones only slide.
+func _push(wanted: Vector3) -> void:
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		var thing := hit.get_collider() as RigidBody3D
+		if not thing or hit.get_normal().y > 0.7:
+			continue
+		var way := -hit.get_normal()
+		way.y = 0.0
+		way = way.normalized()
+		var faster := wanted.dot(way) - thing.linear_velocity.dot(way)
+		if faster <= 0.0:
+			continue
+		var light := clampf(1.0 - thing.mass / 2.0, 0.0, 1.0)
+		thing.apply_impulse((way * (1.0 + 0.7 * light) + Vector3.UP * 0.30 * light) * faster * minf(thing.mass, STRENGTH), hit.get_position() - thing.global_position)
 
 
 func _wanted_speed() -> float:

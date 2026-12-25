@@ -19,43 +19,98 @@ static func leaves() -> ShaderMaterial:
 	return _shader("leaves", {"leaf": "neem_leaves.png"})
 
 
-## Wood, bark and clay use a picture. The others are one plain surface. Colour comes from the vertices.
-static func wood() -> StandardMaterial3D:
-	return _standard("wood", 0.72, "wood", Vector3(0.8, 0.8, 1), 2.1)
+static func fields() -> ShaderMaterial:
+	return _shader("fields", {"earth": "earth_color.jpg", "bumps": "earth_normal.jpg"})
 
 
-static func bark() -> StandardMaterial3D:
-	return _standard("bark", 0.92, "bark", Vector3(2.0, 0.7, 1), 2.6)
+## Plaster that is painted every year, for the mosque and the church.
+static func fresh_plaster() -> ShaderMaterial:
+	if not _made.has("fresh"):
+		var material: ShaderMaterial = plaster().duplicate()
+		material.set_shader_parameter("age", 0.16)
+		_made["fresh"] = material
+	return _made["fresh"]
 
 
-static func clay() -> StandardMaterial3D:
-	return _standard("clay", 0.85)
+## Wood and bark use a picture. The others are one plain surface with noise. Colour comes from the vertices.
+static func wood() -> ShaderMaterial:
+	return _surface("wood", {"roughness": 0.66, "scale": Vector2(0.8, 0.8), "brighter": 3.6, "dents": 0.0, "wear": 0.45, "rim": 0.12}, "wood")
 
 
-static func polished() -> StandardMaterial3D:
-	return _standard("polished", 0.42)
+static func bark() -> ShaderMaterial:
+	return _surface("bark", {"roughness": 0.92, "scale": Vector2(2.0, 0.7), "brighter": 3.2, "rim": 0.15}, "bark")
 
 
-static func iron() -> StandardMaterial3D:
-	return _standard("iron", 0.55)
+static func clay() -> ShaderMaterial:
+	return _surface("clay", {"roughness": 0.82, "dents": 0.0025})
 
 
-static func plastic() -> StandardMaterial3D:
-	return _standard("plastic", 0.38)
+static func polished() -> ShaderMaterial:
+	return _surface("polished", {"roughness": 0.36, "uneven": 0.7, "dents": 0.0008, "wear": 0.35})
 
 
-static func brass() -> StandardMaterial3D:
-	var material := _standard("brass", 0.32)
-	material.metallic = 0.85
-	return material
+static func iron() -> ShaderMaterial:
+	return _surface("iron", {"roughness": 0.52, "uneven": 0.6, "wear": 0.8})
 
 
-static func glow() -> StandardMaterial3D:
-	var material := _standard("glow", 1.0)
-	material.emission_enabled = true
-	material.emission = Color(1.0, 0.55, 0.2)
-	material.emission_energy_multiplier = 2.5
-	return material
+static func plastic() -> ShaderMaterial:
+	return _surface("plastic", {"roughness": 0.36, "uneven": 0.25, "dents": 0.0004, "wear": 0.2, "rim": 0.25})
+
+
+static func brass() -> ShaderMaterial:
+	return _surface("brass", {"roughness": 0.30, "metal": 0.85, "uneven": 0.4, "wear": 0.3})
+
+
+## Flames. They burn by day too.
+static func glow() -> ShaderMaterial:
+	return light("glow", 1.9, 1.0, 0.25)
+
+
+## Tube lights and windows, that go on when it gets dark.
+static func lamp() -> ShaderMaterial:
+	return light("lamp", 2.4, 0.12)
+
+
+static func window() -> ShaderMaterial:
+	return light("window", 0.95, 0.0)
+
+
+static func light(name: String, power: float, by_day: float, twinkle := 0.0) -> ShaderMaterial:
+	if not _made.has(name):
+		var material := ShaderMaterial.new()
+		material.shader = load("res://assets/materials/glow.gdshader")
+		material.set_shader_parameter("power", power)
+		material.set_shader_parameter("by_day", by_day)
+		material.set_shader_parameter("twinkle", twinkle)
+		_made[name] = material
+	return _made[name]
+
+
+## The same surface for things that move. Its noise sticks to the thing and not to the place.
+static func moving(material: ShaderMaterial) -> ShaderMaterial:
+	if not _made.has(material):
+		var copy: ShaderMaterial = material.duplicate()
+		copy.set_shader_parameter("moves", true)
+		_made[material] = copy
+	return _made[material]
+
+
+static func _surface(name: String, values: Dictionary, picture := "") -> ShaderMaterial:
+	if not _made.has(name):
+		var material := ShaderMaterial.new()
+		material.shader = load("res://assets/materials/surface.gdshader")
+		for key: String in values:
+			material.set_shader_parameter(key, values[key])
+		if picture:
+			material.set_shader_parameter("picture", load(TEXTURES + picture + "_color.jpg"))
+			material.set_shader_parameter("bumps", load(TEXTURES + picture + "_normal.jpg"))
+		_made[name] = material
+	return _made[name]
+
+
+## A shader without pictures.
+static func shader(name: String) -> ShaderMaterial:
+	return _shader(name, {})
 
 
 static func _shader(name: String, textures: Dictionary) -> ShaderMaterial:
@@ -68,18 +123,5 @@ static func _shader(name: String, textures: Dictionary) -> ShaderMaterial:
 	return _made[name]
 
 
-static func _standard(name: String, roughness: float, picture := "", scale := Vector3.ONE, brighter := 1.0) -> StandardMaterial3D:
-	if not _made.has(name):
-		var material := StandardMaterial3D.new()
-		material.vertex_color_use_as_albedo = true
-		material.vertex_color_is_srgb = true
-		material.roughness = roughness
-		material.metallic_specular = 0.35
-		if picture:
-			material.albedo_texture = load(TEXTURES + picture + "_color.jpg")
-			material.albedo_color = Color(brighter, brighter, brighter)
-			material.normal_enabled = true
-			material.normal_texture = load(TEXTURES + picture + "_normal.jpg")
-			material.uv1_scale = scale
-		_made[name] = material
-	return _made[name]
+static func cloth() -> ShaderMaterial:
+	return _shader("cloth", {})

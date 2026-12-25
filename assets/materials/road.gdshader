@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://assets/materials/look.gdshaderinc"
 // Trodden earth lane: hard and pale where people walk, loose and darker along the walls.
 // UV.x is metres from the middle, UV.y is metres along the lane.
 
@@ -18,11 +19,14 @@ void fragment() {
 	float tracks = smoothstep(0.24, 0.05, abs(abs(UV.x + (broad - 0.5) * 0.5) - 0.72));
 	color *= 1.0 - 0.20 * tracks * smoothstep(0.3, 0.6, fine);
 	color *= mix(0.72, 1.18, broad);
-	color = mix(color, color * vec3(0.55, 0.52, 0.50), smoothstep(0.68, 0.78, broad * 0.5 + fine * 0.5));  // damp spots
+	float wet = smoothstep(0.66, 0.76, broad * 0.5 + fine * 0.5);
+	color = mix(color, color * vec3(0.50, 0.47, 0.46), wet);  // damp spots, that shine a little
+	float pebbles = layered_noise(vec3(UV * 14.0, 1.0));
 	color *= mix(1.0, 0.62, smoothstep(2.9, 3.7, abs(UV.x)));  // dirt that gathers along the walls
 	NORMAL_MAP = texture(bumps, UV * 0.42).xyz;
 	NORMAL_MAP_DEPTH = mix(1.3, 0.7, middle);
 	ALBEDO = mix(vec3(dot(color, vec3(0.333))), color, 0.72) * vec3(1.16, 1.13, 1.06);
-	ROUGHNESS = 0.92;
+	NORMAL = bumped(NORMAL, VERTEX, pebbles * 0.006 * (1.0 - wet) * smoothstep(12.0, 4.0, -VERTEX.z));
+	ROUGHNESS = mix(0.86 + pebbles * 0.12, 0.42, wet);
 	SPECULAR = 0.2;
 }

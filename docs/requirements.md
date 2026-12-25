@@ -2,7 +2,7 @@
 
 **Goal:** a cozy third-person 3D game about one evening in Thanjavur in 2002, seen through the eyes of a 10-year-old boy. It should feel like walking through a warm, stylised animated film.
 **Users:** players on macOS and Windows, later through Steam. For now: me, on my Mac mini.
-**Out of scope for phase 1:** the other three streets, festivals, school, multiplayer, phones, realistic graphics, real shop names.
+**Out of scope for phase 1:** the bazaar and the main road, school, multiplayer, phones, realistic graphics, real shop names.
 
 ## Milestone 1: walk down Home Lane
 | ID | Requirement | Priority | State |
@@ -18,14 +18,26 @@
 | R16 | The boy is a real character who walks, runs, jumps and stands naturally | Must | Built |
 | R8 | It runs at 60 frames per second or more at 1920 x 1080 on the Mac mini (M6) | Should | Built |
 
-## Rest of phase 1: one street, one evening
+## Milestone 2: the look, the time and the next street
 | ID | Requirement | Priority | State |
 |---|---|---|---|
-| R9 | Time runs from 5:30 PM to 9:30 PM; sun, sky, fog and lamps change smoothly; a debug key speeds it up | Must | Planned |
+| R9 | Time runs from 5:30 PM to 9:30 PM; sun, sky, fog and lamps change smoothly; a key speeds it up | Must | Built |
+| R17 | The surfaces look painted and used, not like blocks: procedural noise, normal maps, uneven roughness, ambient occlusion, soft sun shadows, light through skin and leaves, rim light (Fresnel), volumetric fog, ACES colours | Must | Built |
+| R18 | Water mirrors what stands around it (planar reflection) and throws moving lines of light on the bottom (caustics) | Must | Built, in the pool of the mosque |
+| R19 | Plants soften the town: creepers, pots, banana trees | Should | Built |
+| R20 | The next street joins Home Lane, with a mosque with its courtyard and a church, each true to the region | Must | Built |
+| R21 | The town can celebrate Deepavali, Ramadan and Christmas, each with its own lights and things | Must | Built |
+| R22 | Loose things can be pushed, kicked, tipped over and thrown in the pool; each kind has its own weight, grip and bounce | Must | Built |
+
+## Rest of phase 1: one evening with a story
+| ID | Requirement | Priority | State |
+|---|---|---|---|
 | R10 | One reusable `[E] Interact` prompt for people, pickups and places | Must | Planned |
 | R11 | Amma gives a handwritten grocery list, and the items are collected at the corner *maligai kadai* | Must | Planned |
 | R12 | A friend offers a short Pambaram timing game that can be skipped | Should | Planned |
 | R13 | Dad arrives by motorbike with *parotta*, headlight on | Must | Planned |
+| R23 | People live here: neighbours, shopkeepers, visitors of the mosque and the church | Must | Planned |
+| R24 | Sound: footsteps, birds, temple bell, call to prayer, church bell, fireworks | Must | Planned |
 | R14 | The evening ends on the terrace *paai*, looking up at the Milky Way | Must | Planned |
 
 ## Use cases of milestone 1

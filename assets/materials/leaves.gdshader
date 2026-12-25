@@ -30,8 +30,11 @@ void fragment() {
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;  // keep the light of the round crown on both sides of a leaf
 	}
+	color *= mix(0.62, 1.18, clamp(UV.y * (use_leaf ? -1.0 : 1.0) + (use_leaf ? 1.0 : 0.0), 0.0, 1.0));  // dark inside, light at the tips
 	ALBEDO = color;
-	BACKLIGHT = color * vec3(1.1, 1.0, 0.35) * 0.9;
-	ROUGHNESS = 0.75;
+	BACKLIGHT = color * vec3(1.35, 1.15, 0.35);  // sunlight that comes through the leaf
+	ROUGHNESS = 0.62;
+	RIM = 0.25;
+	RIM_TINT = 0.8;
 	SPECULAR = 0.2;
 }

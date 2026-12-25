@@ -18,4 +18,7 @@ void fragment() {
 	ALBEDO = color;
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.2;
+	BACKLIGHT = color * 0.35;
+	RIM = 0.22;
+	RIM_TINT = 0.6;
 }

@@ -12,6 +12,10 @@ const PIECE := 13.0
 const PUMP := 63.7
 
 @export var route: Path3D
+## Off for a street that places its own large things. Then only grass, stones, leaves and dust are made here.
+@export var home := true
+## Metres from the middle to the foot of the porches.
+@export var edge := 2.66
 @export var from := 3.0
 @export var to := 16.0
 
@@ -22,16 +26,23 @@ func _ready() -> void:
 	if not route:
 		return
 	_random.seed = 2002
-	_corner()
-	_middle()
-	_temple_end()
-	_wires()
+	if home:
+		_home_lane()
 	for piece in ceili((to - from) / PIECE):
 		var start := from + piece * PIECE
 		var end := minf(start + PIECE, to)
 		_grass(start, end)
 		_stones(start, end)
 		_dust(start, end)
+
+
+func _home_lane() -> void:
+	_corner()
+	_middle()
+	_temple_end()
+	_wires()
+	for tree: Vector2 in [Vector2(12.6, 5.4), Vector2(15.0, -5.6), Vector2(28.6, 5.3), Vector2(41.2, -5.5), Vector2(44.4, 5.4), Vector2(62.0, -5.4)]:
+		Greenery.banana(self, _spot(tree.x, tree.y), _random, _random.randf_range(2.2, 3.0))
 	for neem: Vector2 in [Vector2(13.0, 3.0), Vector2(42.6, -3.0)]:
 		_fallen_leaves(_spot(neem.x, neem.y).origin)
 
@@ -187,7 +198,7 @@ func _tulsi(kit: MeshKit, at: Transform3D) -> void:
 		var center := at * Vector3(cos(a) * out, up, sin(a) * out)
 		var side := Vector3(-sin(a), _random.randf_range(-0.3, 0.3), cos(a)).normalized() * 0.022
 		var tip := Vector3(cos(a), _random.randf_range(-0.1, 0.7), sin(a)).normalized() * 0.06
-		kit.quad(_cloth(), [center - side * 0.4, center + tip * 0.5 - side, center + tip, center + tip * 0.5 + side],
+		kit.quad(Materials.cloth(), [center - side * 0.4, center + tip * 0.5 - side, center + tip, center + tip * 0.5 + side],
 			Color(0.20, 0.32, 0.13).lerp(Color(0.38, 0.46, 0.20), _random.randf()))
 	kit.tube(Materials.wood(), PackedVector3Array([at * Vector3(0, 0.62, 0), at * Vector3(0.01, 1.05, 0)]), PackedFloat32Array([0.012, 0.005]), Color(0.36, 0.26, 0.18), 6)
 
@@ -290,15 +301,7 @@ func _washing_line(kit: MeshKit, start_at: float, end_at: float, side: float, fi
 				var color := colors[(number + first) % colors.size()]
 				if long > 0.9 and j == 5:
 					color = Color(0.85, 0.66, 0.24)  # golden border of a sari
-				kit.quad(_cloth(), points, color)
-
-
-func _cloth() -> StandardMaterial3D:
-	var cloth := Materials._standard("cloth", 0.9)
-	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
-	cloth.backlight_enabled = true
-	cloth.backlight = Color(0.25, 0.2, 0.15)
-	return cloth
+				kit.quad(Materials.cloth(), points, color)
 
 
 func _scatter(mesh: Mesh, spots: Array[Transform3D], colors: Array[Color], shadow := true) -> void:
@@ -347,12 +350,12 @@ func _grass(start: float, end: float) -> void:
 	for i in roundi(32 * (end - start)):
 		var along := _random.randf_range(start, end)
 		var side := 1.0 if _random.randf() < 0.5 else -1.0
-		if side > 0 and absf(along - PUMP) < 0.75:
+		if home and side > 0 and absf(along - PUMP) < 0.75:
 			continue  # the cement floor
 		var clump := sin(along * 2.7 + side * 2.0) + sin(along * 1.1)
 		if clump < -0.2 and _random.randf() < 0.85:
 			continue
-		var aside := side * (2.66 - absf(_random.randfn(0.0, 0.10)))
+		var aside := side * (edge - absf(_random.randfn(0.0, 0.10)))
 		spots.append(_spot(along, aside, _random.randf() * TAU).scaled_local(Vector3.ONE * _random.randf_range(0.35, 1.0)).translated(Vector3.UP * 0.01))
 		colors.append(Color(0.34, 0.42, 0.16).lerp(Color(0.62, 0.54, 0.28), _random.randf()))
 	_scatter(tuft, spots, colors)
@@ -368,9 +371,9 @@ func _stones(start: float, end: float) -> void:
 	var spots: Array[Transform3D] = []
 	var colors: Array[Color] = []
 	for i in roundi(40 * (end - start)):
-		var edge := _random.randf() < 0.75
-		var aside := (2.75 - absf(_random.randfn(0.0, 0.38))) * (1.0 if _random.randf() < 0.5 else -1.0) if edge else _random.randf_range(-2.4, 2.4)
-		var size := _random.randf_range(0.010, 0.030) * (1.7 if edge and _random.randf() < 0.12 else 1.0)
+		var at_side := _random.randf() < 0.75
+		var aside := (edge + 0.09 - absf(_random.randfn(0.0, 0.38))) * (1.0 if _random.randf() < 0.5 else -1.0) if at_side else _random.randf_range(-1.0, 1.0) * (edge - 0.26)
+		var size := _random.randf_range(0.010, 0.030) * (1.7 if at_side and _random.randf() < 0.12 else 1.0)
 		spots.append(_spot(_random.randf_range(start, end), aside, _random.randf() * TAU).scaled_local(Vector3(size, size * 0.7, size * _random.randf_range(0.7, 1.4))).translated(Vector3.UP * 0.018))
 		colors.append(Color(0.52, 0.42, 0.33).lerp(Color(0.72, 0.62, 0.50), _random.randf()))
 	_scatter(stone, spots, colors)
@@ -378,7 +381,7 @@ func _stones(start: float, end: float) -> void:
 
 func _fallen_leaves(around: Vector3) -> void:
 	var kit := MeshKit.new()
-	kit.quad(_cloth(), [Vector3(-0.004, 0, 0.03), Vector3(0.010, 0.004, 0.0), Vector3(0.002, 0.002, -0.035), Vector3(-0.010, 0.006, -0.004)])
+	kit.quad(Materials.cloth(), [Vector3(-0.004, 0, 0.03), Vector3(0.010, 0.004, 0.0), Vector3(0.002, 0.002, -0.035), Vector3(-0.010, 0.006, -0.004)])
 	var spots: Array[Transform3D] = []
 	var colors: Array[Color] = []
 	for i in 420:

@@ -12,6 +12,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -22,8 +23,8 @@ MAC_LIMIT = 22 * GB   # memory in use by the whole Mac. The promise is 25; this 
 GAME_LIMIT = 6 * GB   # memory in use by the game alone
 MODES = {
     "play": [],
-    "test": ["--headless", "--fixed-fps", "60", "--script", "res://tests/run_tests.gd"],
-    "shot": ["--resolution", "1920x1080", "--disable-vsync", "--script", "res://tests/capture.gd"],
+    "test": ["--headless", "--fixed-fps", "60", "res://tests/run_tests.tscn"],
+    "shot": ["--resolution", "1920x1080", "--disable-vsync", "res://tests/capture.tscn"],
 }
 
 
@@ -126,7 +127,11 @@ def main():
             sys.exit("Importing the project failed.")
     if mode == "shot":
         os.makedirs(ROOT / "build", exist_ok=True)
-    sys.exit(guarded([godot, "--path", str(ROOT), *MODES[mode]], None if mode == "play" else 120))
+    start = [godot, "--path", str(ROOT), *MODES[mode]]
+    if mode == "test":  # two halves at the same time
+        with ThreadPoolExecutor() as both:
+            sys.exit(max(abs(code) for code in both.map(lambda half: guarded([*start, "--", half], 180), "01")))
+    sys.exit(guarded(start, None if mode == "play" else 180))
 
 
 if __name__ == "__main__":

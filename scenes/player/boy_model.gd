@@ -129,10 +129,10 @@ func _dress() -> void:
 			"Skin":
 				var skin: StandardMaterial3D = material.duplicate()
 				skin.subsurf_scatter_enabled = true
-				skin.subsurf_scatter_strength = 0.25
+				skin.subsurf_scatter_strength = 0.4
 				skin.subsurf_scatter_skin_mode = true
 				skin.rim_enabled = true
-				skin.rim = 0.2
+				skin.rim = 0.6
 				skin.rim_tint = 0.6
 				body.set_surface_override_material(i, skin)
 

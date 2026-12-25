@@ -11,7 +11,7 @@ const RED := Color(0.62, 0.17, 0.12)
 
 func _ready() -> void:
 	var kit := MeshKit.new()
-	for child in find_children("*", "CollisionShape3D", false):
+	for child in find_children("*", "CollisionShape3D", false, false):
 		var place := (child as CollisionShape3D).transform
 		var size := ((child as CollisionShape3D).shape as BoxShape3D).size
 		if child.name == &"ShapeEnd":

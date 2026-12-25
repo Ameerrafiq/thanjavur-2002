@@ -19,6 +19,7 @@ const SLOPE := 20.0
 enum Parapet { BALUSTERS, GRILLE, PLAIN }
 enum Pillars { TURNED_WOOD, ROUND_LIME, SQUARE }
 enum OnRoof { NOTHING, ANTENNA, WATER_TANK }
+enum Creeper { NONE, MAGENTA, ORANGE, WHITE }
 
 @export var shutters := Color(0.20, 0.36, 0.34):
 	set(value):
@@ -43,6 +44,11 @@ enum OnRoof { NOTHING, ANTENNA, WATER_TANK }
 @export var on_roof := OnRoof.NOTHING:
 	set(value):
 		on_roof = value
+		_rebuild()
+
+@export var creeper := Creeper.NONE:
+	set(value):
+		creeper = value
 		_rebuild()
 
 var _random := RandomNumberGenerator.new()
@@ -71,6 +77,7 @@ func _build() -> void:
 	part.set_instance_shader_parameter("wall_top", height())
 	_solid(Vector3(width, height() + PARAPET, depth), Vector3(0, (height() + PARAPET) / 2, -depth / 2))
 	_kolam()
+	_plants()
 
 
 func _walls(kit: MeshKit) -> void:
@@ -246,7 +253,10 @@ func _door(kit: MeshKit) -> void:
 func _window(kit: MeshKit, corner: Vector2, upstairs: bool) -> void:
 	var wood := Materials.wood()
 	var middle := corner + Vector2(0, WINDOW.y / 2)
-	kit.box(Materials.iron(), Vector3(WINDOW.x, WINDOW.y, 0.02), _at(middle.x, middle.y, -RECESS), Color(0.09, 0.065, 0.05), 0.004)
+	# somebody is at home behind most windows, so they light up in the evening
+	var home := _random.randf() < 0.7
+	var inside := Color(1.0, 0.66, 0.30).lerp(Color(0.86, 0.95, 0.90), 1.0 if _random.randf() < 0.25 else 0.0)
+	kit.box(Materials.window() if home else Materials.iron(), Vector3(WINDOW.x, WINDOW.y, 0.02), _at(middle.x, middle.y, -RECESS), inside.darkened(0.25) if home else Color(0.09, 0.065, 0.05), 0.004)
 	for side: float in [-1.0, 1.0]:
 		kit.box(wood, Vector3(0.07, WINDOW.y + 0.10, 0.09), _at(middle.x + side * WINDOW.x / 2, middle.y, -0.02), DARK_TEAK, 0.012)
 		kit.box(wood, Vector3(WINDOW.x + 0.12, 0.07, 0.09), _at(middle.x, middle.y + side * WINDOW.y / 2, -0.02), DARK_TEAK, 0.012)
@@ -365,6 +375,28 @@ func _tile_mesh() -> ArrayMesh:
 		kit.quad(Materials.clay(), [Vector3(cos(a) * inner, sin(a) * inner * 0.75, 0.0), Vector3(cos(a) * 0.082, sin(a) * 0.0615, 0.0),
 			Vector3(cos(b) * 0.082, sin(b) * 0.0615, 0.0), Vector3(cos(b) * inner, sin(b) * inner * 0.75, 0.0)], Color(0.8, 0.8, 0.8))
 	return kit.mesh()
+
+
+## Pots on the thinnai and the roof, and a creeper from the ground, up a pillar and along the roof edge.
+func _plants() -> void:
+	var kit := MeshKit.new()
+	for side: float in [-1.0, 1.0]:
+		if _random.randf() < 0.6:
+			Greenery.pot_plant(kit, self, _at(side * (width / 2 - 0.42), THINNAI_HEIGHT, 0.22), _random.randi() % 3, _random)
+	for i in 2:
+		if _random.randf() < 0.55:
+			Greenery.pot_plant(kit, self, _at(_random.randf_range(-0.42, 0.42) * width, height() + PARAPET + 0.03 if parapet == Parapet.PLAIN else height() + 0.02, -0.10 if parapet == Parapet.PLAIN else -0.45), _random.randi() % 3, _random)
+	kit.commit(self)
+	if creeper == Creeper.NONE:
+		return
+	var side := -1.0 if _random.randf() < 0.5 else 1.0
+	var x := side * (width / 2 - 0.10)
+	var top := height() + PARAPET + 0.05
+	var path := PackedVector3Array([Vector3(x, 0.05, THINNAI_DEPTH + 0.10), Vector3(x + 0.05, 1.3, THINNAI_DEPTH + 0.06), Vector3(x, 2.45, THINNAI_DEPTH + 0.14), Vector3(x - side * 0.1, 2.95, 0.45), Vector3(x, top - 0.6, 0.12)])
+	for i in 5:
+		path.append(Vector3(x - side * width * 0.17 * i, top + 0.06 * (i % 2), 0.0))
+	Greenery.creeper(self, path.slice(0, 3), [Greenery.MAGENTA, Greenery.ORANGE, Greenery.WHITE][creeper - 1], _random, 70, 0.13)
+	Greenery.creeper(self, path.slice(2), [Greenery.MAGENTA, Greenery.ORANGE, Greenery.WHITE][creeper - 1], _random, 95, 0.30)
 
 
 func _kolam() -> void:

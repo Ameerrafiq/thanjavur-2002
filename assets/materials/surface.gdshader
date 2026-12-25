@@ -1,0 +1,42 @@
+shader_type spatial;
+#include "res://assets/materials/look.gdshaderinc"
+// Wood, clay, metal, plastic and stone. Colour comes from the vertices; alpha is 0 at the edges of a box.
+// Noise makes the colour and the roughness uneven, edges are worn lighter, and the rim catches light (Fresnel).
+
+uniform sampler2D picture : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
+uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec2 scale = vec2(1.0);
+uniform float brighter = 1.0;
+uniform float roughness = 0.8;
+uniform float metal = 0.0;
+uniform float uneven = 0.5;   // how much the noise shows in colour and roughness
+uniform float dents = 0.0015; // height of the noise, in metres
+uniform float wear = 0.5;
+uniform float rim = 0.12;
+uniform bool moves = false;
+
+varying vec3 spot;
+
+void vertex() {
+	spot = VERTEX + (moves ? vec3(0.0) : MODEL_MATRIX[3].xyz);
+}
+
+void fragment() {
+	float broad = layered_noise(spot * 1.7);
+	float fine = layered_noise(spot * 11.0);
+	vec3 color = pow(COLOR.rgb, vec3(2.2)) * texture(picture, UV * scale).rgb * brighter;
+	color *= mix(vec3(1.0), mix(vec3(0.70, 0.74, 0.84), vec3(1.26, 1.18, 1.04), smoothstep(0.25, 0.75, broad)), uneven);
+	float edge = smoothstep(0.55, 1.0, (1.0 - COLOR.a) + (fine - 0.5) * 0.8);
+	color = mix(color, color * 1.5 + 0.035, edge * wear);
+	NORMAL_MAP = texture(bumps, UV * scale).xyz;
+	float near = smoothstep(14.0, 5.0, -VERTEX.z);
+	if (near > 0.0) {
+		NORMAL = bumped(NORMAL, VERTEX, fine * dents * near);
+	}
+	ALBEDO = color;
+	METALLIC = metal;
+	ROUGHNESS = clamp(roughness + (fine - 0.5) * 0.45 * uneven + (broad - 0.5) * 0.25 * uneven - edge * 0.08, 0.12, 1.0);
+	SPECULAR = 0.38;
+	RIM = rim;
+	RIM_TINT = 0.55;
+}

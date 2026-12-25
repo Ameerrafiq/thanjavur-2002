@@ -21,7 +21,7 @@ It opens full screen. The line at the top left says what to do next; Amma waits 
 | Space | jump |
 | E | talk, take, sit down, go on in a conversation; in the top game hold it and let go in the green |
 | L | show or hide Amma's list |
-| Q | leave the top game, or get up from the thinnai |
+| Q | leave the top game |
 | F | next festival: Deepavali, Ramadan, Christmas, an ordinary evening |
 | T | time goes faster, press again for normal speed; after 9:30 PM it starts the evening again |
 | Walk into things | kick a ball, push a crate, tip over a pot |

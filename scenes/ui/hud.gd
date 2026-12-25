@@ -65,7 +65,7 @@ func _show_keys() -> void:
 	var key := Settings.key_name
 	_key.text = "  %s  " % key.call("interact")
 	_hint.text = "   ·   ".join(["Click and move the mouse to look", "%s %s %s %s walk" % ["move_forward", "move_left", "move_back", "move_right"].map(key),
-		key.call("sprint") + " run", key.call("jump") + " jump", key.call("interact") + " talk or take", key.call("show_list") + (" notebook" if Pocket.awake else " list")] + ([key.call("chew") + " chew"] if Pocket.awake else []) + [
+		key.call("sprint") + " run", key.call("jump") + " jump", key.call("interact") + " talk or take", key.call("show_list") + (" notebook" if Pocket.awake else " list"), key.call("show_map") + " map"] + ([key.call("chew") + " chew"] if Pocket.awake else []) + [
 		key.call("next_festival") + " next festival", key.call("fast_time") + " faster time", "Esc settings"])
 
 

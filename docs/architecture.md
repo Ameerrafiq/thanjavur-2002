@@ -36,7 +36,7 @@ flowchart LR
     evening["Evening: the story, with Terrace, MaligaiKadai, Motorbike"]
     people["Neighbours and Townsperson"]
     sound["Soundscape"]
-    ui["Hud, Dialogue, GroceryList, TopGame, Curtain"]
+    ui["Hud, Dialogue, GroceryList, TownMap, TopGame, Curtain"]
     ask["Interactor finds an Interactable"]
     player --> ask
     ask -- "E" --> evening
@@ -94,6 +94,7 @@ flowchart LR
 | PocketView, Page | food, chewing bar, hints and the golden look; the copper plate to read | `scenes/ui/` | Built |
 | Crater, Cow | what the star left, and Lakshmi | `scenes/world/props/` | Built |
 | Hud | time, festival and a short list of keys | `scenes/ui/hud.gd` | Built |
+| TownMap | the map on Tab: reads streets and houses from the town, and the next place from the step of the story | `scenes/ui/town_map.gd` | Built |
 | TimeManager, Festivals | the clock and the date (days since 1 November 2002), and the festival of that day | `autoloads/` | Built |
 | Props | CoconutPalm, StreetLamp, Gopuram; the far water tank is still a grey box | `scenes/world/props/` | Built |
 | Memory guard | asks Ollama to unload its model, starts Godot, stops it when memory runs out | `run.py` | Built |

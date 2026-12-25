@@ -114,6 +114,8 @@ T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's ke
 | T112 | R30 | Look behind every town house | A door, a window or a pilaster, no bare box | Pass |
 | T113 | R42 | In a window: New game, walk to Karthi, talk with E, back to the menu, Continue, twice | The story goes on, and the boy stands where he was | Pass |
 | T110 | R29 | Look at the neighbours who chat | Three pairs, close together, never both speaking at once | Pass |
+| T114 | R52 | Set up all 45 steps with a goal and compare the circle with the street, the person or the memory of that step | The right place everywhere; only the street at the three searches | Pass |
+| T115 | R52 | Tab, walk, Tab, L, Tab, and a talk | Shows, moves along, hides, changes places with the notebook, closes in a talk | Pass |
 | T65 | R10 to R14 | Look at 19 pictures of the whole evening | Everything readable, faces visible, nothing in front of the camera | Pass, after moving the terrace camera out of the neem tree |
 | T66 | R8 | Sprint down both streets in a window of 1920 x 1080 with screen sync, by day and by night | No late frame | Pass: 101 to 103 on average, slowest 1% 14.4 to 15.4 ms, slowest frame 16.7 ms |
 | T67 | R24 | Measure each sound file | Not silent, not clipped, loops without a jump | Pass. Nobody has listened yet |

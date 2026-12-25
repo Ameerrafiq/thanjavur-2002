@@ -78,6 +78,7 @@ The aim is the charm of Kena with far more detail in every street. GTA 6 is made
 | R49 | Parts 3 to 5 can be played: three murders, clues in a notebook, a false trail, the trap, the police, the end | Must | Built |
 | R50 | Side stories: people hide a memory of their own, found by chewing next to them | Should | Built |
 | R51 | The five streets have people: shopkeepers, a bus conductor, visitors | Must | Built |
+| R52 | A map drawn by Arjun shows the streets, the important places, where he is and where the story goes on. Where he has to search, it shows only the street | Must | Built |
 
 The voices and Audio2Face are only needed to make new lines (0.5 GB, outside the project). The game itself holds the finished lines, 8 MB.
 

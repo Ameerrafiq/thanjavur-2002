@@ -15,7 +15,7 @@ var full_screen := false
 ## Everything that has a key, and what it is called in the menu.
 const KEYS := {"move_forward": "Walk forward", "move_back": "Walk back", "move_left": "Walk left", "move_right": "Walk right",
 	"sprint": "Run", "walk": "Walk slowly", "jump": "Jump", "interact": "Talk, take, use",
-	"chew": "Chew", "next_food": "Other food", "show_list": "Notebook, Amma's list", "leave_game": "Leave a small game", "fast_time": "Faster time", "next_festival": "Next festival", "sound": "Sound on or off"}
+	"chew": "Chew", "next_food": "Other food", "show_list": "Notebook, Amma's list", "show_map": "Map", "leave_game": "Leave a small game", "fast_time": "Faster time", "next_festival": "Next festival", "sound": "Sound on or off"}
 
 var _first_keys: Dictionary = {}
 

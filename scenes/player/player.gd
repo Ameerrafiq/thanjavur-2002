@@ -24,8 +24,8 @@ func _physics_process(delta: float) -> void:
 	_jump_and_fall(delta)
 	move_and_slide()
 	var ground_speed := Vector2(velocity.x, velocity.z).length()
-	_model.animate(ground_speed if is_on_floor() else 0.0, delta)
-	_camera_rig.bounce(_model.position.y)
+	_model.animate(ground_speed, is_on_floor())
+	_camera_rig.bounce(_model.step_height)
 
 
 func _move(delta: float) -> void:

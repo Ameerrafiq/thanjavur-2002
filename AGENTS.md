@@ -18,14 +18,16 @@ Pictures and frame rate, in a window that closes by itself: `python3 run.py shot
 - One system at a time. Summarise a change to several files and wait for my yes before writing it.
 
 ## Folders
-- `scenes/player/`: the boy and the camera. `scenes/world/`: lane, houses, props.
-- Later, with their first file: `autoloads/`, `scenes/ui/`, `scenes/npcs/`, `assets/`.
+- `scenes/player/`: the boy and the camera. `scenes/world/`: lane, houses, props. `assets/`: model, textures, materials.
+- `tools/`: scripts that make assets. Change the script and run it again; do not edit its result.
+- Every new asset gets a row in `assets/CREDITS.md`. Only CC0 or our own work.
+- Later, with their first file: `autoloads/`, `scenes/ui/`, `scenes/npcs/`.
 - Commit the `.uid` files that Godot makes next to scripts.
 
 ## Look
 - Soft and stylised, like an animated film ("Kena: Bridge of Spirits"). Warm colours, no hard black shadows, no realism.
 - SDFGI bounce light, soft glow, haze with aerial perspective, filmic tonemap. Roughness of walls, wood and clothes 0.65 to 0.85.
-- Grey boxes first, later CC0 `.glTF` models (Quaternius, KayKit, Poly Pizza) and our own Tamil and English signboards.
+- Grey boxes first, then detail as in the corner at the start: `TownHouse`, `OldNeem`, `StreetDetails`. CC0 models where they fit, and our own Tamil and English signboards.
 
 ## World
 - No straight grid: gentle bends, one or two floors with flat terraces, pastel walls, no two equal neighbours.

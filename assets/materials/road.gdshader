@@ -1,0 +1,28 @@
+shader_type spatial;
+// Trodden earth lane: hard and pale where people walk, loose and darker along the walls.
+// UV.x is metres from the middle, UV.y is metres along the lane.
+
+uniform sampler2D earth : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D gravel : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
+
+void fragment() {
+	float broad = texture(noise, UV * 0.07).r;
+	float fine = texture(noise, UV.yx * 0.31).r;
+	vec3 loose = texture(earth, UV * 0.42).rgb;
+	vec3 hard = texture(gravel, UV.yx * 0.36).rgb;
+	float middle = smoothstep(2.9, 1.5, abs(UV.x) + (broad - 0.5) * 1.8);
+	vec3 color = mix(loose * vec3(0.80, 0.78, 0.76), hard * 1.12, middle);
+	// two shallow tracks of bicycles and carts
+	float tracks = smoothstep(0.24, 0.05, abs(abs(UV.x + (broad - 0.5) * 0.5) - 0.72));
+	color *= 1.0 - 0.20 * tracks * smoothstep(0.3, 0.6, fine);
+	color *= mix(0.72, 1.18, broad);
+	color = mix(color, color * vec3(0.55, 0.52, 0.50), smoothstep(0.68, 0.78, broad * 0.5 + fine * 0.5));  // damp spots
+	color *= mix(1.0, 0.62, smoothstep(2.9, 3.7, abs(UV.x)));  // dirt that gathers along the walls
+	NORMAL_MAP = texture(bumps, UV * 0.42).xyz;
+	NORMAL_MAP_DEPTH = mix(1.3, 0.7, middle);
+	ALBEDO = mix(vec3(dot(color, vec3(0.333))), color, 0.72) * vec3(1.16, 1.13, 1.06);
+	ROUGHNESS = 0.92;
+	SPECULAR = 0.2;
+}

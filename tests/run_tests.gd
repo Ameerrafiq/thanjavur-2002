@@ -28,6 +28,8 @@ func _run() -> void:
 	await _test_lane_is_varied()
 	await _test_light()
 	await _test_keys()
+	await _test_feet()
+	await _test_objects_block()
 	print("%d failures" % _failures)
 	quit(1 if _failures else 0)
 
@@ -77,20 +79,64 @@ func _test_jump() -> void:
 
 
 func _test_thinnai() -> void:
+	for house_name: String in ["House1", "House12"]:  # a grey-box house and a detailed one
+		await _fresh_lane()
+		var house: House = _lane.get_node("Houses/" + house_name)
+		var beside_door := -house.width * 0.3
+		_player.global_position = house.to_global(Vector3(beside_door, 0.05, House.THINNAI_DEPTH + 1.2))
+		_look_at(house.to_global(Vector3(beside_door, 0, 0)))
+		await _ticks(10)
+		Input.action_press("move_forward")
+		await _ticks(8)
+		Input.action_press("jump")
+		await _ticks(60)
+		_release_all()
+		await _ticks(20)
+		_check("T5 can jump onto the thinnai of " + house_name, _player.is_on_floor()
+			and absf(_player.global_position.y - House.THINNAI_HEIGHT) < 0.06, _player.global_position.y)
+
+
+func _test_feet() -> void:
 	await _fresh_lane()
-	var house: House = _lane.get_node("Houses/House1")
-	var beside_door := house.width * 0.3
-	_player.global_position = house.to_global(Vector3(beside_door, 0.05, House.THINNAI_DEPTH + 1.2))
-	_look_at(house.to_global(Vector3(beside_door, 0, 0)))
-	await _ticks(10)
-	Input.action_press("move_forward")
-	await _ticks(8)
-	Input.action_press("jump")
-	await _ticks(60)
-	_release_all()
-	await _ticks(20)
-	_check("T5 can jump onto a thinnai", _player.is_on_floor()
-		and absf(_player.global_position.y - House.THINNAI_HEIGHT) < 0.06, _player.global_position.y)
+	var skeleton: Skeleton3D = _player.find_children("*", "Skeleton3D", true, false)[0]
+	var feet: Array[int] = [skeleton.find_bone("LeftToes"), skeleton.find_bone("RightToes")]
+	for gait: String in ["walk", "sprint"]:
+		Input.action_press("move_forward")
+		Input.action_press(gait)
+		await _ticks(40)
+		var lowest := INF
+		var highest_low := -INF
+		var reach := 0.0
+		for i in 60:
+			await process_frame
+			var points: Array[Vector3] = []
+			for foot in feet:
+				points.append(_player.global_transform.affine_inverse() * (skeleton.global_transform * skeleton.get_bone_global_pose(foot).origin))
+			lowest = minf(lowest, minf(points[0].y, points[1].y))
+			highest_low = maxf(highest_low, minf(points[0].y, points[1].y))
+			reach = maxf(reach, absf(points[0].z - points[1].z))
+		_release_all()
+		await _ticks(30)
+		# toes are 2 cm above the sole; a sprint has moments with both feet off the ground
+		_check("T20 feet step on the ground (%s)" % gait, lowest > -0.01 and highest_low < 0.18 and reach > 0.35, [lowest, highest_low, reach])
+
+
+func _test_objects_block() -> void:
+	await _fresh_lane()
+	var details: Node3D = _lane.get_node("StreetDetails")
+	var passed: Array[String] = []
+	var bodies := details.find_children("*", "StaticBody3D", true, false)
+	for body: StaticBody3D in bodies:
+		var start := body.global_position + body.global_basis.z * 1.8
+		start.y = 0.05
+		_place(start)
+		_look_at(body.global_position)
+		Input.action_press("move_forward")
+		await _ticks(70)
+		_release_all()
+		if _flat_distance(body.global_position) < 0.3:
+			passed.append(str(body.get_index()))
+	_check("T21 cannot walk through the bicycle, pots and tulsi", bodies.size() == 3 and passed.is_empty(), [bodies.size(), passed])
 
 
 func _test_walk_whole_lane() -> void:

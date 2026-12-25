@@ -50,6 +50,10 @@ func _rebuild() -> void:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
+	_build()
+
+
+func _build() -> void:
 	_build_walls()
 	_build_thinnai()
 	for level in floors:
@@ -106,10 +110,14 @@ func _box(size: Vector3, at: Vector3, color: Color, solid := false) -> MeshInsta
 	part.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	add_child(part)
 	if solid:
-		var shape := BoxShape3D.new()
-		shape.size = size
-		var collision := CollisionShape3D.new()
-		collision.shape = shape
-		collision.position = at
-		add_child(collision)
+		_solid(size, at)
 	return part
+
+
+func _solid(size: Vector3, at: Vector3) -> void:
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	collision.position = at
+	add_child(collision)

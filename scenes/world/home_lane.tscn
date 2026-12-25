@@ -7,9 +7,13 @@
 [ext_resource type="PackedScene" path="res://scenes/world/props/street_lamp.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/water_tank.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/gopuram.tscn" id="7"]
+[ext_resource type="Script" path="res://scenes/world/town_house.gd" id="8"]
+[ext_resource type="Script" path="res://scenes/world/road.gd" id="9"]
+[ext_resource type="Script" path="res://scenes/world/street_details.gd" id="10"]
+[ext_resource type="Script" path="res://scenes/world/props/old_neem.gd" id="11"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
-sky_top_color = Color(0.36, 0.52, 0.72, 1)
+sky_top_color = Color(0.34, 0.54, 0.76, 1)
 sky_horizon_color = Color(0.98, 0.76, 0.52, 1)
 sky_curve = 0.18
 ground_bottom_color = Color(0.5, 0.4, 0.32, 1)
@@ -26,20 +30,32 @@ sky = SubResource("Sky_2")
 ambient_light_source = 3
 ambient_light_energy = 1.0
 tonemap_mode = 2
-tonemap_exposure = 1.0
+tonemap_exposure = 1.25
 tonemap_white = 4.0
 sdfgi_enabled = true
 sdfgi_use_occlusion = true
 sdfgi_bounce_feedback = 0.5
-sdfgi_energy = 1.4
+sdfgi_energy = 1.9
+ssao_enabled = true
+ssao_radius = 0.8
+ssao_intensity = 1.6
+adjustment_enabled = true
+adjustment_contrast = 1.04
+adjustment_saturation = 1.04
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.006
+volumetric_fog_albedo = Color(1, 0.88, 0.72, 1)
+volumetric_fog_anisotropy = 0.6
+volumetric_fog_length = 48.0
+volumetric_fog_gi_inject = 0.6
 glow_enabled = true
 glow_intensity = 0.5
 glow_bloom = 0.05
 fog_enabled = true
-fog_light_color = Color(0.95, 0.76, 0.58, 1)
-fog_density = 0.0035
+fog_light_color = Color(1, 0.80, 0.58, 1)
+fog_density = 0.0024
 fog_aerial_perspective = 0.5
-fog_sun_scatter = 0.15
+fog_sun_scatter = 0.12
 fog_sky_affect = 0.2
 
 [sub_resource type="Curve3D" id="Curve3D_4"]
@@ -119,9 +135,9 @@ size = Vector3(0.5, 2.2, 0.3)
 environment = SubResource("Environment_3")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(-0.4695, -0.4008, 0.7867, 0, 0.891, 0.454, -0.8829, 0.2131, -0.4183, 0, 20, 0)
-light_color = Color(1, 0.8, 0.56, 1)
-light_energy = 1.6
+transform = Transform3D(-0.9703, -0.1022, 0.2193, 0.0000, 0.9063, 0.4226, -0.2419, 0.4101, -0.8794, 0, 20, 0)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 2.3
 light_angular_distance = 0.6
 light_bake_mode = 2
 shadow_enabled = true
@@ -142,111 +158,9 @@ shape = SubResource("BoxShape3D_5")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -36)
 mesh = SubResource("BoxMesh_7")
 
-[node name="Road" type="Node3D" parent="."]
-
-[node name="Piece1" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-1, 0, 0.0003, 0, 1, 0, -0.0003, 0, -1, -0.0005, 0.004, 1.5417)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece2" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-1, 0, 0.0043, 0, 1, 0, -0.0043, 0, -1, 0.0033, 0.004, -1.5417)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece3" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9999, 0, 0.0156, 0, 1, 0, -0.0156, 0, -0.9999, 0.0328, 0.004, -4.625)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece4" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9996, 0, 0.0297, 0, 1, 0, -0.0297, 0, -0.9996, 0.1018, 0.004, -7.7076)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece5" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9988, 0, 0.0494, 0, 1, 0, -0.0494, 0, -0.9988, 0.223, 0.004, -10.7886)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece6" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9973, 0, 0.0729, 0, 1, 0, -0.0729, 0, -0.9973, 0.4112, 0.004, -13.8663)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece7" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9946, 0, 0.1034, 0, 1, 0, -0.1034, 0, -0.9946, 0.6824, 0.004, -16.9376)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece8" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9906, 0, 0.1369, 0, 1, 0, -0.1369, 0, -0.9906, 1.0507, 0.004, -19.9988)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece9" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9851, 0, 0.1717, 0, 1, 0, -0.1717, 0, -0.9851, 1.5255, 0.004, -23.0453)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece10" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9786, 0, 0.2057, 0, 1, 0, -0.2057, 0, -0.9786, 2.1082, 0.004, -26.0731)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece11" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9715, 0, 0.2369, 0, 1, 0, -0.2369, 0, -0.9715, 2.7919, 0.004, -29.0796)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece12" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9649, 0, 0.2626, 0, 1, 0, -0.2626, 0, -0.9649, 3.5632, 0.004, -32.0649)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece13" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9591, 0, 0.2829, 0, 1, 0, -0.2829, 0, -0.9591, 4.406, 0.004, -35.0309)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece14" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9597, 0, 0.2809, 0, 1, 0, -0.2809, 0, -0.9597, 5.2957, 0.004, -37.9831)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece15" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9712, 0, 0.2383, 0, 1, 0, -0.2383, 0, -0.9712, 6.1019, 0.004, -40.9591)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece16" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9825, 0, 0.1864, 0, 1, 0, -0.1864, 0, -0.9825, 6.7628, 0.004, -43.9705)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece17" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.992, 0, 0.126, 0, 1, 0, -0.126, 0, -0.992, 7.2508, 0.004, -47.0146)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece18" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.998, 0, 0.0631, 0, 1, 0, -0.0631, 0, -0.998, 7.5447, 0.004, -50.0834)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece19" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-1, 0, -0.0018, 0, 1, 0, 0.0018, 0, -1, 7.6381, 0.004, -53.1649)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece20" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9982, 0, -0.0604, 0, 1, 0, 0.0604, 0, -0.9982, 7.5427, 0.004, -56.2464)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece21" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9942, 0, -0.1071, 0, 1, 0, 0.1071, 0, -0.9942, 7.2852, 0.004, -59.3188)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece22" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9899, 0, -0.142, 0, 1, 0, 0.142, 0, -0.9899, 6.9004, 0.004, -62.378)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece23" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.986, 0, -0.1666, 0, 1, 0, 0.1666, 0, -0.986, 6.4227, 0.004, -65.4241)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece24" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9831, 0, -0.1828, 0, 1, 0, 0.1828, 0, -0.9831, 5.8815, 0.004, -68.4597)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece25" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9812, 0, -0.1932, 0, 1, 0, 0.1932, 0, -0.9812, 5.3001, 0.004, -71.4878)
-mesh = SubResource("BoxMesh_9")
-
-[node name="Piece26" type="MeshInstance3D" parent="Road"]
-transform = Transform3D(-0.9806, 0, -0.1959, 0, 1, 0, 0.1959, 0, -0.9806, 4.6979, 0.004, -74.5118)
-mesh = SubResource("BoxMesh_9")
+[node name="Road" type="MeshInstance3D" parent="." node_paths=PackedStringArray("route")]
+script = ExtResource("9")
+route = NodePath("../Route")
 
 [node name="CompoundWalls" type="StaticBody3D" parent="."]
 
@@ -971,12 +885,13 @@ tiled_porch = true
 
 [node name="House2" type="StaticBody3D" parent="Houses"]
 transform = Transform3D(-0.0415, 0, -0.9991, 0, 1, 0, 0.9991, 0, -0.0415, 3.7659, 0, -9.4483)
-script = ExtResource("1")
+script = ExtResource("8")
 width = 5.2
 depth = 7.0
 floors = 2
-tint = Color(0.52, 0.68, 0.78, 1)
-tiled_porch = false
+tint = Color(0.55, 0.69, 0.74, 1)
+tiled_porch = true
+shutters = Color(0.22, 0.35, 0.44, 1)
 
 [node name="House3" type="StaticBody3D" parent="Houses"]
 transform = Transform3D(-0.107, 0, -0.9943, 0, 1, 0, 0.9943, 0, -0.107, 4.2974, 0, -16.8916)
@@ -1061,12 +976,13 @@ tiled_porch = true
 
 [node name="House12" type="StaticBody3D" parent="Houses"]
 transform = Transform3D(0.0428, 0, 0.9991, 0, 1, 0, -0.9991, 0, 0.0428, -3.4193, 0, -9.9518)
-script = ExtResource("1")
+script = ExtResource("8")
 width = 6.8
 depth = 7.0
 floors = 1
-tint = Color(0.66, 0.77, 0.48, 1)
+tint = Color(0.80, 0.77, 0.56, 1)
 tiled_porch = true
+shutters = Color(0.2, 0.36, 0.3, 1)
 
 [node name="House13" type="StaticBody3D" parent="Houses"]
 transform = Transform3D(0.118, 0, 0.993, 0, 1, 0, -0.993, 0, 0.118, -2.7449, 0, -18.6955)
@@ -1252,3 +1168,11 @@ transform = Transform3D(0.2668, 0, 0.9638, 0, 1, 0, -0.9638, 0, 0.2668, -19.4019
 
 [node name="Player" parent="." instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0031, 0.05, -1.5)
+
+[node name="StreetDetails" type="Node3D" parent="." node_paths=PackedStringArray("route")]
+script = ExtResource("10")
+route = NodePath("../Route")
+
+[node name="OldNeem" type="StaticBody3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.32, 0, -12.93)
+script = ExtResource("11")

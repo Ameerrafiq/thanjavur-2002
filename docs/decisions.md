@@ -41,3 +41,27 @@
 - Why: starting the game or a test never grabs the mouse by surprise.
 - Other options: take it at the start, as most games do.
 - Cost: one extra click.
+
+## D8: Kena-like style with real Thanjavur detail, not photorealism
+- Date: 2026-12-25
+- Why: grey boxes did not feel like a game or like the town. A warm, stylised look with true details fits the memory and the Mac.
+- Other options: photorealism as in Google Earth. Far more work, heavier, and its images may not be used in a game that is sold.
+- Cost: every kind of detail must be made once.
+
+## D9: Houses, tree and objects are built by scripts, without Blender
+- Date: 2026-12-25
+- Why: nothing to install, a few kilobytes per house, and each house stays adjustable in the Inspector.
+- Other options: ready-made models. I found none of a Tamil street house that is free to sell.
+- Cost: carved or very organic shapes are hard this way. Blender stays possible later.
+
+## D10: The boy is made from MakeHuman data by a script
+- Date: 2026-12-25
+- Why: a real child body with a skeleton, CC0, with our own clothes, hair and movements. Skin under the clothes is not in the file.
+- Other options: free character packs (adults or knights), or buying a model.
+- Cost: the face is simple, and the fingers do not move.
+
+## D11: Detail one corner first
+- Date: 2026-12-25
+- Why: cheap to change while I decide whether I like it.
+- Other options: the whole lane at once.
+- Cost: for now the corner and the grey boxes do not match.

@@ -1,6 +1,6 @@
 # Thanjavur 2002
 
-A cozy third-person 3D game about one evening in Thanjavur in 2002, seen through the eyes of a 10-year-old boy. Made with Godot 4.8 and GDScript, for macOS and later Windows.
+A third-person 3D mystery in Thanjavur in 2002, seen through the eyes of Arjun, 16. For players of 16 and older. Made with Godot 4.8 and GDScript, for macOS and later Windows.
 
 **Now:** one whole evening can be played. Amma gives you a shopping list, you buy it at the *maligai kadai* at the corner, spin a *pambaram* with Karthi if you like, wait for Appa and his motorbike, and end on the terrace under the Milky Way. Five streets in a ring, with a temple and its tank, a mosque, a church, a bazaar and the main road, neighbours to talk to, sound, and three festivals: Deepavali, Ramadan and Christmas.
 

@@ -1,7 +1,7 @@
 # Requirements
 
-**Goal:** a cozy third-person 3D game about one evening in Thanjavur in 2002, seen through the eyes of a 10-year-old boy. It should feel like walking through a warm, stylised animated film.
-**Users:** players on macOS and Windows, later through Steam. For now: me, on my Mac mini.
+**Goal:** a third-person 3D mystery in a small open world, Thanjavur in 2002, seen through the eyes of Arjun, 16. It should feel like walking through a warm, stylised animated film in which something is wrong.
+**Users:** players of 16 and older on macOS and Windows, later through Steam. For now: me, on my Mac mini.
 **Out of scope for phase 1:** school, multiplayer, phones, realistic graphics, real shop names.
 
 ## Milestone 1: walk down Home Lane
@@ -64,7 +64,20 @@ The aim is the charm of Kena with far more detail in every street. GTA 6 is made
 | R41 | 60 frames per second or more everywhere at 1920 x 1080, with all of the above | Must | Built, measured in all five streets |
 | R42 | The game starts with a menu: New game, Continue, Settings, Quit game. The evening saves itself | Must | Built |
 | R43 | The settings show every key, and each can be changed | Must | Built |
-| R44 | A mystery in a small open world: see [the story](story.md) | Must | Proposed, waits for my decisions |
+
+## Phase 3: the 4:30 Star
+[The story](story.md). No blood is shown.
+
+| ID | Requirement | Priority | State |
+|---|---|---|---|
+| R44 | Arjun is 16: body, voice, words and camera | Must | Built |
+| R45 | Days and mornings: the clock runs from 4 in the morning to 9:30 at night, on real dates from 3 November 2002, with festivals on their day | Must | Planned |
+| R46 | Part 1 can be played: bus, list, dare, haunted house from inside, plate, professor, terrace | Must | Planned |
+| R47 | Part 2 can be played: the comet, the first memory, the milkman, the crater | Must | Planned |
+| R48 | The power: while Arjun chews, the past plays around him as gold figures; each food has its own length, clearness and noise | Must | Planned |
+| R49 | Parts 3 to 5 can be played: three murders, clues in a notebook, a false trail, the trap, the police, the end | Must | Planned |
+| R50 | Side stories: people hide a memory of their own, found by chewing next to them | Should | Planned |
+| R51 | The five streets have people: shopkeepers, a bus conductor, visitors | Must | Planned |
 
 The voices and Audio2Face are only needed to make new lines (0.5 GB, outside the project). The game itself holds the finished lines, 8 MB.
 

@@ -1,6 +1,6 @@
 # thanjavur-2002: project rules
 
-A cozy, nostalgic third-person 3D game set in Thanjavur, Tamil Nadu, in 2002, seen by a 10-year-old boy. For macOS and Windows (Steam).
+A nostalgic third-person 3D mystery set in Thanjavur, Tamil Nadu, in 2002, seen by Arjun, 16. For players of 16 and older; murders happen, but blood is never shown. For macOS and Windows (Steam).
 
 ## Test
 Everything, without a window, in about 30 seconds: `python3 -m unittest discover tests && python3 run.py test`
@@ -40,7 +40,7 @@ Pictures and frame rate, in a window that closes by itself: `python3 run.py shot
 
 ## Documents
 - `docs/requirements.md`: what the game must do, per milestone
-- `docs/story.md`: the story, a proposal until I approve it
+- `docs/story.md`: the story, approved
 - `docs/architecture.md`: scenes, scripts and how they work together
 - `docs/decisions.md`: choices and why
 - `docs/test-cases.md`: how each requirement is checked

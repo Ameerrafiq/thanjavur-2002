@@ -210,8 +210,8 @@ func _balcony(kit: MeshKit) -> void:
 	var wide := 2.30
 	kit.box(Materials.plaster(), Vector3(wide + 0.10, 0.13, 0.98), _at(0, y, 0.48), LIME, 0.04)
 	for x: float in [-0.85, 0.0, 0.85]:
-		kit.box(wood, Vector3(0.10, 0.12, 0.75), _at(x, y - 0.12, 0.38), DARK_TEAK, 0.03)
-		kit.tube(wood, PackedVector3Array([Vector3(x, y - 0.50, 0.02), Vector3(x, y - 0.34, 0.26), Vector3(x, y - 0.18, 0.66)]), PackedFloat32Array([0.045, 0.05, 0.035]), DARK_TEAK, 8)
+		kit.box(wood, Vector3(0.10, 0.12, 0.75), _at(x, y - 0.12, 0.38), LIME, 0.03)
+		kit.tube(wood, PackedVector3Array([Vector3(x, y - 0.30, 0.02), Vector3(x, y - 0.24, 0.26), Vector3(x, y - 0.16, 0.66)]), PackedFloat32Array([0.045, 0.05, 0.035]), LIME, 8)
 	# door
 	for side: float in [-1.0, 1.0]:
 		kit.box(wood, Vector3(0.09, 2.0, 0.11), _at(side * 0.46, y + 1.05, 0.02), DARK_TEAK, 0.02)

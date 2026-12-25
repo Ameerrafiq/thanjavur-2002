@@ -13,9 +13,9 @@ const MOMENTS: Array[Dictionary] = [
 	{"hour": 18.71, "height": 38.0, "side": -128.0, "sun": Color(0.55, 0.68, 1.0), "power": 0.0, "top": Color(0.10, 0.25, 0.46), "horizon": Color(0.92, 0.66, 0.42),
 		"cloud": Color(0.92, 0.58, 0.44), "haze": Color(0.44, 0.46, 0.50), "thick": 0.012, "bounce": 3.2, "sky": 0.62, "stars": 0.12, "bright": 1.75, "fill": 0.34, "disc": 1.0, "cloudy": 1.0},
 	{"hour": 19.4, "height": 44.0, "side": -132.0, "sun": Color(0.52, 0.66, 1.0), "power": 0.42, "top": Color(0.030, 0.050, 0.150), "horizon": Color(0.13, 0.14, 0.30),
-		"cloud": Color(0.17, 0.19, 0.36), "haze": Color(0.16, 0.19, 0.36), "thick": 0.010, "bounce": 1.5, "sky": 0.9, "stars": 0.8, "bright": 1.55, "fill": 0.13, "disc": 1.0, "cloudy": 0.8},
+		"cloud": Color(0.17, 0.19, 0.36), "haze": Color(0.16, 0.19, 0.36), "thick": 0.010, "bounce": 1.5, "sky": 1.25, "stars": 0.8, "bright": 1.55, "fill": 0.24, "disc": 1.0, "cloudy": 0.8},
 	{"hour": 21.5, "height": 56.0, "side": -140.0, "sun": Color(0.50, 0.64, 1.0), "power": 0.38, "top": Color(0.016, 0.028, 0.095), "horizon": Color(0.065, 0.085, 0.20),
-		"cloud": Color(0.09, 0.11, 0.23), "haze": Color(0.11, 0.14, 0.28), "thick": 0.008, "bounce": 1.5, "sky": 0.9, "stars": 1.0, "bright": 1.6, "fill": 0.11, "disc": 0.0, "cloudy": 0.18},
+		"cloud": Color(0.09, 0.11, 0.23), "haze": Color(0.11, 0.14, 0.28), "thick": 0.008, "bounce": 1.5, "sky": 1.2, "stars": 1.0, "bright": 1.6, "fill": 0.21, "disc": 0.0, "cloudy": 0.18},
 ]
 
 @onready var _sun: DirectionalLight3D = get_node("../Sun")

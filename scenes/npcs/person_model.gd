@@ -5,6 +5,8 @@ extends Node3D
 ## The angles are typical for children who walk and run, in degrees, at 8 moments of one stride.
 ## A stride is two steps and starts when the foot of that leg touches the ground.
 
+signal stepped
+
 const WALK_HIP: Array[float] = [26, 19, 7, -5, -11, 3, 23, 29]
 const WALK_KNEE: Array[float] = [6, 17, 12, 7, 12, 42, 58, 24]
 const WALK_FOOT: Array[float] = [2, -4, 5, 10, 2, -16, -4, 4]
@@ -115,7 +117,10 @@ func _process(delta: float) -> void:
 	var moving := smoothstep(0.05, 1.2, _speed)
 	var running := smoothstep(2.0, 3.6, _speed)
 	var stride := 0.62 + 0.35 * _speed
+	var before := _phase
 	_phase = fposmod(_phase + _speed / stride * delta, 1.0)
+	if _on_floor and moving > 0.4 and int(before * 2.0) != int(_phase * 2.0):
+		stepped.emit()
 	if pose != Pose.STAND:
 		_last_pose = pose
 	_posed = move_toward(_posed, 0.0 if pose == Pose.STAND else 1.0, delta * 2.2)
@@ -282,18 +287,10 @@ static func _garment(row: Array) -> ShaderMaterial:
 	return material
 
 
-static func _skin_material(light: float) -> StandardMaterial3D:
-	var skin := StandardMaterial3D.new()
-	skin.vertex_color_use_as_albedo = true
-	skin.albedo_color = Color(light, light, light)
-	skin.roughness = 0.58
-	skin.metallic_specular = 0.4
-	skin.subsurf_scatter_enabled = true
-	skin.subsurf_scatter_strength = 0.4
-	skin.subsurf_scatter_skin_mode = true
-	skin.rim_enabled = true
-	skin.rim = 0.22
-	skin.rim_tint = 0.6
+static func _skin_material(light: float) -> ShaderMaterial:
+	var skin := ShaderMaterial.new()
+	skin.shader = load("res://assets/materials/skin.gdshader")
+	skin.set_shader_parameter("light", light)
 	return skin
 
 

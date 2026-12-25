@@ -2,7 +2,6 @@ shader_type spatial;
 #include "res://assets/materials/look.gdshaderinc"
 // Blue-green tiles under water, with the moving lines of light that waves throw on the bottom (caustics).
 
-global uniform float night;
 varying vec3 place;
 
 void vertex() {

@@ -8,7 +8,7 @@ const DEEP := 7.0
 ## The middle of the mat.
 const MAT := Vector3(0.35, 0.0, -4.0)
 
-var arrival := Vector3(-1.25, 0.05, -4.6)
+var arrival := Vector3(-1.25, 0.05, -3.3)
 var priya := Townsperson.new()
 var babu := Townsperson.new()
 var mat_place: Interactable
@@ -20,7 +20,7 @@ func _ready() -> void:
 	_stair_room()
 	_mat()
 	_things()
-	for side: Array in [[Vector3(0, 0, 0.0), Vector3(WIDE, 3.0, 0.16)], [Vector3(0, 0, -DEEP), Vector3(WIDE, 3.0, 0.16)], [Vector3(-WIDE / 2, 0, -DEEP / 2), Vector3(0.16, 3.0, DEEP)], [Vector3(WIDE / 2, 0, -DEEP / 2), Vector3(0.16, 3.0, DEEP)]]:
+	for side: Array in [[Vector3(0, 0, 0.0), Vector3(WIDE, 6.0, 0.16)], [Vector3(0, 0, -DEEP), Vector3(WIDE, 6.0, 0.16)], [Vector3(-WIDE / 2, 0, -DEEP / 2), Vector3(0.16, 6.0, DEEP)], [Vector3(WIDE / 2, 0, -DEEP / 2), Vector3(0.16, 6.0, DEEP)]]:
 		_fence(side[0], side[1])
 	_person(priya, "girl", "Priya", MAT + Vector3(1.25, 0.03, 0.45), -2.2, [
 		"I counted ninety-four stars. Then Babu sneezed and I lost my place.", "Lie down on the paai, you see them best from there."])
@@ -42,7 +42,7 @@ func _person(who: Townsperson, body: String, called: String, at: Vector3, turn: 
 
 func _fence(at: Vector3, size: Vector3) -> void:
 	var body := StaticBody3D.new()
-	body.collision_layer = 4
+	body.collision_layer = 5  # for the camera too, or it hangs in the neem tree
 	var shape := BoxShape3D.new()
 	shape.size = size
 	var collision := CollisionShape3D.new()

@@ -34,6 +34,7 @@ void fragment() {
 		NORMAL = bumped(NORMAL, VERTEX, fine * dents * near);
 	}
 	ALBEDO = color;
+	EMISSION = night_glow(color);
 	METALLIC = metal;
 	ROUGHNESS = clamp(roughness + (fine - 0.5) * 0.45 * uneven + (broad - 0.5) * 0.25 * uneven - edge * 0.08, 0.12, 1.0);
 	SPECULAR = 0.38;

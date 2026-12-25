@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, shadows_disabled;
-// Things that give light: flames, tubes, bulbs, stars and lit windows. "by_day" is what stays on in daylight.
+// Things that give light: flames, tubes, bulbs and stars. "by_day" is what stays on in daylight.
 
 global uniform float night;
 uniform float power = 2.5;

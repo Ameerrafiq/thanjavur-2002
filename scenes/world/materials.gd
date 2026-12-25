@@ -71,13 +71,14 @@ static func glow() -> ShaderMaterial:
 	return light("glow", 1.9, 1.0, 0.25)
 
 
-## Tube lights and windows, that go on when it gets dark.
+## Tube lights, that go on when it gets dark.
 static func lamp() -> ShaderMaterial:
 	return light("lamp", 2.4, 0.12)
 
 
+## Rooms behind a window, lit when it gets dark.
 static func window() -> ShaderMaterial:
-	return light("window", 0.95, 0.0)
+	return shader("window")
 
 
 static func light(name: String, power: float, by_day: float, twinkle := 0.0) -> ShaderMaterial:

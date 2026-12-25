@@ -1,5 +1,12 @@
 // Shared by the surfaces of the town: noise that is calculated instead of read from a picture, and small bumps made from it.
 
+global uniform float night;
+
+// The least light at night, a little blue, so that no shadow is a black hole.
+vec3 night_glow(vec3 color) {
+	return color * vec3(0.026, 0.031, 0.050) * night;
+}
+
 float grain(vec3 at) {
 	at = fract(at * 0.1031);
 	at += dot(at, at.zyx + 31.32);

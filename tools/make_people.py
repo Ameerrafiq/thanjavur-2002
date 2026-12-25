@@ -309,8 +309,8 @@ def hair(points, faces, center, eyes, body_faces, style, forehead):
     if back:  # a smooth hairline: locks that start just before the cap and lie back over it
         skin = {i for f in body_faces for i in f if points[i][1] > center[1] - 0.09}
         ways = [(i, norm(sub(points[i], center))) for i in skin]
-        for n in range(230):
-            z = rng.uniform(-0.25, 1.0)
+        for n in range(110):
+            z = rng.uniform(-0.25, 0.30)
             line = forehead if z > 0.45 else forehead - (forehead + 0.42) * smooth(0.45, -0.35, z)
             line -= rng.uniform(0.02, 0.09)
             flat = math.sqrt(max(0.0, 1 - line * line))
@@ -320,6 +320,9 @@ def hair(points, faces, center, eyes, body_faces, style, forehead):
             far = sum(math.sqrt(dot(sub(points[i], center), sub(points[i], center))) for i, _ in close) / 4
             side = math.copysign(1.0, way[0])
             lock(mesh, add(center, mul(way, far + 0.002)), way, (side * 0.55 * smooth(0.2, 0.9, z), 0.9 * smooth(0.0, 0.8, z) - 0.1, -1.0), rng.uniform(0.050, 0.070), rng.uniform(0.005, 0.008), 0.013, rng.uniform(0.7, 1.4), whole, center)
+    if back:
+        skin = {i for f in body_faces for i in f if points[i][1] > center[1] - 0.09}
+        combed(mesh, [(i, points[i]) for i in skin], center, whole, rng)
     if style == "bun":
         knot(mesh, add(center, (0, -0.022, -0.112)), (0.046, 0.042, 0.036), whole, rng)
     if style == "braid":
@@ -348,6 +351,35 @@ def outwards(mesh, center, first=0):
     """Make sure that the locks face away from the middle of the head."""
     mesh.faces[first:] = [f if dot(cross(sub(mesh.points[f[1]], mesh.points[f[0]]), sub(mesh.points[f[2]], mesh.points[f[0]])),
                                    sub(mesh.points[f[0]], center)) >= 0 else (f[0], f[2], f[1]) for f in mesh.faces[first:]]
+
+
+def combed(mesh, skin, center, weights, rng):
+    """Broad strands from a middle parting, down over the temples and the top of the ears, back to the knot."""
+    ways = [(i, norm(sub(p, center)), math.sqrt(dot(sub(p, center), sub(p, center)))) for i, p in skin]
+    strands, steps = 34, 11
+    for side in (-1.0, 1.0):
+        for n in range(strands):
+            t = n / (strands - 1)  # 0 is the lock at the forehead, 1 the one over the crown
+            start = norm((side * 0.03, 0.47 + 0.68 * t, 0.88 - 1.07 * t))
+            middle = norm((side * 1.0, -0.42 + 1.25 * t ** 0.9, 0.62 - 0.88 * t))
+            end = norm((side * 0.10, -0.22 + 0.10 * t, -1.0))
+            shade, high, rows = rng.uniform(0.7, 1.35), 0.012 + 0.004 * rng.random(), []
+            for k in range(steps + 1):
+                u = k / steps
+                way = norm(add(add(mul(start, (1 - u) ** 2), mul(middle, 2.3 * u * (1 - u))), mul(end, u * u)))
+                close = sorted(ways, key=lambda w: -dot(w[1], way))[:5]
+                away = sum(w[2] for w in close) / 5 + high * (0.55 + 0.45 * math.sin(math.pi * min(u * 1.6, 1.0)))
+                rows.append((way, away))
+            ribbon = []
+            for k, (way, away) in enumerate(rows):
+                ahead = sub(rows[min(k + 1, steps)][0], rows[max(k - 1, 0)][0])
+                across, wide = norm(cross(way, ahead)), 0.0095 * (0.75 + 0.45 * math.sin(math.pi * k / steps))
+                c = (shade * (1.12 - 0.35 * abs(k / steps - 0.45)),) * 3
+                at = add(center, mul(way, away))
+                ribbon.append([mesh.add(add(at, add(mul(across, x * wide), mul(way, -0.0042 * x * x))), c, weights) for x in (-1.0, -0.4, 0.4, 1.0)])
+            for a, b in zip(ribbon, ribbon[1:]):
+                for j in range(3):
+                    mesh.faces += [(a[j], b[j], b[j + 1]), (a[j], b[j + 1], a[j + 1])]
 
 
 def knot(mesh, at, size, weights, rng, locks=110):

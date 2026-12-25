@@ -56,11 +56,11 @@ void sky() {
 			float heart = exp(-band * band * 60.0);
 			float along = dot(way, normalize(vec3(-0.62, 0.35, -0.70)));
 			float dust = smoothstep(0.42, 0.62, heap(vec2(along * 7.0, band * 16.0) + 4.0 + dusty)) * exp(-pow((band + 0.02 + 0.05 * dusty) * 9.0, 2.0));
-			vec3 river = mix(vec3(0.20, 0.24, 0.42), vec3(0.62, 0.46, 0.44), heart * (0.5 + dusty)) * (veil * 0.30 + heart * 0.75) * smoothstep(0.18, 0.72, dusty) * (1.0 - 0.82 * dust);
+			vec3 river = mix(vec3(0.20, 0.24, 0.42), vec3(0.62, 0.46, 0.44), heart * (0.5 + dusty)) * (veil * 0.26 + heart * 0.50) * smoothstep(0.24, 0.80, dusty) * (1.0 - 0.82 * dust);
 			color += river * stars * mix(1.6, 0.55, cloudy);
 			vec2 tiny = way.xz / (way.y + 0.35) * 260.0;
 			vec2 spot = floor(tiny);
-			color += vec3(0.75, 0.82, 1.0) * smoothstep(0.35, 0.05, length(fract(tiny) - 0.5)) * step(0.90 - 0.30 * milky, grain(spot + 3.0)) * grain(spot + 31.0) * 0.45 * stars * mix(1.0, 0.25, cloudy) * smoothstep(0.05, 0.3, up);
+			color += vec3(0.75, 0.82, 1.0) * smoothstep(0.35, 0.05, length(fract(tiny) - 0.5)) * step(0.90 - 0.30 * milky, grain(spot + 3.0)) * grain(spot + 31.0) * (0.45 + 0.75 * heart) * stars * mix(1.0, 0.25, cloudy) * smoothstep(0.05, 0.3, up);
 		}
 		color += shine * smoothstep(0.99935, 0.99955, near_sun) * 5.0 * disc;
 	}

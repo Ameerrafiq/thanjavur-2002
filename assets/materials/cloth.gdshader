@@ -15,6 +15,7 @@ void fragment() {
 	float threads = soft_noise(spot * 60.0);
 	vec3 color = pow(COLOR.rgb, vec3(2.2)) * mix(0.82, 1.12, layered_noise(spot * 3.0)) * mix(0.93, 1.05, threads);
 	ALBEDO = color;
+	EMISSION = night_glow(color);
 	BACKLIGHT = color * 0.75;
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.15;

@@ -39,6 +39,7 @@ void fragment() {
 	float weave = near > 0.0 ? soft_noise(vec3(UV * 900.0, 1.0)) : 0.5;
 	color *= light * mix(0.92, 1.06, weave) * mix(0.90, 1.08, layered_noise(vec3(UV * 9.0, 3.0)));
 	ALBEDO = color;
+	EMISSION = night_glow(color) * 1.8;
 	ROUGHNESS = mix(0.90, 0.46, shine);
 	SPECULAR = mix(0.2, 0.45, shine);
 	BACKLIGHT = color * 0.30;

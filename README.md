@@ -5,13 +5,31 @@ A third-person 3D mystery in Thanjavur in 2002, seen through the eyes of Arjun, 
 **Now:** the whole story can be played, in five parts, from the last bus on 3 November 2002 to Christmas. A comet falls on Deepavali morning, and from then on Arjun sees the past, but only while he chews. Somebody else sees it too, and uses it to steal and to kill. Find his habit, and set a trap. Five streets in a ring, with a temple and its tank, a mosque, a church, a bazaar and the main road, neighbours to talk to, sound, and three festivals: Deepavali, Ramadan and Christmas.
 
 ## Play
-Needs [Godot 4.8](https://godotengine.org/download/macos/) (the plain version, not .NET) in Applications or Downloads. Somewhere else? Use `GODOT=/path/to/Godot.app python3 run.py`.
+There is no ready-made download yet: you open the project in Godot, a free program, and start it there. No programming is needed.
+
+**You need** about 500 MB of disk space, a mouse and a keyboard. The game uses 3 to 4 GB of memory; `run.py` keeps another 4 GB free, so with it have about 8 GB available. The game has only been measured on a Mac mini M6, where it runs at about 100 frames per second. It draws a lot, so on Windows expect to need a real graphics card.
+
+1. Download [Godot 4.8](https://godotengine.org/download/), the plain version, not .NET. On a Mac, put it in Applications.
+2. Get this project: the green **Code** button on GitHub, then **Download ZIP**, and unpack it. Or use `git clone`.
+
+### On a Mac
+Open Terminal in the folder of the project and run:
 
 ```
 python3 run.py
 ```
 
-It opens full screen with a menu: New game, Continue, Settings, Quit game. The evening saves itself. All keys below can be changed under Settings, Controls. The line at the top left says what to do next, and the map (Tab) shows where; Amma waits at the door in front of you.
+The first start takes about half a minute longer. If the Mac says that `python3` is missing, start it through Godot, as described for Windows below.
+
+### On Windows
+**Nobody has tried this on Windows yet.** It should work; please tell us if it does not.
+
+1. Start Godot, choose **Import**, and pick `project.godot` in the folder of the project.
+2. Wait until Godot has read all files.
+3. Press the play button ▶ at the top right.
+
+### In the game
+Choose **New game**. Karthi waits for you at the bus stop: walk to him and press **E**. The line at the top left says what to do next, and **Tab** shows where on the map. People speak Tamil with English subtitles; under **Settings** you can switch to English voices. The game saves itself after every step.
 
 | Key | Does |
 |---|---|
@@ -31,12 +49,23 @@ It opens full screen with a menu: New game, Continue, Settings, Quit game. The e
 | Click, then move the mouse | look around |
 | M | sound off and on |
 | Esc | settings, keys, and back to the start menu |
-| Cmd + Q | quit |
+| Cmd + Q, on Windows Alt + F4 | quit |
 
-The game uses no language model. `run.py` first asks Ollama to unload its model, so the game has room, and Ollama loads it again with the next question. It then watches the memory and closes the game if less than 4 GB of the Mac's memory is still available, or the game alone uses more than 6 GB. Starting the game from the Godot editor works too, but without that guard.
+All keys can be changed under Settings, Controls.
+
+## What it does on your computer
+- The game sends nothing to the internet. It keeps only your saved game and your settings, in Godot's own folder for this game.
+- `run.py` is a small guard for the Mac. It closes the game if less than 4 GB of memory is still available, or if the game alone uses more than 6 GB. If you use [Ollama](https://ollama.com), it first asks it to unload its models, so that the game has room; they load again with your next question. The game itself uses no language model.
 
 ## Change the town
 In Godot choose Import, pick `project.godot`, and open `scenes/world/home_lane.tscn`. Click a house to change its width, depth, floors, colours, porch, pillars, parapet and roof in the Inspector. The things in the street are placed in `scenes/world/street_details.gd`. The houses of the second street are a table at the top of `scenes/world/festival_street.gd`, and the colours of the evening one in `scenes/world/daylight.gd`. What the neighbours say is in `scenes/npcs/neighbours.gd`, the story in `scenes/world/story/evening.gd`, and how loud each sound is in `scenes/world/soundscape.gd`.
+
+## Tests
+Without a window, in about a minute, on a Mac:
+
+```
+python3 -m unittest discover tests && python3 run.py test
+```
 
 ## What is next
 Paused on 25 December 2026. Every requirement is built, and everything is in `main`. To go on, in this order:
@@ -47,3 +76,6 @@ Paused on 25 December 2026. Every requirement is built, and everything is in `ma
 4. Later: moving fingers and richer faces (O6), and a build for Windows (O3). See [open issues](docs/risks.md).
 
 [The requirements](docs/requirements.md) say what is built. [The story](docs/story.md) tells everything, the ending too: read it after playing.
+
+## Credits
+Voices: made with Piper from recordings by Google ([openslr.org/65](https://openslr.org/65/), CC BY-SA 4.0) and from the VCTK recordings of the University of Edinburgh (CC BY 4.0). Everything else is our own or free to use: see [the full list](assets/CREDITS.md).

@@ -30,6 +30,7 @@ func _run() -> void:
 	await _test_keys()
 	await _test_feet()
 	await _test_objects_block()
+	await _test_doors_are_free()
 	print("%d failures" % _failures)
 	quit(1 if _failures else 0)
 
@@ -79,7 +80,7 @@ func _test_jump() -> void:
 
 
 func _test_thinnai() -> void:
-	for house_name: String in ["House1", "House12"]:  # a grey-box house and a detailed one
+	for house_name: String in ["House1", "House5"]:  # under a tiled porch and under a cement one
 		await _fresh_lane()
 		var house: House = _lane.get_node("Houses/" + house_name)
 		var beside_door := -house.width * 0.3
@@ -136,7 +137,22 @@ func _test_objects_block() -> void:
 		_release_all()
 		if _flat_distance(body.global_position) < 0.3:
 			passed.append(str(body.get_index()))
-	_check("T21 cannot walk through the bicycle, pots and tulsi", bodies.size() == 3 and passed.is_empty(), [bodies.size(), passed])
+	_check("T21 cannot walk through the %d objects in the street" % bodies.size(), bodies.size() == 15 and passed.is_empty(), [bodies.size(), passed])
+
+
+func _test_doors_are_free() -> void:
+	await _fresh_lane()
+	var blocked: Array[String] = []
+	for number in range(1, 21):
+		var house: House = _lane.get_node("Houses/House%d" % number)
+		_place(house.to_global(Vector3(0, 0.05, 3.2)))
+		_look_at(house.global_position)
+		Input.action_press("move_forward")
+		await _ticks(90)
+		_release_all()
+		if house.to_local(_player.global_position).z > 0.6:
+			blocked.append(house.name)
+	_check("T23 can walk up to the door of all 20 houses", blocked.is_empty(), blocked)
 
 
 func _test_walk_whole_lane() -> void:
@@ -231,12 +247,13 @@ func _test_lane_is_varied() -> void:
 	var widths := {}
 	var heights := {}
 	var same_neighbours := 0
-	var previous: House = null
-	for house: House in _lane.get_node("Houses").get_children():
+	var previous: TownHouse = null
+	for house: TownHouse in _lane.get_node("Houses").get_children():
 		tints[house.tint] = true
 		widths[house.width] = true
 		heights[house.height()] = true
-		if previous and previous.tint == house.tint:
+		if previous and (previous.tint == house.tint
+				or [previous.parapet, previous.pillars] == [house.parapet, house.pillars]):
 			same_neighbours += 1
 		previous = house
 	var curve := (_lane.get_node("Route") as Path3D).curve

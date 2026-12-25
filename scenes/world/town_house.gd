@@ -16,9 +16,33 @@ const IRON := Color(0.16, 0.15, 0.15)
 const TILE_COLORS: Array[Color] = [Color(0.62, 0.30, 0.19), Color(0.55, 0.25, 0.16), Color(0.68, 0.37, 0.24), Color(0.46, 0.24, 0.18)]
 const SLOPE := 20.0
 
+enum Parapet { BALUSTERS, GRILLE, PLAIN }
+enum Pillars { TURNED_WOOD, ROUND_LIME, SQUARE }
+enum OnRoof { NOTHING, ANTENNA, WATER_TANK }
+
 @export var shutters := Color(0.20, 0.36, 0.34):
 	set(value):
 		shutters = value
+		_rebuild()
+@export var door := TEAK:
+	set(value):
+		door = value
+		_rebuild()
+@export var seat := RED_OXIDE:
+	set(value):
+		seat = value
+		_rebuild()
+@export var parapet := Parapet.BALUSTERS:
+	set(value):
+		parapet = value
+		_rebuild()
+@export var pillars := Pillars.TURNED_WOOD:
+	set(value):
+		pillars = value
+		_rebuild()
+@export var on_roof := OnRoof.NOTHING:
+	set(value):
+		on_roof = value
 		_rebuild()
 
 var _random := RandomNumberGenerator.new()
@@ -36,6 +60,13 @@ func _build() -> void:
 			_window(kit, Vector2(side * width * 0.32, level * FLOOR_HEIGHT + 1.02), level > 0)
 	if tiled_porch:
 		_porch(kit)
+	else:
+		_concrete_porch(kit)
+	match on_roof:
+		OnRoof.ANTENNA:
+			_antenna(kit)
+		OnRoof.WATER_TANK:
+			_water_tank(kit)
 	var part := kit.commit(self)
 	part.set_instance_shader_parameter("wall_top", height())
 	_solid(Vector3(width, height() + PARAPET, depth), Vector3(0, (height() + PARAPET) / 2, -depth / 2))
@@ -71,7 +102,25 @@ func _roof_edge(kit: MeshKit) -> void:
 		kit.box(plaster, Vector3(width + 0.30, 0.12, 0.40), _at(0, y - 0.05, -0.04), LIME.darkened(0.06), 0.035, 0.7, 0.008)
 	for side: float in [-1.0, 1.0]:
 		kit.box(plaster, Vector3(0.16, PARAPET, depth), _at(side * (width / 2 - 0.08), top + PARAPET / 2, -depth / 2), tint, 0.03, 0.8, 0.012)
-	# front parapet: a low wall, turned balusters and a rail
+	match parapet:
+		Parapet.BALUSTERS:
+			_balusters(kit, top)
+		Parapet.GRILLE:
+			_grille(kit, top)
+		Parapet.PLAIN:
+			kit.box(plaster, Vector3(width, PARAPET, 0.18), _at(0, top + PARAPET / 2, -0.09), tint, 0.03, 0.6, 0.01)
+			kit.box(plaster, Vector3(width + 0.10, 0.09, 0.28), _at(0, top + PARAPET, -0.09), LIME, 0.035, 0.6, 0.01)
+			for side: float in [-1.0, 1.0]:  # stone spouts for the rain
+				kit.tube(plaster, PackedVector3Array([Vector3(side * width * 0.26, top + 0.12, 0.0), Vector3(side * width * 0.26, top + 0.08, 0.34)]), PackedFloat32Array([0.05]), GRANITE, 8)
+	# rain pipe with its brackets
+	var pipe_x := width / 2 - 0.36
+	kit.tube(Materials.iron(), PackedVector3Array([Vector3(pipe_x, top + 0.05, 0.02), Vector3(pipe_x, top - 0.25, 0.12), Vector3(pipe_x, 2.62, 0.09)]),
+		PackedFloat32Array([0.04]), Color(0.45, 0.42, 0.38), 10)
+
+
+## A low wall, turned balusters, a rail and a middle piece.
+func _balusters(kit: MeshKit, top: float) -> void:
+	var plaster := Materials.plaster()
 	kit.box(plaster, Vector3(width, 0.20, 0.18), _at(0, top + 0.10, -0.09), tint, 0.03)
 	kit.box(plaster, Vector3(width + 0.06, 0.10, 0.24), _at(0, top + PARAPET - 0.05, -0.09), LIME, 0.03, 0.7, 0.008)
 	var posts := roundi(width / 1.5)
@@ -89,21 +138,59 @@ func _roof_edge(kit: MeshKit) -> void:
 	kit.box(plaster, Vector3(1.5, 0.62, 0.22), _at(0, top + 0.48, -0.08), tint.lightened(0.1), 0.05)
 	kit.box(plaster, Vector3(1.0, 0.30, 0.20), _at(0, top + 0.88, -0.08), LIME, 0.09)
 	kit.box(plaster, Vector3(1.1, 0.34, 0.06), _at(0, top + 0.47, 0.04), LIME, 0.02)
-	# rain pipe with its brackets
-	var pipe_x := width / 2 - 0.36
-	kit.tube(Materials.iron(), PackedVector3Array([Vector3(pipe_x, top + 0.05, 0.02), Vector3(pipe_x, top - 0.25, 0.12), Vector3(pipe_x, 2.62, 0.09)]),
-		PackedFloat32Array([0.04]), Color(0.45, 0.42, 0.38), 10)
+
+
+## Cast cement blocks with a diamond in each, as on houses of the seventies.
+func _grille(kit: MeshKit, top: float) -> void:
+	var plaster := Materials.plaster()
+	kit.box(plaster, Vector3(width, 0.14, 0.18), _at(0, top + 0.07, -0.09), tint, 0.03)
+	kit.box(plaster, Vector3(width + 0.06, 0.10, 0.24), _at(0, top + PARAPET - 0.05, -0.09), LIME, 0.03)
+	var blocks := roundi(width / 0.46)
+	var wide := width / blocks
+	for i in blocks + 1:
+		var thick := 0.20 if i % 4 == 0 or i == blocks else 0.05
+		kit.box(plaster, Vector3(thick, PARAPET, thick * 0.6 + 0.08), _at(clampf(-width / 2 + i * wide, -width / 2 + thick / 2, width / 2 - thick / 2), top + PARAPET / 2, -0.09), LIME, 0.012)
+	for i in blocks:
+		var x := -width / 2 + (i + 0.5) * wide
+		for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			var turn := Basis(Vector3.BACK, -corner.x * corner.y * PI / 4)
+			kit.box(plaster, Vector3(0.30, 0.04, 0.09), Transform3D(turn, Vector3(x + corner.x * wide * 0.24, top + 0.37 + corner.y * 0.115, -0.09)), LIME.darkened(0.05), 0.01)
+
+
+func _antenna(kit: MeshKit) -> void:
+	var foot := Vector3(_random.randf_range(-0.3, 0.3) * width, height(), -1.6)
+	var steel := Color(0.62, 0.61, 0.58)
+	kit.tube(Materials.iron(), PackedVector3Array([foot, foot + Vector3(0.03, 2.9, 0)]), PackedFloat32Array([0.018]), Color(0.42, 0.38, 0.34), 6)
+	var turn := Basis(Vector3.UP, _random.randf_range(-0.7, 0.7))
+	var boom := Transform3D(turn, foot + Vector3(0.03, 2.75, 0))
+	kit.tube(Materials.iron(), PackedVector3Array([boom * Vector3(-0.75, 0, 0), boom * Vector3(0.75, 0, 0)]), PackedFloat32Array([0.011]), steel, 5)
+	for i in 8:
+		var x := -0.7 + i * 0.2
+		var reach := 0.52 - i * 0.035
+		kit.tube(Materials.iron(), PackedVector3Array([boom * Vector3(x, 0, -reach), boom * Vector3(x, 0, reach)]), PackedFloat32Array([0.006]), steel, 4)
+	kit.tube(Materials.iron(), PackedVector3Array([foot + Vector3(0.03, 2.6, 0), foot + Vector3(0.15, 1.2, 0.5), Vector3(foot.x, height() + PARAPET, 0.05), Vector3(foot.x, height() - 0.5, 0.06)]), PackedFloat32Array([0.006]), IRON, 4)
+
+
+func _water_tank(kit: MeshKit) -> void:
+	var foot := Vector3(_random.randf_range(-0.28, 0.28) * width, height(), -2.0)
+	kit.box(Materials.plaster(), Vector3(1.35, 0.5, 1.35), Transform3D(Basis(), foot + Vector3(0, 0.25, 0)), GRANITE, 0.03)
+	var profile := PackedVector2Array([Vector2(0.52, 0.0)])
+	for ring in 5:
+		var y := 0.06 + ring * 0.2
+		profile.append_array([Vector2(0.55, y), Vector2(0.55, y + 0.11), Vector2(0.52, y + 0.15)])
+	profile.append_array([Vector2(0.50, 1.08), Vector2(0.26, 1.26), Vector2(0.24, 1.32), Vector2(0.0, 1.35)])
+	kit.lathe(Materials.plastic(), profile, Transform3D(Basis(), foot + Vector3(0, 0.5, 0)), Color(0.07, 0.07, 0.075), 26)
 
 
 func _thinnai(kit: MeshKit) -> void:
-	var seat := (width - DOOR_WIDTH - 0.3) / 2
+	var bench := (width - DOOR_WIDTH - 0.3) / 2
 	for side: float in [-1.0, 1.0]:
-		var x := side * (width - seat) / 2
-		kit.box(Materials.plaster(), Vector3(seat, THINNAI_HEIGHT - 0.05, THINNAI_DEPTH - 0.04),
+		var x := side * (width - bench) / 2
+		kit.box(Materials.plaster(), Vector3(bench, THINNAI_HEIGHT - 0.05, THINNAI_DEPTH - 0.04),
 			_at(x, (THINNAI_HEIGHT - 0.05) / 2, THINNAI_DEPTH / 2 - 0.02), LIME.darkened(0.12), 0.04, 0.6, 0.01)
-		kit.box(Materials.polished(), Vector3(seat + 0.05, 0.07, THINNAI_DEPTH + 0.03),
-			_at(x, THINNAI_HEIGHT - 0.035, THINNAI_DEPTH / 2), RED_OXIDE, 0.03, 0.5, 0.004)
-		_solid(Vector3(seat, THINNAI_HEIGHT, THINNAI_DEPTH), Vector3(x, THINNAI_HEIGHT / 2, THINNAI_DEPTH / 2))
+		kit.box(Materials.polished(), Vector3(bench + 0.05, 0.07, THINNAI_DEPTH + 0.03),
+			_at(x, THINNAI_HEIGHT - 0.035, THINNAI_DEPTH / 2), seat, 0.03, 0.5, 0.004)
+		_solid(Vector3(bench, THINNAI_HEIGHT, THINNAI_DEPTH), Vector3(x, THINNAI_HEIGHT / 2, THINNAI_DEPTH / 2))
 	# worn doorstep
 	kit.box(Materials.polished(), Vector3(DOOR_WIDTH + 0.24, 0.09, 0.62), _at(0, 0.045, 0.30), GRANITE, 0.035, 0.3, 0.005)
 
@@ -114,18 +201,18 @@ func _door(kit: MeshKit) -> void:
 	for ring in 3:  # carved frame in three steps
 		var out := 0.10 - ring * 0.055
 		var z := 0.035 - ring * 0.03
-		var color := [TEAK, DARK_TEAK, TEAK][ring] as Color
+		var color := [door, DARK_TEAK, door][ring] as Color
 		for side: float in [-1.0, 1.0]:
 			kit.box(wood, Vector3(0.075, DOOR_HEIGHT + out, 0.10), _at(side * (DOOR_WIDTH / 2 + out - 0.04), (DOOR_HEIGHT + out) / 2, z), color, 0.014)
 		kit.box(wood, Vector3(DOOR_WIDTH + out * 2, 0.085, 0.10), _at(0, DOOR_HEIGHT + out - 0.04, z), color, 0.014)
 	kit.box(wood, Vector3(DOOR_WIDTH + 0.44, 0.10, 0.17), _at(0, DOOR_HEIGHT + 0.16, 0.05), DARK_TEAK, 0.025)
 	for side: float in [-1.0, 1.0]:  # two leaves with raised panels and brass studs
 		var x := side * DOOR_WIDTH / 4
-		kit.box(wood, Vector3(DOOR_WIDTH / 2 - 0.01, DOOR_HEIGHT, 0.05), _at(x, DOOR_HEIGHT / 2, back + 0.03), TEAK.darkened(0.12), 0.008)
+		kit.box(wood, Vector3(DOOR_WIDTH / 2 - 0.01, DOOR_HEIGHT, 0.05), _at(x, DOOR_HEIGHT / 2, back + 0.03), door.darkened(0.12), 0.008)
 		for row in 3:
 			var y := 0.40 + row * 0.62
-			kit.box(wood, Vector3(DOOR_WIDTH / 2 - 0.15, 0.48, 0.04), _at(x, y, back + 0.055), TEAK, 0.018)
-			kit.box(wood, Vector3(DOOR_WIDTH / 2 - 0.27, 0.34, 0.03), _at(x, y, back + 0.08), TEAK.lightened(0.08), 0.014)
+			kit.box(wood, Vector3(DOOR_WIDTH / 2 - 0.15, 0.48, 0.04), _at(x, y, back + 0.055), door, 0.018)
+			kit.box(wood, Vector3(DOOR_WIDTH / 2 - 0.27, 0.34, 0.03), _at(x, y, back + 0.08), door.lightened(0.08), 0.014)
 		kit.lathe(Materials.brass(), PackedVector2Array([Vector2(0.035, 0), Vector2(0.035, 0.012), Vector2(0.012, 0.02), Vector2(0.018, 0.045), Vector2(0, 0.06)]),
 			Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(side * 0.07, 1.02, back + 0.055)), Color(0.80, 0.58, 0.25), 12)
 	# turmeric and kumkum on the threshold
@@ -187,13 +274,7 @@ func _window(kit: MeshKit, corner: Vector2, upstairs: bool) -> void:
 
 func _porch(kit: MeshKit) -> void:
 	var wood := Materials.wood()
-	var pillar := PackedVector2Array([Vector2(0.075, 0.0), Vector2(0.085, 0.05), Vector2(0.06, 0.10), Vector2(0.072, 0.16), Vector2(0.078, 0.55),
-		Vector2(0.066, 1.25), Vector2(0.058, 1.45), Vector2(0.085, 1.50), Vector2(0.055, 1.56), Vector2(0.095, 1.64), Vector2(0.095, 1.68)])
-	for x: float in [-width / 2 + 0.2, -DOOR_WIDTH / 2 - 0.25, DOOR_WIDTH / 2 + 0.25, width / 2 - 0.2]:
-		var foot := Vector3(x, THINNAI_HEIGHT, THINNAI_DEPTH - 0.14)
-		kit.box(Materials.polished(), Vector3(0.23, 0.14, 0.23), Transform3D(Basis(), foot + Vector3(0, 0.07, 0)), GRANITE, 0.03)
-		kit.lathe(wood, pillar, Transform3D(Basis(), foot + Vector3(0, 0.13, 0)), TEAK, 18)
-		kit.box(wood, Vector3(0.44, 0.10, 0.13), Transform3D(Basis(), foot + Vector3(0, 1.85, 0)), DARK_TEAK, 0.03)
+	_pillars(kit)
 	kit.box(wood, Vector3(width + 0.1, 0.13, 0.12), _at(0, 2.40, THINNAI_DEPTH - 0.14), DARK_TEAK, 0.018)
 	var slope := Basis(Vector3.RIGHT, deg_to_rad(SLOPE))
 	var eave := Vector3(0, 2.38, THINNAI_DEPTH + 0.32)
@@ -205,6 +286,40 @@ func _porch(kit: MeshKit) -> void:
 	kit.box(wood, Vector3(width + 0.12, 0.02, reach), Transform3D(slope, eave + slope * Vector3(0, 0.045, -reach / 2)), TEAK.darkened(0.4), 0.004)
 	kit.box(wood, Vector3(width + 0.14, 0.11, 0.03), Transform3D(slope, eave + slope * Vector3(0, 0.03, 0.0)), TEAK, 0.008)
 	_tiles(slope, eave, reach)
+
+
+## Four pillars that carry the porch.
+func _pillars(kit: MeshKit) -> void:
+	var wood := Materials.wood()
+	var turned := PackedVector2Array([Vector2(0.075, 0.0), Vector2(0.085, 0.05), Vector2(0.06, 0.10), Vector2(0.072, 0.16), Vector2(0.078, 0.55),
+		Vector2(0.066, 1.25), Vector2(0.058, 1.45), Vector2(0.085, 1.50), Vector2(0.055, 1.56), Vector2(0.095, 1.64), Vector2(0.095, 1.68)])
+	var round_lime := PackedVector2Array([Vector2(0.15, 0.0), Vector2(0.15, 0.05), Vector2(0.12, 0.10), Vector2(0.115, 0.7), Vector2(0.10, 1.42),
+		Vector2(0.13, 1.47), Vector2(0.11, 1.53), Vector2(0.16, 1.62), Vector2(0.16, 1.68)])
+	for x: float in [-width / 2 + 0.2, -DOOR_WIDTH / 2 - 0.25, DOOR_WIDTH / 2 + 0.25, width / 2 - 0.2]:
+		var foot := Transform3D(Basis(), Vector3(x, THINNAI_HEIGHT, THINNAI_DEPTH - 0.14))
+		match pillars:
+			Pillars.TURNED_WOOD:
+				kit.box(Materials.polished(), Vector3(0.23, 0.14, 0.23), foot * _at(0, 0.07, 0), GRANITE, 0.03)
+				kit.lathe(wood, turned, foot * _at(0, 0.13, 0), TEAK, 18)
+				kit.box(wood, Vector3(0.44, 0.10, 0.13), foot * _at(0, 1.85, 0), DARK_TEAK, 0.03)
+			Pillars.ROUND_LIME:
+				kit.box(Materials.plaster(), Vector3(0.30, 0.12, 0.27), foot * _at(0, 0.06, 0), GRANITE, 0.03)
+				kit.lathe(Materials.plaster(), round_lime, foot * _at(0, 0.11, 0), LIME, 20)
+				kit.box(Materials.plaster(), Vector3(0.32, 0.12, 0.26), foot * _at(0, 1.84, 0), LIME, 0.025)
+			Pillars.SQUARE:
+				kit.box(Materials.plaster(), Vector3(0.27, 0.42, 0.25), foot * _at(0, 0.21, 0), tint.darkened(0.3), 0.025)
+				kit.box(Materials.plaster(), Vector3(0.21, 1.45, 0.20), foot * _at(0, 1.12, 0), LIME, 0.025)
+				kit.box(Materials.plaster(), Vector3(0.30, 0.10, 0.27), foot * _at(0, 1.80, 0), LIME, 0.025)
+
+
+## A flat cement roof with three grooves in its edge.
+func _concrete_porch(kit: MeshKit) -> void:
+	var plaster := Materials.plaster()
+	_pillars(kit)
+	kit.box(plaster, Vector3(width - 0.06, 0.16, 0.20), _at(0, 2.40, THINNAI_DEPTH - 0.14), LIME, 0.025)
+	kit.box(plaster, Vector3(width + 0.10, 0.12, THINNAI_DEPTH + 0.42), _at(0, 2.54, THINNAI_DEPTH / 2 + 0.16), LIME, 0.03, 0.6, 0.008)
+	for line in 3:
+		kit.box(plaster, Vector3(width + 0.12, 0.022, 0.05), _at(0, 2.50 + line * 0.042, THINNAI_DEPTH + 0.365), tint.darkened(0.25 if line == 1 else 0.05), 0.008)
 
 
 ## Rows of half-round country tiles: hollow ones below, and covering ones over the seams.

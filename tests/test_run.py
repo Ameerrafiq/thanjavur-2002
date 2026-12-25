@@ -56,6 +56,18 @@ class GuardTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("not finished", text)
 
+    def test_unloads_the_models_first(self):
+        replies = [{"models": [{"name": "big"}]}, {}, {"models": []}]
+        with mock.patch.object(run, "ollama", side_effect=replies) as asked, contextlib.redirect_stdout(io.StringIO()):
+            run.free_models()
+        self.assertEqual(asked.call_args_list[1], mock.call("/api/generate", {"model": "big", "keep_alive": 0}))
+
+    def test_a_busy_model_or_no_ollama_does_not_block_the_game(self):
+        with mock.patch.object(run, "ollama", return_value={"models": [{"name": "busy"}]}), contextlib.redirect_stdout(io.StringIO()):
+            run.free_models(seconds=0)
+        with mock.patch.object(run, "ollama", side_effect=OSError):
+            run.free_models()
+
     def test_passes_on_the_exit_code(self):
         self.assertEqual(guarded([sys.executable, "-c", "raise SystemExit(3)"])[0], 3)
 

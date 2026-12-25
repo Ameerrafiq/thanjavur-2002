@@ -27,7 +27,7 @@ Pictures and frame rate, in a window that closes by itself: `python3 run.py shot
 ## Look
 - Soft and stylised, like an animated film ("Kena: Bridge of Spirits"). Warm colours, no hard black shadows, no realism.
 - SDFGI bounce light, soft glow, haze with aerial perspective, filmic tonemap. Roughness of walls, wood and clothes 0.65 to 0.85.
-- Grey boxes first, then detail as in the corner at the start: `TownHouse`, `OldNeem`, `StreetDetails`. CC0 models where they fit, and our own Tamil and English signboards.
+- Grey boxes first, then detail as in Home Lane: `TownHouse`, `OldNeem`, `StreetDetails`. CC0 models where they fit, and our own Tamil and English signboards.
 
 ## World
 - No straight grid: gentle bends, one or two floors with flat terraces, pastel walls, no two equal neighbours.

@@ -10,7 +10,8 @@
 - Date: 2026-12-25
 - Why: the Mac matters more than the game. The promise is 25 GB for the whole Mac, so it stops at 22 GB to leave room to react. A guard outside still works when the game hangs.
 - Other options: a check inside the game, which stops working exactly when it is needed.
-- Cost: no guard when the game is started from the Godot editor. macOS only.
+- Added the same day: `run.py` first asks Ollama to unload its model. The largest one stays 30 minutes and takes the Mac to 26 GB, so the game would not start. Ollama finishes a running answer first.
+- Cost: no guard when the game is started from the Godot editor. macOS only. Asking a large model something while playing closes the game.
 
 ## D3: SDFGI at full resolution
 - Date: 2026-12-25
@@ -64,4 +65,17 @@
 - Date: 2026-12-25
 - Why: cheap to change while I decide whether I like it.
 - Other options: the whole lane at once.
-- Cost: for now the corner and the grey boxes do not match.
+- Cost: for a while the corner and the grey boxes did not match.
+- After that: I approved the corner, and the whole lane has the same detail.
+
+## D12: One house script with choices, instead of a script per kind of house
+- Date: 2026-12-25
+- Why: three kinds of pillars, three parapets, two porches, and colours give every house its own look with one file to keep right.
+- Other options: a separate model per house.
+- Cost: all houses share the same doors and windows.
+
+## D13: What is far away or out of sight is not drawn
+- Date: 2026-12-25
+- Why: grass, stones and small objects disappear beyond 40 to 60 m, and yard trees throw no shadow. With the shadows, the whole lane ran at 89 frames per second; without them at 96.
+- Other options: simpler shadows everywhere, which look grainy.
+- Cost: a yard tree that comes into full view later needs its shadow back.

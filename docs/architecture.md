@@ -14,8 +14,8 @@ flowchart LR
     player
     rig
     boy
-    houses["24 x House, 2 x TownHouse"]
-    details["Road, OldNeem, StreetDetails"]
+    houses["26 x TownHouse"]
+    details["Road, walls, trees, lamps, gopuram, StreetDetails"]
     kit["MeshKit and Materials"]
     houses --> kit
     details --> kit
@@ -30,17 +30,18 @@ flowchart LR
 | Player | walk, jog, sprint, jump | `scenes/player/player.gd` | Built |
 | BoyModel | moves the skeleton of `boy.glb`: stand, walk, run, jump, land | `scenes/player/boy_model.gd` | Built |
 | CameraRig | soft follow, mouse look; its SpringArm3D avoids walls | `scenes/player/camera_rig.gd` | Built |
-| House | builds a house from a few values, also in the editor | `scenes/world/house.gd` | Built |
-| TownHouse | a House with real detail: plaster, tiles, pillars, door, windows | `scenes/world/town_house.gd` | Built, used by House2 and House12 |
+| House | grey-box house from a few values, to try out a new street | `scenes/world/house.gd` | Built |
+| TownHouse | a House with real detail; its values pick the porch, pillars, parapet, colours and what stands on the roof | `scenes/world/town_house.gd` | Built, used by all houses |
+| CompoundWalls | draws every wall from its collision box, and the striped temple wall | `scenes/world/compound_walls.gd` | Built |
 | MeshKit | makes rounded boxes, turned shapes and tubes, and joins them per material | `scenes/world/mesh_kit.gd` | Built |
 | Materials | the shared materials, each made once | `scenes/world/materials.gd`, `assets/materials/` | Built |
 | Road | uneven earth surface along the Route | `scenes/world/road.gd` | Built |
-| OldNeem | neem tree with leaves that move, and a seat around it | `scenes/world/props/old_neem.gd` | Built |
-| StreetDetails | pots, bicycle, tulsi, wires, washing, grass, stones, dust | `scenes/world/street_details.gd` | Built |
+| OldNeem | neem tree with leaves that move, with a seat in the lane, without one in the yards | `scenes/world/props/old_neem.gd` | Built |
+| StreetDetails | pots, bicycles, tulsi, hand pump, rope bed, grinding stones, sand, wires, washing, grass, stones, dust | `scenes/world/street_details.gd` | Built |
 | Asset scripts | make the boy and our own textures | `tools/` | Built |
 | Home Lane | the level, and the main scene | `scenes/world/home_lane.tscn` | Built |
-| Props | trees, lamps, water tank, gopuram | `scenes/world/props/` | Built |
-| Memory guard | starts Godot, stops it when memory runs out | `run.py` | Built |
+| Props | CoconutPalm, StreetLamp, Gopuram; the far water tank is still a grey box | `scenes/world/props/` | Built |
+| Memory guard | asks Ollama to unload its model, starts Godot, stops it when memory runs out | `run.py` | Built |
 | TimeManager, QuestManager, EventBus | time, evening tasks, shared signals | `autoloads/` | Planned |
 
 ## Classes
@@ -69,7 +70,10 @@ classDiagram
     +height()
   }
   class TownHouse {
-    +Color shutters
+    +Color shutters, door, seat
+    +Parapet parapet
+    +Pillars pillars
+    +OnRoof on_roof
   }
   House <|-- TownHouse
   Player --> BoyModel
@@ -77,7 +81,7 @@ classDiagram
 ```
 
 ## Collision layers
-1 `world`: ground, houses, walls, trunks and poles. 2 `player`. 3 `objects`: bicycle, pots, tulsi. The boy is stopped by 1 and 3; the camera only avoids 1.
+1 `world`: ground, houses, walls, trunks and poles. 2 `player`. 3 `objects`: everything of StreetDetails that stands on the ground. The boy is stopped by 1 and 3; the camera only avoids 1.
 
 ## Outside the project
-Godot 4.8, and the macOS tools `vm_stat` and `footprint` for the memory guard. No network, accounts or keys.
+Godot 4.8, and the macOS tools `vm_stat` and `footprint` for the memory guard, which also asks Ollama on this Mac to unload. No internet, accounts or keys.

@@ -5,16 +5,19 @@ Usage: python3 run.py          play
        python3 run.py test     run the tests, without a window
        python3 run.py shot     walk the lane by itself, save pictures in build/, then close
 """
+import json
 import os
 import re
 import subprocess
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 GODOT_PLACES = [Path(p) for p in (os.environ.get("GODOT"), "/Applications/Godot.app", Path.home() / "Downloads/Godot.app") if p]
 GB = 1024 ** 3
+OLLAMA = "http://127.0.0.1:11434"
 MAC_LIMIT = 22 * GB   # memory in use by the whole Mac. The promise is 25; this leaves room to react.
 GAME_LIMIT = 6 * GB   # memory in use by the game alone
 MODES = {
@@ -48,6 +51,26 @@ def too_much(mac, game):
     if game > GAME_LIMIT:
         return f"the game uses {game / GB:.1f} GB, the limit is {GAME_LIMIT / GB:.0f} GB"
     return None
+
+
+def ollama(path, body=None):
+    request = urllib.request.Request(OLLAMA + path, json.dumps(body).encode() if body else None)
+    with urllib.request.urlopen(request, timeout=5) as reply:
+        return json.load(reply)
+
+
+def free_models(seconds=10):
+    """Ask Ollama to unload its models, so the game has room. It finishes a running answer first. The game itself uses no model."""
+    try:
+        names = [m["name"] for m in ollama("/api/ps")["models"]]
+        for name in names:
+            print(f"Unloading {name} from memory. It loads again with your next question.", flush=True)
+            ollama("/api/generate", {"model": name, "keep_alive": 0})
+        end = time.monotonic() + seconds
+        while names and ollama("/api/ps")["models"] and time.monotonic() < end:
+            time.sleep(0.5)
+    except (OSError, ValueError, KeyError):
+        pass  # Ollama is not running, or does not answer: guarded() still checks the memory
 
 
 def guarded(command, seconds=None):
@@ -96,6 +119,7 @@ def main():
     app = next((p for p in GODOT_PLACES if p.exists()), None)
     if not app:
         sys.exit("Godot.app not found in Applications or Downloads. Elsewhere? GODOT=/path/to/Godot.app python3 run.py")
+    free_models()
     godot = str(app / "Contents/MacOS/Godot")
     if not (ROOT / ".godot").exists() or mode != "play":
         if guarded([godot, "--headless", "--path", str(ROOT), "--import"]) != 0:

@@ -48,6 +48,8 @@ func box(material: Material, size: Vector3, at: Transform3D, color := Color.WHIT
 						point[v] = corner.y
 						var inner := point.clamp(-half + Vector3.ONE * bevel, half - Vector3.ONE * bevel)
 						var normal := (point - inner).normalized()
+						if bevel == 0.0:  # a sharp box has no rounded edge to take it from
+							normal[axis] = direction
 						point = inner + normal * bevel
 						if wobble > 0.0:
 							point += normal * wobble * _uneven(at * point)

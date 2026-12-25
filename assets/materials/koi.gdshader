@@ -33,7 +33,7 @@ void fragment() {
 	color = mix(color, vec3(0.01), eye);
 	float scales = sin(body.z * 190.0 + sin(UV.x * 62.0) * 1.4);
 	ALBEDO = color * (0.92 + 0.10 * scales);
-	EMISSION = color * caustics(place.xz, TIME) * mix(0.30, 0.02, night) * max(body.y * 10.0 + 0.4, 0.0) + least_light(color) * 2.0;
+	EMISSION = color * caustics(place.xz, TIME) * mix(0.30, 0.02, night) * max(body.y * 10.0 + 0.4, 0.0) + night_glow(color) * 2.0;
 	ROUGHNESS = 0.32;
 	SPECULAR = 0.6;
 	RIM = 0.3;

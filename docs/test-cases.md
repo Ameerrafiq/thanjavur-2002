@@ -2,7 +2,7 @@
 
 Run with: `python3 -m unittest discover tests && python3 run.py test`. For T15 to T17: `python3 run.py shot`.
 
-T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's keys, without a window. So do T76 to T85 and T87 to T108. They run in eight parts, five at the same time, in about 50 seconds. Last run: 2026-12-25, on the Mac mini (M6).
+T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's keys, without a window. So do T76 to T85 and T87 to T112. They run in eight parts, five at the same time, in about 50 seconds. Last run: 2026-12-25, on the Mac mini (M6).
 
 | ID | Requirement | Steps | Expected | Result |
 |---|---|---|---|---|
@@ -86,7 +86,7 @@ T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's ke
 | T83 | R43 | Change a key, take a key that is in use, press Esc, go back to the first keys | Works at once, the two keys change places | Pass |
 | T84 | R42 | Open the start menu without a saved game | Clock and boy stand still, Continue is grey | Pass |
 | T85 | R42 | New game; then save and continue at each of the 7 steps | Everything stands where it was | Pass |
-| T86 | R41, R51 | `python3 run.py shot`: all five streets, day and night, at double speed | Slowest 1% under 16.7 ms | Pass: 11.3 to 15.4 ms with all people and shops, after the water got its own sun |
+| T86 | R41, R51 | `python3 run.py shot`: all five streets, day and night, at double speed | Slowest 1% under 16.7 ms | Pass: 11.4 to 15.8 ms with all people and shops, after the water got its own sun |
 | T87 | R45, R51 | Look at a shop in the morning, by day and while you look | People have their own day, and nobody appears before your eyes | Pass |
 | T88 | R45 | Go through the days of the story | Festivals on their dates of 2002 | Pass |
 | T89 | R46 | New game | Bus stop, Karthi, later he stands in the lane | Pass |
@@ -110,6 +110,8 @@ T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's ke
 | T107 | R49 | Look for the dead after the end | They are gone, and people speak of what happened | Pass |
 | T108 | R37 | Look which sun each camera sees | Only the water mirrors see the copy without shadows | Pass |
 | T109 | R39 | Set the clock to sunrise, noon and evening | Mist lies on the water in the morning and evening, not at noon | Pass |
+| T111 | R30 | Look at the corners of a box without rounded edges | Each knows which way it faces, so the plaster has no streaks | Pass |
+| T112 | R30 | Look behind every town house | A door, a window or a pilaster, no bare box | Pass |
 | T110 | R29 | Look at the neighbours who chat | Three pairs, close together, never both speaking at once | Pass |
 | T65 | R10 to R14 | Look at 19 pictures of the whole evening | Everything readable, faces visible, nothing in front of the camera | Pass, after moving the terrace camera out of the neem tree |
 | T66 | R8 | Sprint down both streets in a window of 1920 x 1080 with screen sync, by day and by night | No late frame | Pass: 101 to 103 on average, slowest 1% 14.4 to 15.4 ms, slowest frame 16.7 ms |

@@ -49,7 +49,7 @@ void fragment() {
 		NORMAL = bumped(NORMAL, VERTEX, fine * dents * near);
 	}
 	ALBEDO = color;
-	EMISSION = least_light(color);
+	EMISSION = night_glow(color);
 	EMISSION += color * lit * lamps;
 	float below = smoothstep(water_level + 0.14, water_level, spot.y);
 	if (below > 0.0) {  // wet and green at the edge, and further down with waves of light

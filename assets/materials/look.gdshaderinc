@@ -2,10 +2,9 @@
 
 global uniform float night;
 
-// The least light, a little blue, so that no shadow is a black hole. By day it helps the backs of houses, where the bounce light
-// is measured inside the closed house and finds only darkness.
-vec3 least_light(vec3 color) {
-	return color * mix(vec3(0.085, 0.092, 0.115), vec3(0.026, 0.031, 0.050), night);
+// The least light at night, a little blue, so that no shadow is a black hole.
+vec3 night_glow(vec3 color) {
+	return color * vec3(0.026, 0.031, 0.050) * night;
 }
 
 float grain(vec3 at) {

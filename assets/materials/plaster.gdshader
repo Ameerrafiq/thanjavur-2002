@@ -7,6 +7,7 @@ uniform sampler2D paint : source_color, filter_linear_mipmap_anisotropic, repeat
 uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform float age : hint_range(0.0, 1.0) = 0.6;
+uniform float daylight = 0.0;  // light from the street in a small open room, for which the bounce light is too coarse
 instance uniform float wall_top = 3.1;
 
 varying vec3 spot;
@@ -75,7 +76,7 @@ void fragment() {
 	float step_down = (1.0 - gone) * 0.004 + grit * 0.002;  // the paint is a thin layer on the lime
 	NORMAL = bumped(NORMAL, VERTEX, step_down * smoothstep(16.0, 5.0, -VERTEX.z));
 	ALBEDO = color;
-	EMISSION = least_light(color);
+	EMISSION = night_glow(color) + color * daylight * (1.0 - night);
 	ROUGHNESS = clamp(0.80 + (grit - 0.5) * 0.35 + gone * 0.12 - damp * 0.30, 0.3, 1.0);
 	SPECULAR = 0.3;
 	RIM = 0.07;

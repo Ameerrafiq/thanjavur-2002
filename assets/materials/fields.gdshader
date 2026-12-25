@@ -23,7 +23,6 @@ void fragment() {
 	vec3 color = mix(soil, grass, smoothstep(0.40, 0.62, broad * 0.6 + fine * 0.4));
 	ALBEDO = mix(color, rice * mix(0.8, 1.15, fine), out_there);
 	NORMAL_MAP = texture(bumps, place.xz * 0.31).xyz;
-	EMISSION = least_light(ALBEDO) * 1.5;
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.2;
 }

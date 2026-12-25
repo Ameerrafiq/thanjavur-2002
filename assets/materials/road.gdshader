@@ -32,7 +32,6 @@ void fragment() {
 	NORMAL_MAP_DEPTH = mix(1.3, 0.7, middle);
 	ALBEDO = mix(vec3(dot(color, vec3(0.333))), color, 0.80) * vec3(1.06, 1.08, 0.96);
 	NORMAL = bumped(NORMAL, VERTEX, pebbles * 0.006 * (1.0 - wet) * smoothstep(12.0, 4.0, -VERTEX.z));
-	EMISSION = least_light(ALBEDO) * 1.5;
 	ROUGHNESS = mix(0.86 + pebbles * 0.12, 0.42, wet);
 	SPECULAR = 0.2;
 }

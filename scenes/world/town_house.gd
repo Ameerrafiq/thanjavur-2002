@@ -67,6 +67,7 @@ func _build() -> void:
 	kit.soft = 1.5
 	_walls(kit)
 	_roof_edge(kit)
+	_sides_and_back(kit)
 	_thinnai(kit)
 	_door(kit)
 	for level in floors:
@@ -131,6 +132,87 @@ func _walls(kit: MeshKit) -> void:
 		var line := (width - DOOR_WIDTH) / 2 - 0.10
 		kit.box(plaster, Vector3(line, 0.06, 0.03), _at(side * (width - line) / 2, 0.9, 0.012), LIME, 0.012)
 		kit.box(plaster, Vector3(0.30, top, 0.34), _at(side * (width / 2 - 0.13), top / 2, -0.11), tint.lightened(0.18), 0.035, 0.6, 0.010)
+
+
+## The sides and the back grow from rules: a wall splits into storeys, a storey into bays between two pilasters, and a bay
+## gets a window, a vent or nothing. The middle of the back gets a door to the yard.
+func _sides_and_back(kit: MeshKit) -> void:
+	var plaster := Materials.plaster()
+	var rules := ShapeGrammar.new()
+	rules.kit = kit
+	rules.random.seed = _random.seed + 1  # its own dice, so that the front stays as it is
+	rules.rule("wall", func(at: Transform3D, size: Vector3, side: int) -> void:
+		if side > 0:
+			for level in floors:
+				rules.grow("storey", at.translated_local(Vector3.UP * level * FLOOR_HEIGHT), Vector3(size.x, FLOOR_HEIGHT, 0), [side, level]))
+	rules.rule("storey", func(at: Transform3D, size: Vector3, data: Array) -> void:
+		if data[1] == 0:
+			kit.box(plaster, Vector3(size.x, 0.9, 0.03), at * _at(0, 0.45, 0), tint.darkened(0.32), 0.01, 0.8)
+			kit.box(plaster, Vector3(size.x, 0.06, 0.07), at * _at(0, 0.9, 0), LIME, 0.012, 0.8)
+		else:
+			kit.box(plaster, Vector3(size.x + 0.06, 0.11, 0.12), at * _at(0, -0.05, 0), LIME, 0.03, 0.8)
+		rules.row(at, size, [["pilaster", 0.30], ["bays", -1.0], ["pilaster", 0.30]], data))
+	rules.rule("pilaster", func(at: Transform3D, size: Vector3, _data: Array) -> void:
+		kit.box(plaster, Vector3(size.x, size.y, 0.09), at * _at(0, size.y / 2, 0), tint.lightened(0.18), 0.03, 0.8))
+	rules.rule("bays", func(at: Transform3D, size: Vector3, data: Array) -> void:
+		var count := maxi(1, roundi(size.x / 2.3))
+		for i in count:
+			var here := at.translated_local(Vector3((i + 0.5 - count / 2.0) * size.x / count, 0, 0))
+			if _next_door(here):
+				continue
+			if data[0] == 2 and data[1] == 0 and i == count / 2:
+				rules.grow("back_door", here, Vector3(size.x / count, size.y, 0))
+			else:
+				var chance := rules.random.randf()
+				rules.grow("window" if chance < 0.55 else "vent" if chance < 0.80 else "bare", here, Vector3(size.x / count, size.y, 0)))
+	rules.rule("bare", func(_at: Transform3D, _size: Vector3, _data: Variant) -> void: pass)
+	rules.rule("vent", func(at: Transform3D, _size: Vector3, _data: Variant) -> void:
+		kit.box(plaster, Vector3(0.74, 0.54, 0.09), at * _at(0, 2.35, 0), LIME, 0.02)
+		kit.box(Materials.iron(), Vector3(0.56, 0.36, 0.10), at * _at(0, 2.35, 0), Color(0.09, 0.065, 0.05), 0.004)
+		for i in 3:
+			kit.box(plaster, Vector3(0.05, 0.36, 0.12), at * _at((i - 1) * 0.16, 2.35, 0), LIME, 0.01))
+	rules.rule("window", func(at: Transform3D, _size: Vector3, _data: Variant) -> void:
+		_plain_window(kit, at * _at(0, 1.62, 0), rules.random))
+	rules.rule("back_door", func(at: Transform3D, _size: Vector3, _data: Variant) -> void:
+		kit.box(plaster, Vector3(1.16, 2.12, 0.09), at * _at(0, 1.06, 0), LIME, 0.02)
+		for i in 5:
+			kit.box(Materials.wood(), Vector3(0.175, 1.96, 0.05), at * _at((i - 2) * 0.18, 1.0, 0.045), shutters.darkened(0.15), 0.008)
+		for y: float in [0.45, 1.55]:
+			kit.box(Materials.wood(), Vector3(0.88, 0.10, 0.03), at * _at(0, y, 0.08), shutters.darkened(0.3), 0.008)
+		kit.box(plaster, Vector3(1.4, 0.10, 0.5), at * _at(0, 0.05, 0.22), GRANITE, 0.03))
+	rules.sides(_at(0, 0, -depth / 2), Vector3(width, height(), depth), "wall")
+	rules.forget()
+
+
+## Whether another house stands right in front of this piece of wall, so that nobody can see it.
+func _next_door(at: Transform3D) -> bool:
+	if not is_inside_tree():
+		return false
+	var spot := global_transform * at * Vector3(0, 1.5, 0.45)
+	for house: House in get_tree().get_nodes_in_group("houses"):
+		var there := house.global_transform.affine_inverse() * spot
+		if house != self and absf(there.x) < house.width / 2 and there.z < 0.0 and there.z > -house.depth and there.y < house.height():
+			return true
+	return false
+
+
+## A window without a hole in the wall, "at" its middle: a frame, bars, and shutters that are open or closed.
+func _plain_window(kit: MeshKit, at: Transform3D, dice: RandomNumberGenerator) -> void:
+	var wood := Materials.wood()
+	var home := dice.randf() < 0.5
+	var closed := dice.randf() < 0.35
+	kit.box(Materials.plaster(), Vector3(1.10, 1.26, 0.09), at, LIME, 0.02)
+	kit.box(Materials.plaster(), Vector3(1.24, 0.07, 0.24), at * _at(0, -0.65, 0.03), LIME, 0.02)
+	kit.box(Materials.plaster(), Vector3(1.36, 0.07, 0.62), at * Transform3D(Basis(Vector3.RIGHT, 0.12), Vector3(0, 0.80, 0.20)), LIME, 0.02)
+	kit.box(Materials.window() if home else Materials.iron(), Vector3(0.84, 1.02, 0.105), at, Color(0.80, 0.50, 0.24) if home else Color(0.09, 0.065, 0.05), 0.004)
+	if not closed:
+		for i in 5:
+			kit.box(Materials.iron(), Vector3(0.018, 1.02, 0.018), at * _at((i - 2) * 0.17, 0, 0.066), IRON, 0.004)
+	for side: float in [-1.0, 1.0]:
+		var leaf := at * Transform3D(Basis(Vector3.UP, side * (0.0 if closed else dice.randf_range(1.9, 2.6))), Vector3(side * 0.43, 0, 0.07))
+		kit.box(wood, Vector3(0.42, 1.04, 0.03), leaf * _at(-side * 0.21, 0, 0), shutters, 0.008)
+		for y: float in [-0.26, 0.26]:
+			kit.box(wood, Vector3(0.30, 0.38, 0.045), leaf * _at(-side * 0.21, y, 0), shutters.lightened(0.10), 0.012)
 
 
 func _roof_edge(kit: MeshKit) -> void:

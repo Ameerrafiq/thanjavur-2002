@@ -50,7 +50,7 @@ The aim is the charm of Kena with far more detail in every street. GTA 6 is made
 | R27 | Settings (Esc): language Tamil or English, sound, music, mouse, full screen; they are remembered. The English is simple, with a light accent, and imitates nobody | Must | Built |
 | R28 | Lips and faces follow the words: open, wide, round and closed mouths, smiles, raised brows, blinking, made with NVIDIA Audio2Face | Must | Built |
 | R29 | The people have a day of their own: they work, shop, pray, sit, talk to each other and go home, and can be talked to at every moment | Must | Built |
-| R30 | Shape grammar: rules split a plain box into storeys, bays, pillars, niches and roofs, for the temple, the church, the mosque, shops and houses | Must | Partly: temple, tank hall and shops. Houses, church and mosque are still built the old way |
+| R30 | Shape grammar: rules split a plain box into storeys, bays, pillars, niches and roofs, for the temple, shops and houses. Church and mosque are drawn by their own scripts | Must | Built: temple, tank hall, shops, and the sides and backs of the houses |
 | R31 | Bazaar Street: shops with roller shutters, painted Tamil and English signs, awnings and tube lights | Must | Built |
 | R32 | Temple stretch: striped walls, flower stalls, the *gopuram* from nearby, and the temple tank | Must | Built |
 | R33 | Main road edge: bus shelter, bicycles, scooters, bakery and sweet shop, orange street lamps | Must | Built |

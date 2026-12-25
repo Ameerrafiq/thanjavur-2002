@@ -231,10 +231,11 @@
 - Why: the mirror in the tank drew all shadows of the sun or moon a second time. In ripples nobody sees them. A copy of the sun without shadows, on a drawing layer that only the water mirror shows, saves about 2 ms.
 - Every other camera skips that layer (`town.gd`).
 
-## D42: A least light by day too
-- Date: 2026-12-25
-- Why: the bounce light is measured on a grid of points. Behind some houses the nearest points are inside the closed house, so the back wall and the ground were black, even at noon. A small light of their own in `least_light` shows their paint again, and costs nothing.
-
-## D43: The film look does not read the picture
+## D42: The film look does not read the picture
 - Date: 2026-12-25
 - Why: grain and darker corners are drawn over the finished picture as one thin layer. An effect that reads the picture first would copy it every frame. The first try (grain 0.045, corners 0.30) looked too strong in the pictures; now 0.018 and 0.20.
+
+## D43: Rules for the sides and backs of houses, not for the church and mosque
+- Date: 2026-12-25
+- Why: from the alley the houses were bare boxes. Rules now give each side storeys, bays, windows, vents and a back door, and skip a wall that another house hides. The church and the mosque already have windows and arches on every side; drawing them again with rules would change nothing that a player sees.
+- A finished building forgets its rules (`ShapeGrammar.forget`). Before that, they kept 1 GB of raw data in memory.

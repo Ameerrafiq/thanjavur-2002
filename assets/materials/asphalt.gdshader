@@ -37,7 +37,7 @@ void fragment() {
 	NORMAL_MAP = mix(texture(bumps, UV * 0.30).xyz, vec3(0.5, 0.5, 1.0), wet);
 	NORMAL_MAP_DEPTH = 0.9;
 	ALBEDO = color * mix(1.0, 0.5, wet);
-	EMISSION = least_light(color);
+	EMISSION = night_glow(color);
 	ROUGHNESS = mix(mix(0.90, 0.55, max(damp, worn * 0.5)), 0.04, wet);
 	SPECULAR = mix(0.25, 0.6, wet);
 }

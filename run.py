@@ -128,8 +128,8 @@ def main():
     if mode == "shot":
         os.makedirs(ROOT / "build", exist_ok=True)
     start = [godot, "--path", str(ROOT), *MODES[mode]]
-    if mode == "test":  # eight parts, five at the same time: each needs about 1 GB
-        with ThreadPoolExecutor(5) as together:
+    if mode == "test":  # eight parts, four at the same time: each needs more than 1 GB
+        with ThreadPoolExecutor(4) as together:
             sys.exit(max(abs(code) for code in together.map(lambda part: guarded([*start, "--", part], 180), "72631045")))
     sys.exit(guarded(start, None if mode == "play" else 180))
 

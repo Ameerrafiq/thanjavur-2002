@@ -24,6 +24,11 @@ func grow(symbol: StringName, at: Transform3D, size: Vector3, data: Variant = nu
 		push_error("No rule for " + symbol)
 
 
+## Forgets the rules. A rule that uses its own grammar keeps it alive, with all the raw data of the building: 25 MB for each house.
+func forget() -> void:
+	_rules.clear()
+
+
 ## Splits a box from left to right. A part is [rule, width]; a negative width is a share of what is left.
 func row(at: Transform3D, size: Vector3, parts: Array, data: Variant = null) -> void:
 	var x := -size.x / 2
@@ -83,6 +88,7 @@ func commit(parent: Node3D, seen_until := 0.0) -> MeshInstance3D:
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(part)
 	_copies.clear()
+	forget()
 	return kit.commit(parent)
 
 

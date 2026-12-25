@@ -169,10 +169,15 @@ func _mass(at: Transform3D, size: Vector3) -> void:
 func _room() -> void:
 	var wall := Materials.plaster()
 	var back: Color = [Color(0.62, 0.76, 0.70), Color(0.80, 0.78, 0.66), Color(0.64, 0.72, 0.82), Color(0.86, 0.70, 0.62)][_random.randi() % 4]
-	_kit.box(wall, Vector3(width, GROUND, DEPTH - DEEP), _at(0, GROUND / 2, -(DEPTH + DEEP) / 2), back, 0.0, 0.9)
+	# a little smaller than the walls outside: two walls in one place would flicker through each other
+	var clean := Materials.room()
+	back = back.lightened(0.25)
+	_kit.box(clean, Vector3(width - 0.1, GROUND - 0.02, DEPTH - DEEP - 0.1), _at(0, GROUND / 2, -(DEPTH + DEEP) / 2 + 0.05), back, 0.0, 0.9)
+	_kit.box(wall, Vector3(width - 0.04, GROUND, 0.1), _at(0, GROUND / 2, -DEPTH + 0.05), tint, 0.0, 0.9)
 	for side: float in [-1.0, 1.0]:
 		_kit.box(wall, Vector3(0.24, GROUND, DEPTH), _at(side * (width / 2 - 0.12), GROUND / 2, -DEPTH / 2), tint, 0.0, 0.9)
-	_kit.box(wall, Vector3(width - 0.4, 0.05, DEEP), _at(0, BAY + 0.12, -DEEP / 2), Color(0.90, 0.88, 0.80), 0.0)
+		_kit.box(clean, Vector3(0.02, BAY + 0.1, DEEP - 0.3), _at(side * (width / 2 - 0.245), BAY / 2, -DEEP / 2 - 0.13), back, 0.0)
+	_kit.box(clean, Vector3(width - 0.4, 0.05, DEEP), _at(0, BAY + 0.12, -DEEP / 2), Color(0.90, 0.88, 0.80), 0.0)
 	_kit.box(Materials.lamp(), Vector3(1.2, 0.04, 0.05), _at(0, BAY + 0.02, -DEEP + 0.5), Color(0.92, 0.97, 1.0), 0.012)
 	if Engine.is_editor_hint():
 		return

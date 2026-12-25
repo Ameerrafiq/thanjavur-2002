@@ -529,7 +529,31 @@ func _test_tank() -> void:
 			both += int(person._my_turn(beat) and person.friend._my_turn(beat))
 		if person.friend.friend != person or person.global_position.distance_to(person.friend.global_position) > 3.0 or mine < 40 or both > 0:
 			wrong.append("%s %.1f m, %d turns, %d together" % [person.name, person.global_position.distance_to(person.friend.global_position), mine, both])
+	var kit := MeshKit.new()
+	kit.box(Materials.plaster(), Vector3(2, 2, 2), Transform3D(), Color.WHITE, 0.0, 0.9)
+	var blind := 0
+	var made := kit.commit(_lane)
+	for normal: Vector3 in made.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]:
+		blind += int(not normal.is_normalized())
+	made.queue_free()
+	_check("T111 a sharp box knows which way its sides face", blind == 0, blind)
+	var bare: Array[String] = []
+	for house: Node in get_tree().get_nodes_in_group("houses"):
+		if house is TownHouse and house.get_script() == TownHouse and _behind(house as TownHouse) < 20:
+			bare.append(str(house.get_path()))
+	_check("T112 every town house has a door, a window or a pilaster on its back", bare.is_empty(), bare)
 	_check("T110 three pairs of neighbours chat, close together and in turn", chatting == 6 and wrong.is_empty(), [chatting, wrong])
+
+
+## How many corners of the mesh stick out behind the back wall.
+func _behind(house: TownHouse) -> int:
+	var count := 0
+	for part: Node in house.get_children():
+		if part is MeshInstance3D:
+			for i in (part as MeshInstance3D).mesh.get_surface_count():
+				for point: Vector3 in (part as MeshInstance3D).mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+					count += int(point.z < -house.depth - 0.03)
+	return count
 
 
 func _test_walk_whole_lane() -> void:

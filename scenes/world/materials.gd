@@ -41,6 +41,16 @@ static func fresh_plaster() -> ShaderMaterial:
 	return _made["fresh"]
 
 
+## The walls of a room that is open to the street.
+static func room() -> ShaderMaterial:
+	if not _made.has("room"):
+		var material: ShaderMaterial = plaster().duplicate()
+		material.set_shader_parameter("age", 0.10)
+		material.set_shader_parameter("daylight", 0.16)
+		_made["room"] = material
+	return _made["room"]
+
+
 ## Wood and bark use a picture. The others are one plain surface with noise. Colour comes from the vertices.
 static func wood() -> ShaderMaterial:
 	return _surface("wood", {"roughness": 0.66, "scale": Vector2(0.8, 0.8), "brighter": 3.6, "dents": 0.0, "wear": 0.45, "rim": 0.12}, "wood")

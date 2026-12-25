@@ -92,7 +92,7 @@ func _crown() -> ArrayMesh:
 	material.set_shader_parameter("roundness", 0.0)
 	var kit := MeshKit.new()
 	var inner := PackedVector2Array([Vector2(0, -0.35), Vector2(0.55, -0.15), Vector2(0.72, 0.15), Vector2(0.5, 0.50), Vector2(0, 0.68)])
-	kit.lathe(Materials.clay(), inner, Transform3D(), Color(0.45, 0.45, 0.40), 9)
+	kit.lathe(Materials.clay(), inner, Transform3D(), Color(0.20, 0.33, 0.12), 9)  # so that nobody sees through the crown
 	kit.tube(Materials.bark(), PackedVector3Array([Vector3(0, -0.85, 0), Vector3(0.03, -0.2, 0)]), PackedFloat32Array([0.07, 0.05]), Color(0.9, 0.8, 0.7), 5)
 	var mesh := kit.mesh()
 	var tool := SurfaceTool.new()

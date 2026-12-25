@@ -27,7 +27,7 @@ Pictures and frame rate, in a window that closes by itself: `python3 run.py shot
 ## Look
 - Soft and stylised, like an animated film ("Kena: Bridge of Spirits"). Warm colours, no hard black shadows, no realism.
 - SDFGI bounce light, soft glow, volumetric haze, ACES tonemap. Roughness of walls, wood and clothes 0.65 to 0.85.
-- By day and at night no shadow is quite black (`least_light` in `look.gdshaderinc`).
+- At night no shadow is quite black (`night_glow` in `look.gdshaderinc`).
 - Every new surface uses `Materials` (one shader with noise, bumps, roughness and rim light), never a plain colour.
 - Measure with `run.py shot` after every addition: the slowest 1% of frames stays under 16.7 ms.
 - Grey boxes first, then detail as in Home Lane: `TownHouse`, `StreetTree`, `StreetDetails`. CC0 models where they fit, and our own Tamil and English signboards.

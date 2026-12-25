@@ -21,7 +21,7 @@ python3 run.py
 | Esc | let go of the mouse |
 | Cmd + Q | quit |
 
-`run.py` watches the memory and closes the game if the whole Mac uses more than 22 GB, or the game alone more than 6 GB. Starting the game from the Godot editor works too, but without that guard.
+The game uses no language model. `run.py` first asks Ollama to unload its model, so the game has room, and Ollama loads it again with the next question. It then watches the memory and closes the game if the whole Mac uses more than 22 GB, or the game alone more than 6 GB. Starting the game from the Godot editor works too, but without that guard.
 
 ## Change the lane
 In Godot choose Import, pick `project.godot`, and open `scenes/world/home_lane.tscn`. Click a house to change its width, depth, floors, colours, porch, pillars, parapet and roof in the Inspector. The things in the street are placed in `scenes/world/street_details.gd`.

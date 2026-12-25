@@ -28,6 +28,7 @@ T1 to T13, T20, T21 and T23 press the game's input actions, without a window. La
 | T21 | R15 | Walk into each of the 15 objects in the street | He is stopped | Pass |
 | T22 | R15, R16 | Look at the lane, and at the steps of the boy frame by frame | Nothing broken, natural steps | Pass |
 | T23 | R4, R15 | Walk up to the door of all 20 houses | Nothing stands in the way | Pass |
+| T24 | R7 | Start with the 26B loaded, with a busy model, and without Ollama | The model leaves first, or the game's memory check decides | Pass: 26.1 GB became 9.8 GB. Busy and no Ollama: automated |
 | T19 | R1, R3 | Play it by hand | Walking and camera feel good | Not run: this is for you |
 
 T3 to T9 were also run on copies with a fault put in: no walls, no camera collision, double jump, camera ignored. The matching tests failed, as they should.

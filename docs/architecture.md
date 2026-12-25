@@ -41,7 +41,7 @@ flowchart LR
 | Asset scripts | make the boy and our own textures | `tools/` | Built |
 | Home Lane | the level, and the main scene | `scenes/world/home_lane.tscn` | Built |
 | Props | CoconutPalm, StreetLamp, Gopuram; the far water tank is still a grey box | `scenes/world/props/` | Built |
-| Memory guard | starts Godot, stops it when memory runs out | `run.py` | Built |
+| Memory guard | asks Ollama to unload its model, starts Godot, stops it when memory runs out | `run.py` | Built |
 | TimeManager, QuestManager, EventBus | time, evening tasks, shared signals | `autoloads/` | Planned |
 
 ## Classes
@@ -84,4 +84,4 @@ classDiagram
 1 `world`: ground, houses, walls, trunks and poles. 2 `player`. 3 `objects`: everything of StreetDetails that stands on the ground. The boy is stopped by 1 and 3; the camera only avoids 1.
 
 ## Outside the project
-Godot 4.8, and the macOS tools `vm_stat` and `footprint` for the memory guard. No network, accounts or keys.
+Godot 4.8, and the macOS tools `vm_stat` and `footprint` for the memory guard, which also asks Ollama on this Mac to unload. No internet, accounts or keys.

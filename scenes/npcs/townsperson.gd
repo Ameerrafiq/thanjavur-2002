@@ -9,8 +9,8 @@ const FAR := 48.0
 @export var pose := PersonModel.Pose.STAND
 @export var seat_height := 0.45
 @export var colors: Dictionary = {}
-## Lines per festival (Festivals.Festival); the key -1 is for every day that has none of its own.
-@export var lines: Dictionary = {}
+## The name of this person in lines.json.
+@export var voice := ""
 
 ## When set, this is called instead of saying the lines.
 var on_talk: Callable
@@ -64,8 +64,7 @@ func _on_used(player: Player) -> void:
 		on_talk.call(player)
 		return
 	var dialogue := get_tree().get_first_node_in_group("dialogue") as Dialogue
-	var words: Array = lines.get(Festivals.current, lines.get(-1, ["Vanakkam, thambi!"]))
-	await dialogue.talk(player, model, who, words)
+	await dialogue.talk(player, model, who, Lines.today(voice))
 
 
 func _physics_process(delta: float) -> void:

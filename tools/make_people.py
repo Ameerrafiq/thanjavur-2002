@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the people of the town in assets/characters/: body, clothes, hair and skeleton, with a blink and an open mouth.
+"""Make the people of the town in assets/characters/: body, clothes, hair and skeleton, with teeth and a face that moves.
 
 Usage: python3 tools/make_people.py <folder with the MakeHuman files> [name ...]
 The files (all CC0) are listed in assets/CREDITS.md. Only the standard library is used.
@@ -59,6 +59,24 @@ SHADE = (0.265, 0.122, 0.064)
 WARM = (0.42, 0.150, 0.082)
 LIPS = (0.27, 0.085, 0.062)
 GOLD = (0.75, 0.42, 0.10)
+TEETH = (0.72, 0.68, 0.58)
+TONGUE = (0.42, 0.13, 0.11)
+# How the face can move, from the face shapes of MakeHuman. scenes/npcs/person_model.gd has the same names in FACE.
+BOTH = ("left", "right")
+MOVES = {
+    "jaw": {"mouth-open": 0.55},
+    "pucker": {"mouth-pursing": 0.9},
+    "funnel": {"mouth-protusion": 0.45, "mouth-eversion": 0.5},
+    "wide": {"mouth-retraction": 0.9},
+    "smile": {"mouth-corner-puller": 0.9},
+    "frown": {"mouth-depression": 0.9},
+    "press": {"mouth-compression": 0.7},
+    "upper": {"mouth-upward-retraction": 0.5},
+    "lower": {"mouth-depression-retraction": 0.7},
+    "brow_up": {**{f"eyebrows-{s}-inner-up": 0.8 for s in BOTH}, **{f"eyebrows-{s}-extern-up": 0.7 for s in BOTH}},
+    "brow_down": {f"eyebrows-{s}-down": 1.0 for s in BOTH},
+    "squint": {f"eye-{s}-slit": 0.45 for s in BOTH},
+}
 
 # Our bone: (parent, joint it starts at, MakeHuman bones it replaces)
 BONES = {
@@ -333,8 +351,14 @@ def hair(points, faces, center, eyes, body_faces, style, forehead):
             size = 0.024 - 0.012 * t ** 2
             stay = smooth(0.35, 0.0, t)
             knot(mesh, at, (size, 0.026, size * 0.85), {NAMES.index("Head"): stay, chest: 1 - stay} if stay > 0 else {chest: 1.0}, rng, 34)
+    outwards(mesh, center)
+    return mesh
+
+
+def eyebrows(mesh, points, center, eyes, body_faces):
+    rng, whole = random.Random(1993), {NAMES.index("Head"): 1.0}
     front = surface_normals(points, [f for f in body_faces if points[f[0]][2] > eyes[0][2] - 0.03 and points[f[0]][1] > eyes[0][1] - 0.02])
-    for eye in eyes:  # eyebrows
+    for eye in eyes:
         side = 1 if eye[0] > 0 else -1
         for k in range(26):
             t = k / 25
@@ -344,7 +368,6 @@ def hair(points, faces, center, eyes, body_faces, style, forehead):
             out = norm(average(front, close))
             lock(mesh, (x, y, z), out, (side, 0.5 - 0.9 * t, 0), 0.009, 0.0012, 0.0009, 1.0, whole, sub((x, y, z), mul(out, 0.08)))
     outwards(mesh, center)
-    return mesh
 
 
 def outwards(mesh, center, first=0):
@@ -566,6 +589,16 @@ def write_glb(file, parts, joints):
             accessors[-1].update(min=[min(r[i] for r in rows) for i in range(3)], max=[max(r[i] for r in rows) for i in range(3)])
         return len(accessors) - 1
 
+    def sparse(rows):
+        """Only the points that move: most of the body stays where it is."""
+        moved = [i for i, r in enumerate(rows) if max(map(abs, r)) > 1e-5] or [0]
+        where, how_far = put([(i,) for i in moved], "SCALAR", "I", False), put([rows[i] for i in moved], "VEC3", "f", False)
+        accessors.append({"componentType": 5126, "count": len(rows), "type": "VEC3",
+                          "min": [min(0.0, *(rows[i][k] for i in moved)) for k in range(3)], "max": [max(0.0, *(rows[i][k] for i in moved)) for k in range(3)],
+                          "sparse": {"count": len(moved), "indices": {"bufferView": accessors[where]["bufferView"], "componentType": 5125},
+                                     "values": {"bufferView": accessors[how_far]["bufferView"]}}})
+        return len(accessors) - 1
+
     def byte(v): return min(255, max(0, round(v * 255)))
     meshes, materials = [], []
     for title, part in parts.items():
@@ -587,7 +620,7 @@ def write_glb(file, parts, joints):
                 "TEXCOORD_0": put(m.uvs, "VEC2", "f", False, 34962),
                 "JOINTS_0": put(bones, "VEC4", "B", False, 34962), "WEIGHTS_0": put(amounts, "VEC4", "B", False, 34962, True)},
                 "indices": put([(i,) for f in m.faces for i in f], "SCALAR", "I", False, 34963), "material": len(materials),
-                **({"targets": [{"POSITION": put(move, "VEC3", "f", True, 34962)} for move in m.moves.values()]} if m.moves else {})})
+                **({"targets": [{"POSITION": sparse(move)} for move in m.moves.values()]} if m.moves else {})})
             materials.append({"name": m.name, "doubleSided": m.name != "Eyes", "pbrMetallicRoughness": {
                 "baseColorFactor": [1.0] * 4, "metallicFactor": 0.0, "roughnessFactor": m.roughness}})
         moves = [list(m.moves) for m in part if m.moves]
@@ -753,7 +786,33 @@ def make(name, person, folder, source, groups, skeleton, detail):
         radius = (max(points[i][1] for i in verts) - min(points[i][1] for i in verts)) / 2
         eyeball(ball, middle, radius)
         middles.append((middle, radius))
-    skin.moves = {"blink": [close_eye(p, middles) for p in skin.points], "talk": [open_mouth(p, mouth, eyes[0]) for p in skin.points]}
+    # teeth and tongue, and a face that can move: every movement is a mix of face shapes of MakeHuman
+    inside = Mesh("Mouth", 0.35)
+    place = {}
+    for part, color in (("upper-teeth", TEETH), ("lower-teeth", TEETH), ("tongue", TONGUE)):
+        for face in groups["helper-" + part]:
+            for i in face:
+                if i not in place:
+                    # darker towards the throat, where no light comes
+                    place[i] = inside.add(points[i], mul(color, 0.25 + 0.75 * smooth(mouth[2] - 0.045, mouth[2] - 0.012, points[i][2])), weights[i])
+            inside.faces += [tuple(place[i] for i in t) for t in triangles(face)]
+    throat, lowered = add(mouth, (0, -0.003, -0.044)), len(inside.points)
+    ellipsoid(inside, throat, (0.021, 0.015, 0.024), (0.035, 0.010, 0.008), {NAMES.index("Head"): 1.0})
+    size = scale * person["head"]
+    skin.moves = {"blink": [close_eye(p, middles) for p in skin.points]}
+    inside.moves = {"blink": [(0.0, 0.0, 0.0)] * len(inside.points)}
+    for move, mixed in MOVES.items():
+        far = {}
+        for target, amount in mixed.items():
+            for i, o in read_target(folder, target).items():
+                far[i] = add(far.get(i, (0.0, 0.0, 0.0)), mul(o, amount * size))
+        for mesh, places in ((skin, index), (inside, place)):
+            rows = [(0.0, 0.0, 0.0)] * len(mesh.points)
+            for i, at in places.items():
+                rows[at] = far.get(i, rows[at])
+            mesh.moves[move] = rows
+        if move == "jaw":  # the dark behind the teeth opens with the mouth
+            inside.moves[move][lowered:] = [(0.0, 1.1 * (p[1] - throat[1]) - 0.008, 0.0) for p in inside.points[lowered:]]
 
     skull = add(mul(add(eyes[0], eyes[1]), 0.5), (0, 0.03, -0.06))
     style = person["hair"]
@@ -765,8 +824,13 @@ def make(name, person, folder, source, groups, skeleton, detail):
         line = forehead if out[2] > 0.45 else forehead - (forehead + 0.42) * smooth(0.45, -0.35, out[2])  # forehead to nape
         return out[1] > line and (style != "bald" or out[1] < 0.42 + 0.5 * smooth(-0.55, -0.95, out[2]) and out[2] < 0.42)
     locks = hair(points, pick(groups["body"], on_scalp), skull, eyes, groups["body"], style, forehead)
+    beard = Mesh("Beard", 0.62)
+    eyebrows(beard, points, skull, eyes, groups["body"])
     if person.get("moustache") or person.get("beard"):
-        facial_hair(locks, points, groups["body"], mouth, eyes, person.get("moustache"), person.get("beard"))
+        facial_hair(beard, points, groups["body"], mouth, eyes, person.get("moustache"), person.get("beard"))
+    near = [min((k for k in range(len(skin.points)) if abs(skin.points[k][1] - p[1]) < 0.02), key=lambda k: dot(sub(skin.points[k], p), sub(skin.points[k], p))) for p in beard.points]
+    beard.moves = {name: [rows[k] for k in near] for name, rows in skin.moves.items()}  # hair moves with the skin under it
+    beard.half = True
 
     extra, head = Mesh("Extra", 0.5), {NAMES.index("Head"): 1.0}
     if style in ("bun", "braid"):
@@ -802,7 +866,7 @@ def make(name, person, folder, source, groups, skeleton, detail):
     for mesh in clothes:
         mesh.half = True
     locks.half = True
-    out = write_glb(name, {"Skin": [skin], "Clothes": clothes + [locks, ball] + ([extra] if extra.faces else [])}, joints)
+    out = write_glb(name, {"Skin": [skin, inside, beard], "Clothes": clothes + [locks, ball] + ([extra] if extra.faces else [])}, joints)
     print(f"{name}: {out.stat().st_size / 1e6:.1f} MB, {sum(len(m.faces) for m in clothes + [skin, locks, ball, extra])} triangles, neck {neck_size:.2f}")
 
 
@@ -818,14 +882,6 @@ def close_eye(p, eyes):
             size = max(size, radius * 1.04)
             return sub((p[0], middle[1] + math.sin(new) * size, middle[2] + math.cos(new) * size), p) if down > 0.001 else (0.0, 0.0, 0.0)
     return (0.0, 0.0, 0.0)
-
-
-def open_mouth(p, mouth, eye):
-    """Lets the lower lip and the chin drop."""
-    if p[2] < mouth[2] - 0.09 or p[1] > mouth[1] + 0.004 or p[1] < mouth[1] - 0.10:
-        return (0.0, 0.0, 0.0)
-    share = smooth(0.055, 0.020, abs(p[0])) * smooth(mouth[2] - 0.09, mouth[2] - 0.02, p[2]) * smooth(mouth[1] + 0.001, mouth[1] - 0.003, p[1]) * smooth(mouth[1] - 0.10, mouth[1] - 0.045, p[1])
-    return (0.0, -0.013 * share, -0.003 * share)
 
 
 def main(folder, names):

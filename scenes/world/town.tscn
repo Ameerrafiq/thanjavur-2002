@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scenes/npcs/neighbours.gd" id="15"]
 [ext_resource type="Script" path="res://scenes/world/town.gd" id="16"]
 [ext_resource type="Script" path="res://scenes/world/soundscape.gd" id="17"]
+[ext_resource type="Script" path="res://scenes/ui/settings_menu.gd" id="18"]
 [ext_resource type="Shader" path="res://assets/materials/sky.gdshader" id="4"]
 [ext_resource type="Script" path="res://scenes/world/ground.gd" id="5"]
 
@@ -136,6 +137,9 @@ script = ExtResource("11")
 
 [node name="Curtain" type="CanvasLayer" parent="."]
 script = ExtResource("12")
+
+[node name="SettingsMenu" type="CanvasLayer" parent="."]
+script = ExtResource("18")
 
 [node name="TopGame" type="CanvasLayer" parent="."]
 script = ExtResource("13")

@@ -21,6 +21,9 @@ const POSES := {
 	Pose.SIT: [86.0, 4.0, 82.0, 2.0, 5.0], Pose.SIT_FLOOR: [94.0, 46.0, 128.0, -22.0, 8.0],
 	Pose.LIE: [4.0, 5.0, 8.0, -28.0, 0.0], Pose.RIDE: [68.0, 13.0, 78.0, 4.0, 9.0]}
 
+## The movements of the face, in the order of the files that tools/make_people.py writes.
+const FACE: Array[String] = ["blink", "jaw", "pucker", "funnel", "wide", "smile", "frown", "press", "upper", "lower", "brow_up", "brow_down", "squint"]
+
 const SILK := 0.55
 ## Colours per person: Top, Bottom and Pallu as [main, border, pattern colour, pattern, distance, shine], then hair, and how light the skin is.
 const LOOKS := {
@@ -58,6 +61,12 @@ var carries := false
 ## The head turns to this place, if it is not behind the back.
 var looks_at: Node3D
 
+## How the face moves at this moment, in the order of FACE. The dialogue fills it from the recorded line; empty is silent.
+var speech := PackedFloat32Array()
+## -1 is sad or angry, 0 is calm, 1 is a big smile.
+var mood := 0.18
+
+var _mouth := PackedFloat32Array()
 var _speed := 0.0
 var _on_floor := true
 var _phase := 0.0
@@ -88,6 +97,7 @@ func _ready() -> void:
 	_toe = _skeleton.get_bone_global_rest(_bones.LeftToes).origin.y
 	_hip = _skeleton.get_bone_global_rest(_bones.LeftUpperLeg).origin.y
 	_time = randf() * 20.0
+	_mouth.resize(FACE.size())
 	_posed = 0.0 if pose == Pose.STAND else 1.0
 	_last_pose = pose
 	_dress()
@@ -144,15 +154,28 @@ func _look(delta: float) -> void:
 	_turned = _turned.lerp(wanted, 1.0 - exp(-5.0 * delta))
 
 
-## Blinking, and lips that move while talking.
+## Blinking, the mood, and lips that follow the voice.
 func _face(delta: float) -> void:
 	_next_blink -= delta
 	if _next_blink < -0.16:
 		_next_blink = randf_range(1.6, 5.0)
 	var shut := clampf(1.0 - absf(_next_blink + 0.08) / 0.08, 0.0, 1.0)
-	_skin.set_blend_shape_value(0, shut)
-	var open := maxf(0.0, sin(_time * 17.0) * 0.6 + sin(_time * 11.3) * 0.5 + 0.15) if talking else 0.0
-	_skin.set_blend_shape_value(1, lerpf(_skin.get_blend_shape_value(1), open, 0.35))
+	var calm := 1.0 - 0.5 * _talk
+	for i in FACE.size():
+		var wanted := 0.0
+		if i < speech.size():
+			wanted = speech[i]
+		elif talking and FACE[i] == "jaw":  # a line without a voice
+			wanted = maxf(0.0, sin(_time * 17.0) * 0.3 + sin(_time * 11.3) * 0.25 + 0.1)
+		match FACE[i]:
+			"smile": wanted += mood * calm if mood > 0.0 else 0.0
+			"frown": wanted -= mood * calm if mood < 0.0 else 0.0
+			"brow_up": wanted += 0.35 * _talk * maxf(0.0, sin(_time * 1.3) + sin(_time * 2.9) - 0.6)
+			"brow_down": wanted -= mood * 0.7 if mood < 0.0 else 0.0
+			"squint": wanted += mood * 0.5 if mood > 0.0 else 0.0
+			"blink": wanted = maxf(shut, wanted)
+		_mouth[i] = wanted if FACE[i] == "blink" else lerpf(_mouth[i], wanted, 1.0 - exp(-30.0 * delta))
+		_skin.set_blend_shape_value(i, clampf(_mouth[i], 0.0, 1.2))
 
 
 func _pose_legs(moving: float, running: float) -> void:
@@ -269,7 +292,7 @@ func _dress() -> void:
 				"Skin":
 					_skin = body
 					body.set_surface_override_material(i, _skin_material(look.skin))
-				"Hair":
+				"Hair", "Beard":
 					body.set_surface_override_material(i, _garment([look.get("Hair", HAIR), HAIR, HAIR, 0, 0.03, 0.8]))
 				"Top", "Bottom":
 					body.set_surface_override_material(i, _garment(look[name]))

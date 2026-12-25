@@ -1,35 +1,41 @@
 class_name Dialogue
 extends CanvasLayer
-## A conversation: the camera comes closer, the words appear one by one, and [E] goes on.
+## A conversation: the camera comes closer, the person speaks, subtitles appear, and [E] goes on.
 
 signal next
 
-const SPEED := 46.0  # letters per second
-## How high each person speaks. Men are 1.
-const VOICES := {"boy": 1.95, "friend": 1.85, "small_boy": 2.15, "girl": 2.05, "amma": 1.62, "paati": 1.50, "thatha": 0.92, "annachi": 0.88}
+const SPEED := 60.0  # letters per second
+const LIPS := 1.7     # how much stronger than recorded the lips move: faces are small on the screen
 
 var open := false
 
 var _camera := Camera3D.new()
 var _box := Paper.panel(Color(0.98, 0.93, 0.82, 0.95), 22, 18)
 var _name := Paper.label("", 19, Paper.RED, Paper.serif())
+var _tamil := Paper.label("", 18, Paper.INK.lightened(0.28), Paper.tamil())
 var _text := Paper.label("", 23)
 var _more := Paper.label("E  ▸", 16, Paper.RED)
 var _shown := 0.0
-var _pitch := 1.0
 var _on_me := false
+var _voice := AudioStreamPlayer.new()
+var _line: SpokenLine
+var _speaker: PersonModel
+var _spoken := 0.0  # seconds of this line
 
 
 func _ready() -> void:
 	layer = 5
 	_box.custom_minimum_size = Vector2(760, 132)
 	add_child(_box)
+	add_child(_voice)
 	_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 44)
 	_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var column := VBoxContainer.new()
 	_box.add_child(column)
 	column.add_child(_name)
+	_tamil.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_tamil)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_text)
@@ -53,8 +59,9 @@ func _ready() -> void:
 	_camera.add_child(fill)
 
 
-## Shows the lines one after the other. A line that starts with "Me: " is the boy. Wait for it with await.
-func talk(player: Player, person: PersonModel, who: String, lines: Array) -> void:
+## Says the lines of one key in lines.json, one after the other. "voice" is the person's name there. Wait for it with await.
+func talk(player: Player, person: PersonModel, who: String, key: String) -> void:
+	var voice := key.get_slice("/", 0)
 	open = true
 	(get_node("../Curtain") as Curtain).clear()
 	player.locked = true
@@ -71,13 +78,14 @@ func talk(player: Player, person: PersonModel, who: String, lines: Array) -> voi
 	_box.show()
 	_box.modulate.a = 0.0
 	create_tween().tween_property(_box, "modulate:a", 1.0, 0.25)
-	for line: String in lines:
-		var mine := line.begins_with("Me: ")
+	for line: Array in Lines.of(key):
+		var mine: bool = line[0] == "me"
 		_name.text = "Me" if mine else who
-		_text.text = line.trim_prefix("Me: ")
+		_text.text = line[1]
+		_tamil.text = line[2]
+		_tamil.visible = Settings.tamil_words and Settings.language == "ta"
 		_shown = 0.0
 		_text.visible_ratio = 0.0
-		_pitch = VOICES.get("boy" if mine else person.person, 1.0)
 		person.talking = not mine
 		player.model.talking = mine
 		if mine != _on_me:
@@ -86,7 +94,10 @@ func talk(player: Player, person: PersonModel, who: String, lines: Array) -> voi
 				_frame(person, player.model)
 			else:
 				_frame(player.model, person)
+		_speaker = player.model if mine else person
+		say(voice, line)
 		await next
+		hush()
 	person.talking = false
 	player.model.talking = false
 	_on_me = false
@@ -98,6 +109,23 @@ func talk(player: Player, person: PersonModel, who: String, lines: Array) -> voi
 	player.locked = false
 
 
+## Only the voice, without the camera: for words over a picture.
+func say(voice: String, line: Array) -> void:
+	_line = Lines.spoken(voice, line)
+	_spoken = -AudioServer.get_output_latency()
+	_voice.stream = _line.sound if _line else null
+	if _line:
+		_voice.play()
+
+
+func hush() -> void:
+	_voice.stop()
+	if _speaker:
+		_speaker.speech = PackedFloat32Array()
+	_speaker = null
+	_line = null
+
+
 ## Over the shoulder of one, towards the face of the other. Takes the side where no wall is in between.
 func _frame(from: PersonModel, to: PersonModel) -> void:
 	var a := from.head() + Vector3.UP * 0.08
@@ -107,13 +135,13 @@ func _frame(from: PersonModel, to: PersonModel) -> void:
 	var side := way.cross(Vector3.UP)
 	var space := from.get_world_3d().direct_space_state
 	for turn: float in [1.0, -1.0]:
-		var at := b - way * minf(a.distance_to(b) + 0.70, 1.75) + side * 0.58 * turn
+		var at := b - way * minf(a.distance_to(b) + 0.70, 1.28) + side * 0.42 * turn
 		at.y = lerpf(a.y, b.y, 0.5) + 0.12
 		var blocked := space.intersect_ray(PhysicsRayQueryParameters3D.create(b, at, 1))
 		if blocked.is_empty() or turn < 0.0:
 			if not blocked.is_empty():
 				at = (blocked.position as Vector3).lerp(b, 0.12)
-			_camera.look_at_from_position(at, b + Vector3.DOWN * 0.22 - side * 0.12 * turn)
+			_camera.look_at_from_position(at, b + Vector3.DOWN * 0.15 - side * 0.08 * turn)
 			(_camera.attributes as CameraAttributesPractical).dof_blur_far_distance = at.distance_to(b) + 0.9
 			break
 
@@ -121,11 +149,15 @@ func _frame(from: PersonModel, to: PersonModel) -> void:
 func _process(delta: float) -> void:
 	if not open:
 		return
-	var before := int(_shown)
 	_shown += delta * SPEED
 	_text.visible_characters = int(_shown)
-	if int(_shown) / 4 != before / 4 and _shown < _text.text.length():
-		EventBus.play("voice", Vector3.INF, 1.0, _pitch)
+	if _speaker and _line:
+		_spoken += delta
+		var face := _line.at(_spoken)
+		for i in face.size():
+			face[i] = maxf(0.0, face[i] - (0.09 if PersonModel.FACE[i].begins_with("brow") else 0.0)) * LIPS
+		_speaker.speech = face
+		_speaker.talking = _spoken < _line.sound.get_length()
 	_more.modulate.a = 1.0 if _shown >= _text.text.length() else 0.25
 
 

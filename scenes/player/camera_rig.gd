@@ -34,8 +34,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		turn((event as InputEventMouseMotion).screen_relative)
 	elif event is InputEventMouseButton and event.is_pressed() and not captured:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _physics_process(delta: float) -> void:
@@ -53,5 +51,6 @@ func bounce(step_height: float) -> void:
 
 ## Turn by a mouse movement in pixels.
 func turn(pixels: Vector2) -> void:
-	yaw = wrapf(yaw - pixels.x * MOUSE_SENSITIVITY, -PI, PI)
-	pitch = clampf(pitch - pixels.y * MOUSE_SENSITIVITY, MIN_PITCH, MAX_PITCH)
+	var speed := MOUSE_SENSITIVITY * Settings.mouse
+	yaw = wrapf(yaw - pixels.x * speed, -PI, PI)
+	pitch = clampf(pitch - pixels.y * speed, MIN_PITCH, MAX_PITCH)

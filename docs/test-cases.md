@@ -72,6 +72,10 @@ T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's ke
 | T69 | R25 | Follow every branch of all trees | Four kinds, each bit joined to a thicker one, none bare | Pass |
 | T70 | R25 | Look where the branches are | Less than 3% inside a house | Pass |
 | T71 | R8, R25 | `python3 run.py shot` with the new trees | Slowest 1% under 16.7 ms | Pass: 13.5 to 15.0 ms |
+| T72 | R26 | Every line has a Tamil and an English recording | More than 10 minutes, and the mouth opens in each | Pass |
+| T73 | R26, R27 | Talk to Amma in both languages | Other recording, same English subtitle | Pass |
+| T74 | R28 | Look at her lips while she speaks | They move, and rest afterwards | Pass. Measured on all lines: the mouth opens together with the loudness of the voice, without delay |
+| T75 | R27 | Press Esc and change settings | Game stands still, music and mouse change at once | Pass |
 | T65 | R10 to R14 | Look at 19 pictures of the whole evening | Everything readable, faces visible, nothing in front of the camera | Pass, after moving the terrace camera out of the neem tree |
 | T66 | R8 | Sprint down both streets in a window of 1920 x 1080 with screen sync, by day and by night | No late frame | Pass: 101 to 103 on average, slowest 1% 14.4 to 15.4 ms, slowest frame 16.7 ms |
 | T67 | R24 | Measure each sound file | Not silent, not clipped, loops without a jump | Pass. Nobody has listened yet |

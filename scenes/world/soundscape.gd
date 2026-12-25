@@ -7,7 +7,7 @@ const FOLDER := "res://assets/sounds/"
 const AT_ONCE := 16
 ## How loud (dB) and how far each sound carries (metres at which it is still as loud as given). Others: -8 dB, 3 m.
 const NATURE := {
-	"step": [-19.0, 2.5], "step_stone": [-17.0, 2.5], "voice": [-14.0, 4.0], "paper": [-10.0, 4.0], "coins": [-10.0, 4.0], "horn": [-8.0, 14.0],
+	"step": [-19.0, 2.5], "step_stone": [-17.0, 2.5], "paper": [-10.0, 4.0], "coins": [-10.0, 4.0], "horn": [-8.0, 14.0],
 	"crow": [-13.0, 14.0], "koel": [-12.0, 16.0], "sparrows": [-13.0, 9.0], "burst": [-7.0, 60.0], "fountain": [-14.0, 5.0],
 	"temple_bell": [-8.0, 34.0], "church_bell": [-7.0, 36.0], "call_to_prayer": [-6.0, 34.0], "top_spin": [-6.0, 4.0], "splash": [-10.0, 5.0]}
 ## Hour, sound, how often, and the seconds in between. They never overlap: the bells wait until the call to prayer is over.
@@ -45,6 +45,7 @@ func _ready() -> void:
 		var player := AudioStreamPlayer.new()
 		player.stream = endless(_files[sound][0])
 		player.volume_db = -80.0
+		player.bus = &"Music" if sound.begins_with("music") else &"Master"
 		add_child(player)
 		player.play()
 		_loops[sound] = player

@@ -1,6 +1,6 @@
 # Where the assets come from
 
-Everything here may be used in a game that is sold. CC0 means that no permission or credit is needed.
+Everything here may be used in a game that is sold. CC0 means that no permission or credit is needed. The voices are the exception: they need the credit below, also inside the game when it is published.
 
 | File | Source | Licence |
 |---|---|---|
@@ -14,9 +14,22 @@ Everything here may be used in a game that is sold. CC0 means that no permission
 | `materials/` | Written for this game | Ours |
 | `sounds/*.wav` | Calculated by `tools/make_sounds.py`, the music too | Ours |
 | `sounds/call_to_prayer.ogg` | [Oración Al-Azzan](https://commons.wikimedia.org/wiki/File:Oraci%C3%B3n_Al-Azzan.ogg), recorded in 2018 by its uploader, who gives up all rights | Public domain |
+| `voices/lines.json` | The words, written for this game | Ours |
+| `voices/ta/*.res` | Spoken by the computer with [Piper](https://huggingface.co/rhasspy/piper-voices) voice `ta_IN-google-medium`, made from [recordings of 40 Tamil speakers](https://openslr.org/65/) by Google | Recordings CC BY-SA 4.0: credit, and share changed recordings in the same way |
+| `voices/en/*.res` | Spoken by the computer with Piper voice `en_GB-vctk-medium`, speakers p248, p251 and p376, made from the [VCTK recordings](https://datashare.ed.ac.uk/handle/10283/3443) of the University of Edinburgh | Recordings CC BY 4.0: credit |
+| The faces in `voices/` | Calculated by [Audio2Face-3D-v2.3-Mark](https://huggingface.co/nvidia/Audio2Face-3D-v2.3-Mark) of NVIDIA. The model itself is not in the game | NVIDIA Open Model License: results are ours |
 
 Fonts are not in the game: it uses those of the computer (`scenes/ui/paper.gd`).
 
 ## Make the people again
 Put these files from `makehuman/data` of the MakeHuman repository in one folder and run `python3 tools/make_people.py <folder> [name ...]`:
 `3dobjs/base.obj`, `rigs/default.mhskel`, `rigs/default_weights.mhw`, and every `.target` file that the script names in its shapes (under `targets/`).
+
+## Make the voices again
+After a change in `assets/voices/lines.json`. `<voices>` is a folder outside the project with three parts:
+- `piper/`: both voices above, `.onnx` and `.onnx.json` each
+- `a2f/`: all files of the Audio2Face model above
+- `env/`: `python3 -m venv env && env/bin/pip install piper-tts==1.9.2 onnxruntime==1.19.2`
+
+1. `<voices>/env/bin/python3 tools/make_voices.py <voices>` speaks the new lines and calculates their faces.
+2. `/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tools/pack_voices.gd -- <voices>` puts them in `assets/voices/`.

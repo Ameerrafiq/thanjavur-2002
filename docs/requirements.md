@@ -46,9 +46,9 @@ The aim is the charm of Kena with far more detail in every street. GTA 6 is made
 
 | ID | Requirement | Priority | State |
 |---|---|---|---|
-| R26 | Everybody speaks Tamil in the dialogue, with English subtitles; everything else on the screen is English | Must | Planned |
-| R27 | Settings (Esc): language Tamil or English, sound, music, mouse, full screen; they are remembered. The English is simple and light | Must | Planned |
-| R28 | Lips and faces follow the words: open, wide, round and closed mouths, smiles, raised brows, blinking | Must | Planned, with our own method: no NVIDIA Audio2Face |
+| R26 | Everybody speaks Tamil with a real voice, with English subtitles; everything else on the screen is English | Must | Built |
+| R27 | Settings (Esc): language Tamil or English, sound, music, mouse, full screen; they are remembered. The English is simple, with a light accent, and imitates nobody | Must | Built |
+| R28 | Lips and faces follow the words: open, wide, round and closed mouths, smiles, raised brows, blinking, made with NVIDIA Audio2Face | Must | Built |
 | R29 | The people have a day of their own: they work, shop, pray, sit, talk to each other and go home, and can be talked to at every moment | Must | Planned |
 | R30 | Shape grammar: rules split a plain box into storeys, bays, pillars, niches and roofs, for the temple, the church, the mosque, shops and houses | Must | Planned |
 | R31 | Bazaar Street: shops with roller shutters, painted Tamil and English signs, awnings and tube lights | Must | Planned |
@@ -63,7 +63,7 @@ The aim is the charm of Kena with far more detail in every street. GTA 6 is made
 | R40 | A cinematic finish: road with cracks, patches, puddles and tyre marks, towering clouds, film colours, focus and grain | Should | Planned |
 | R41 | 60 frames per second or more everywhere at 1920 x 1080, with all of the above | Must | Planned |
 
-**Decided against:** spoken voices and NVIDIA Audio2Face. Both need large downloads, and I chose to download nothing (2026-12-25).
+The voices and Audio2Face are only needed to make new lines (0.5 GB, outside the project). The game itself holds the finished lines, 8 MB.
 
 ## Use cases
 ```mermaid

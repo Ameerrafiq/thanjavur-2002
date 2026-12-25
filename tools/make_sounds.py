@@ -219,24 +219,6 @@ def horn(rng):
     return loudest(high(low(out, 3400), 300), 0.5)
 
 
-# --- voices: no words, only the melody of talking
-
-VOWELS = {"a": (760, 1250, 2600), "e": (480, 1850, 2550), "i": (320, 2250, 2950), "o": (500, 900, 2500), "u": (350, 780, 2400)}
-
-
-def syllable(vowel, base, rng):
-    seconds = 0.15
-    glide = rng.uniform(-0.12, 0.10)
-    buzz = tone(seconds, lambda t: base * (1 + glide * t / seconds + 0.012 * math.sin(TAU * 6 * t)), lambda t: 1.0, tuple((k, 1.0 / k) for k in range(1, 15)))
-    breath = noise(seconds, rng)
-    source = [b + 0.06 * n for b, n in zip(buzz, breath)]
-    out = [0.0] * len(source)
-    for hz, loud, sharp in zip(VOWELS[vowel], (1.0, 0.6, 0.25), (7, 11, 14)):
-        for i, x in enumerate(ring(source, hz, sharp)):
-            out[i] += x * loud
-    return loudest(shape(out, lambda t: min(1, t / 0.018) * min(1, (seconds - t) / 0.06)), 0.5)
-
-
 # --- birds and insects
 
 def crow(rng, base):
@@ -414,7 +396,6 @@ def night_music(rng):
 SOUNDS = {
     **{f"step_{i}": lambda r: step(r) for i in range(1, 5)},
     **{f"step_stone_{i}": lambda r: step(r, True) for i in range(1, 5)},
-    **{f"voice_{i}": lambda r, v=v: syllable(v, 128, r) for i, v in enumerate("aeiou", 1)},
     "crow_1": lambda r: crow(r, 520), "crow_2": lambda r: crow(r, 575), "crow_3": lambda r: crow(r, 485),
     "koel": koel, "sparrows_1": sparrows, "sparrows_2": sparrows, "crickets": crickets, "wind": wind,
     "coins": coins, "paper": paper, "wood": wood, "thud": thud, "clank": clank, "splash": splash, "top_spin": top_spin,

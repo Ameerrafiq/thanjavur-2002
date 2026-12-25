@@ -29,7 +29,7 @@ var _parts: Array[Array] = [
 	[_test_speeds, _test_movement_follows_camera, _test_jump, _test_thinnai, _test_walk_whole_lane, _test_cannot_leave, _test_camera_stays_out_of_walls, _test_camera_limits, _test_lane_is_varied, _test_light, _test_objects_block],
 	[_test_doors_are_free, _test_cannot_leave_festival_street, _test_walk_festival_street, _test_time, _test_look, _test_festivals, _test_physics, _test_pool, _test_feet, _test_keys],
 	[_test_story],
-	[_test_ways_of_the_story, _test_people, _test_sound, _test_trees]]
+	[_test_ways_of_the_story, _test_people, _test_sound, _test_trees, _test_voices, _test_settings]]
 
 
 func _run() -> void:
@@ -713,7 +713,7 @@ func _test_sound() -> void:
 	var sounds: Soundscape = _lane.get_node("Soundscape")
 	_festivals.choose(1)
 	var missing: Array[String] = []
-	for sound: String in ["step", "step_stone", "voice", "crow", "koel", "sparrows", "crickets", "wind", "coins", "paper", "wood", "thud", "clank", "splash", "top_spin",
+	for sound: String in ["step", "step_stone", "crow", "koel", "sparrows", "crickets", "wind", "coins", "paper", "wood", "thud", "clank", "splash", "top_spin",
 			"engine", "horn", "temple_bell", "church_bell", "call_to_prayer", "burst", "fountain", "music_evening", "music_night"]:
 		if not sounds._files.has(sound):
 			missing.append(sound)
@@ -777,6 +777,7 @@ func _test_trees() -> void:
 
 func _key(key: Key, pressed: bool) -> void:
 	var event := InputEventKey.new()
+	event.keycode = key
 	event.physical_keycode = key
 	event.pressed = pressed
 	Input.parse_input_event(event)
@@ -902,3 +903,65 @@ func _check(what: String, passed: bool, got: Variant) -> void:
 	print("PASS  " + what if passed else "FAIL  %s, got %s" % [what, got])
 	if not passed:
 		_failures += 1
+
+
+# --- voices, faces and settings
+
+func _test_voices() -> void:
+	var mute: Array[String] = []
+	var stiff: Array[String] = []
+	var seconds := 0.0
+	for key: String in Lines.all():
+		for line: Array in Lines.of(key):
+			for language: String in ["ta", "en"]:
+				var file := Lines.path(key.get_slice("/", 0), line, language)
+				var spoken: SpokenLine = load(file) if ResourceLoader.exists(file) else null
+				if not spoken or spoken.sound.get_length() < 0.4:
+					mute.append(language + " " + line[1])
+					continue
+				seconds += spoken.sound.get_length()
+				var widest := 0.0
+				for i in int(spoken.sound.get_length() * SpokenLine.FPS):
+					var face := spoken.at(i / SpokenLine.FPS)
+					widest = maxf(widest, face[1] + face[2] + face[3])  # open, pointed or round
+				if widest < 0.15:
+					stiff.append(language + " " + line[1])
+	_check("T72 every line is spoken in Tamil and in English (%d seconds), and the mouth opens" % seconds, mute.is_empty() and stiff.is_empty() and seconds > 600.0, [mute, stiff])
+	await _fresh_lane()
+	_people(true)
+	var evening: Evening = _lane.get_node("Evening")
+	var talk: Dialogue = _lane.get_node("Dialogue")
+	var amma := evening.amma
+	var found := {}
+	for language: String in ["ta", "en"]:
+		Settings.choose("language", language)
+		amma.talk_place.use(_player)
+		await _ticks(4)
+		var lips := 0.0
+		for i in 60:
+			await _ticks(1)
+			lips = maxf(lips, amma.model.speech[1] if amma.model.speech.size() else 0.0)
+		found[language] = [talk._voice.stream, lips, talk._text.text, talk._tamil.visible]
+		await _talk_through()
+		QuestManager.start()
+	Settings.choose("language", "ta")
+	_check("T73 Tamil and English are different recordings, with the same English subtitle; Tamil words only with Tamil",
+		found.ta[0] != found.en[0] and found.ta[0] and found.ta[2] == found.en[2] and found.ta[3] and not found.en[3], found)
+	_check("T74 her lips move while she speaks and rest afterwards", found.ta[1] > 0.1 and found.en[1] > 0.1 and amma.model.speech.is_empty(), [found.ta[1], found.en[1]])
+
+
+func _test_settings() -> void:
+	await _fresh_lane()
+	var menu: SettingsMenu = _lane.get_node("SettingsMenu")
+	await _press(KEY_ESCAPE)
+	var stopped := menu.visible and get_tree().paused
+	Settings.choose("music", 0.5)
+	Settings.choose("mouse", 2.0)
+	var before := _rig.yaw
+	_rig.turn(Vector2(100, 0))
+	var turned := angle_difference(_rig.yaw, before)
+	var quieter := absf(AudioServer.get_bus_volume_linear(1) - 0.5) < 0.01
+	Settings.choose("music", 1.0)
+	Settings.choose("mouse", 1.0)
+	menu.close()
+	_check("T75 Esc stops the game and opens the settings; music and mouse speed change at once", stopped and quieter and is_equal_approx(turned, 0.5) and not get_tree().paused, [stopped, quieter, turned])

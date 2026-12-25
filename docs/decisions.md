@@ -164,3 +164,11 @@
 - Other options: a rule that splits every branch in the same way, which was the old one, or bought models.
 - Cost: each tree has 1,000 to 1,400 bits of branch, made at the start. The frame rate did not drop, because there are fewer leaves.
 - Not true to the calendar: gulmohar and copperpod flower from April to June, and the festivals are in autumn. Chosen for the colour.
+
+## D28: Voices and faces are made once, not while playing
+- Date: 2026-12-25
+- Why: Piper speaks each line and Audio2Face calculates how the face moves with it. Both run on this Mac when a line changes. The game only plays the result, so it needs no model, no internet and no extra memory.
+- Faces: Audio2Face gives 52 face shapes. `make_voices.py` mixes them into the 12 movements that our people have, which come from MakeHuman.
+- Voices: children are grown-up speakers played higher and slower. Nobody imitates a known person.
+- Exception to "only CC0": the voices need a credit. Look at the Tamil licence (CC BY-SA) again before selling the game.
+- Other options: NVIDIA's own voices, which have no Tamil, or voices from a paid service.

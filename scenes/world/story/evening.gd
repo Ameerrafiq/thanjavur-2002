@@ -170,12 +170,8 @@ func _show_person(who: Townsperson, yes: bool) -> void:
 func _talk_amma(_who: Player) -> void:
 	match QuestManager.step:
 		Step.AMMA:
-			var why: String = {Festivals.Festival.DEEPAVALI: "Tomorrow is Deepavali, and I still have to make the sweets!",
-				Festivals.Festival.RAMADAN: "Ibrahim Bhai's family comes to eat with us tomorrow, and nothing is in the house!",
-				Festivals.Festival.CHRISTMAS: "Mary Aunty invited us for Christmas. We cannot go with empty hands!"}.get(Festivals.current, "Appa comes home at eight, and the milk is finished!")
-			await dialogue.talk(player, amma.model, "Amma", ["There you are, kanna! Your feet are full of dust again.", why,
-				"Go to Annachi's maligai kadai at the corner. I wrote it all down for you.",
-				"Me: Can I buy a toffee too?", "...One. And come home before it is dark, seri?"])
+			await dialogue.talk(player, amma.model, "Amma", "amma/start_" + ["everyday", "deepavali", "ramadan", "christmas"][Festivals.current])
+			await dialogue.talk(player, amma.model, "Amma", "amma/list")
 			QuestManager.go_to(Step.SHOP)
 			for item: Interactable in shelves.values():
 				item.enabled = true
@@ -185,10 +181,9 @@ func _talk_amma(_who: Player) -> void:
 			if list.is_open():
 				list.close()
 		Step.SHOP, Step.PAY:
-			await dialogue.talk(player, amma.model, "Amma", ["Annachi's shop is at the start of the lane, walk away from the temple. Look at the list with L."])
+			await dialogue.talk(player, amma.model, "Amma", "amma/where")
 		Step.HOME:
-			await dialogue.talk(player, amma.model, "Amma", ["Milk, coriander... and the Mysore pak is still soft! Very good, da.",
-				"Me: I ate only one toffee.", "Only one? Your tongue is orange!", "Go, play a little. Appa comes at eight, and he promised parotta."])
+			await dialogue.talk(player, amma.model, "Amma", "amma/bag")
 			player.carry_bag(false)
 			QuestManager.go_to(Step.WAIT)
 			seat.enabled = true
@@ -198,26 +193,24 @@ func _talk_amma(_who: Player) -> void:
 			else:
 				_on_time(TimeManager.hour)  # he was late, and the clock may stand still
 		Step.WAIT:
-			await dialogue.talk(player, amma.model, "Amma", ["Not yet, kanna. Listen for the motorbike. Sit on the thinnai if your legs are tired."])
+			await dialogue.talk(player, amma.model, "Amma", "amma/wait")
 		_:
-			await dialogue.talk(player, amma.model, "Amma", ["Take the parotta up before it gets cold!"] if QuestManager.step == Step.TERRACE else ["Look how clear it is tonight. No moon, only stars."] if QuestManager.step >= Step.SKY else ["Appa is there! Go, help him."])
+			await dialogue.talk(player, amma.model, "Amma", "amma/up" if QuestManager.step == Step.TERRACE else "amma/sky" if QuestManager.step >= Step.SKY else "amma/appa")
 
 
 func _talk_annachi(_who: Player) -> void:
 	match QuestManager.step:
 		Step.PAY:
-			await dialogue.talk(player, annachi.model, "Annachi", ["Milk, coriander, Mysore pak... that makes thirty-four rupees.",
-				"Me: Amma gave forty.", "Then six rupees back, and one orange toffee, because you can count.", "Greet your Appa from me!"])
+			await dialogue.talk(player, annachi.model, "Annachi", "annachi/pay")
 			EventBus.play("coins", annachi.global_position)
 			QuestManager.go_to(Step.HOME)
 		Step.SHOP:
 			var left := QuestManager.ITEMS.filter(func(item: String) -> bool: return not item in QuestManager.bag)
-			await dialogue.talk(player, annachi.model, "Annachi", ["Vaa, thambi! Take it yourself, you know where everything is.",
-				{"Milk packet": "The milk is on the red ice box.", "Coriander": "The coriander is with the vegetables, fresh from the morning.", "Mysore pak": "The Mysore pak is on the counter, in the box."}[left[0]]])
+			await dialogue.talk(player, annachi.model, "Annachi", {"Milk packet": "annachi/milk", "Coriander": "annachi/coriander", "Mysore pak": "annachi/mysorepak"}[left[0]])
 		Step.AMMA:
-			await dialogue.talk(player, annachi.model, "Annachi", ["No list, no shopping! Ask your Amma what she needs."])
+			await dialogue.talk(player, annachi.model, "Annachi", "annachi/nolist")
 		_:
-			await dialogue.talk(player, annachi.model, "Annachi", ["Still awake, thambi? I close at half past nine."])
+			await dialogue.talk(player, annachi.model, "Annachi", "annachi/late")
 
 
 func _take(item: String, spot: Node3D, take: Interactable) -> void:
@@ -255,7 +248,7 @@ func glide(hour: float, seconds: float) -> void:
 # --- the top game
 
 func _talk_karthi(_who: Player) -> void:
-	await dialogue.talk(player, karthi.model, "Karthi", ["Dei! Look, my new pambaram. It has a brass ring!", "Three throws. If it sings, you win. Wind it slowly, and let go at the right moment!"])
+	await dialogue.talk(player, karthi.model, "Karthi", "karthi/start")
 	player.locked = true
 	player.face(_top.global_position)
 	var side := (_top.global_position - karthi.global_position).cross(Vector3.UP).normalized()
@@ -274,7 +267,7 @@ func _on_top_finished(best: float) -> void:
 	_player_camera().make_current()
 	player.locked = false
 	EventBus.used.emit("top game", _top.global_position)
-	var words := ["Mass, da! It slept like a real champion's top!", "Take my best marble. You earned it."] if best > 0.95 else ["Not bad! My brother needs a week for that."] if best > 0.6 else ["Practise, practise! Come again tomorrow."]
+	var words := "karthi/great" if best > 0.95 else "karthi/good" if best > 0.6 else "karthi/bad"
 	await dialogue.talk(player, karthi.model, "Karthi", words)
 
 
@@ -346,10 +339,9 @@ func _hold(who: PersonModel, thing: Node3D) -> void:
 
 func _talk_appa(_who: Player) -> void:
 	if QuestManager.step != Step.APPA:
-		await dialogue.talk(player, appa.model, "Appa", ["Go up, go up! I only wash my hands and come."] if QuestManager.step == Step.TERRACE else ["When I was ten, I lay on this same roof with my brothers."])
+		await dialogue.talk(player, appa.model, "Appa", "appa/wash" if QuestManager.step == Step.TERRACE else "appa/roof")
 		return
-	await dialogue.talk(player, appa.model, "Appa", ["Ei, champion! Still awake?", "Me: You promised parotta!", "And what do you think smells like this? From the shop near the bus stand, still hot, in a banana leaf.",
-		"Carry it up to the terrace. Priya and Babu are already there. No power cut tonight, but we switch off the light anyway: for the stars."])
+	await dialogue.talk(player, appa.model, "Appa", "appa/home")
 	appa.model.carries = false
 	player.model.carries = true
 	_hold(player.model, _parcel)
@@ -462,9 +454,9 @@ func _lie_down() -> void:
 	var turn := create_tween()
 	turn.tween_method(func(t: float) -> void: _sky.global_transform = from.interpolate_with(up, t), 0.0, 1.0, 7.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await turn.finished
-	for words: String in ["Priya: Look, the white river. Paati says it is the Kaveri of the sky.", "Babu: How many are there?", "Appa: More than all the rice in Thanjavur.",
-			"Amma: Eat your parotta before you count them.", "I wanted the evening never to end."]:
-		await curtain.words("", words, 2.4)
+	for line: Array in Lines.of("night/sky"):
+		dialogue.say("night", line)
+		await curtain.words("", line[1] if line[0] == "me" else "%s: %s" % [(line[0] as String).capitalize(), line[1]], 2.4)
 	await curtain.words("Thanjavur, 2002", "The evening when everybody was at home", 5.0)
 	QuestManager.go_to(Step.DONE)
 	await curtain.dark(1.5)

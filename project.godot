@@ -20,6 +20,7 @@ EventBus="*res://autoloads/event_bus.gd"
 QuestManager="*res://autoloads/quest_manager.gd"
 TimeManager="*res://autoloads/time_manager.gd"
 Festivals="*res://autoloads/festivals.gd"
+Settings="*res://autoloads/settings.gd"
 
 [display]
 

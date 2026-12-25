@@ -22,20 +22,18 @@ func _ready() -> void:
 	_things()
 	for side: Array in [[Vector3(0, 0, 0.0), Vector3(WIDE, 6.0, 0.16)], [Vector3(0, 0, -DEEP), Vector3(WIDE, 6.0, 0.16)], [Vector3(-WIDE / 2, 0, -DEEP / 2), Vector3(0.16, 6.0, DEEP)], [Vector3(WIDE / 2, 0, -DEEP / 2), Vector3(0.16, 6.0, DEEP)]]:
 		_fence(side[0], side[1])
-	_person(priya, "girl", "Priya", MAT + Vector3(1.25, 0.03, 0.45), -2.2, [
-		"I counted ninety-four stars. Then Babu sneezed and I lost my place.", "Lie down on the paai, you see them best from there."])
-	_person(babu, "small_boy", "Babu", MAT + Vector3(1.15, 0.03, -0.75), -1.2, [
-		"Is that one an aeroplane or a star?", "Me: It does not blink. A star!", "Then I want to go there."])
+	_person(priya, "girl", "Priya", MAT + Vector3(1.25, 0.03, 0.45), -2.2)
+	_person(babu, "small_boy", "Babu", MAT + Vector3(1.15, 0.03, -0.75), -1.2)
 	mat_place = Interactable.make(self, "Lie down on the paai", MAT + Vector3(0.0, 0.3, 0), 1.3)
 	stairs = Interactable.make(self, "Go down to the street", Vector3(-1.95, 0.8, -5.0), 0.8)
 
 
-func _person(who: Townsperson, body: String, called: String, at: Vector3, turn: float, words: Array) -> void:
+func _person(who: Townsperson, body: String, called: String, at: Vector3, turn: float) -> void:
 	who.name = called
 	who.person = body
 	who.who = called
 	who.pose = PersonModel.Pose.SIT_FLOOR
-	who.lines = {-1: words}
+	who.voice = called.to_lower()
 	who.transform = Transform3D(Basis(Vector3.UP, turn), at)
 	add_child(who)
 

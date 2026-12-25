@@ -106,6 +106,7 @@ func _float_things() -> void:
 	_inside.collision_layer = 0
 	_inside.collision_mask = 8
 	_inside.add_child(collision)
+	_inside.body_entered.connect(func(body: Node3D) -> void: EventBus.play("splash", body.global_position))
 	add_child(_inside)
 
 

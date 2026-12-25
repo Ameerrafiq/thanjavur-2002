@@ -29,7 +29,7 @@ var _parts: Array[Array] = [
 	[_test_speeds, _test_movement_follows_camera, _test_jump, _test_thinnai, _test_walk_whole_lane, _test_cannot_leave, _test_camera_stays_out_of_walls, _test_camera_limits, _test_lane_is_varied, _test_light, _test_objects_block],
 	[_test_doors_are_free, _test_cannot_leave_festival_street, _test_walk_festival_street, _test_time, _test_look, _test_festivals, _test_physics, _test_pool, _test_feet, _test_keys],
 	[_test_story],
-	[_test_ways_of_the_story, _test_people]]
+	[_test_ways_of_the_story, _test_people, _test_sound]]
 
 
 func _run() -> void:
@@ -491,7 +491,7 @@ func _test_light() -> void:
 func _test_keys() -> void:
 	var wrong: Array[String] = []
 	var keys := {KEY_W: "move_forward", KEY_S: "move_back", KEY_A: "move_left", KEY_D: "move_right",
-		KEY_SHIFT: "sprint", KEY_CTRL: "walk", KEY_SPACE: "jump", KEY_T: "fast_time", KEY_F: "next_festival", KEY_E: "interact", KEY_L: "show_list", KEY_Q: "leave_game"}
+		KEY_SHIFT: "sprint", KEY_CTRL: "walk", KEY_SPACE: "jump", KEY_T: "fast_time", KEY_F: "next_festival", KEY_E: "interact", KEY_L: "show_list", KEY_Q: "leave_game", KEY_M: "sound"}
 	var festivals := get_tree().root.get_node("Festivals")
 	var festival_before: int = festivals.current
 	_clock.set_hour(_clock.START)
@@ -706,6 +706,51 @@ func _test_people() -> void:
 		if walkers[i].global_position.distance_to(before[i]) > 1.0:
 			walked += 1
 	_check("T58 neighbours stroll up and down both streets", walkers.size() == 4 and walked >= 3, [walkers.size(), walked])
+
+
+func _test_sound() -> void:
+	await _fresh_lane()
+	var sounds: Soundscape = _lane.get_node("Soundscape")
+	_festivals.choose(1)
+	var missing: Array[String] = []
+	for sound: String in ["step", "step_stone", "voice", "crow", "koel", "sparrows", "crickets", "wind", "coins", "paper", "wood", "thud", "clank", "splash", "top_spin",
+			"engine", "horn", "temple_bell", "church_bell", "call_to_prayer", "burst", "fountain", "music_evening", "music_night"]:
+		if not sounds._files.has(sound):
+			missing.append(sound)
+	_check("T59 every sound of the town is there", missing.is_empty(), missing)
+	sounds.played.clear()
+	Input.action_press("move_forward")
+	await _ticks(60)
+	_release_all()
+	var steps := sounds.played.count("step")
+	var house: House = _lane.get_node("HomeLane/Houses/House2")
+	_place(house.to_global(Vector3(-1.6, House.THINNAI_HEIGHT, 0.45)))
+	_look_at(house.to_global(Vector3(-0.8, 0, 0.45)))
+	await _ticks(10)
+	Input.action_press("move_forward")
+	await _ticks(16)
+	_release_all()
+	_check("T60 a jog of one second is 3 to 5 steps on earth, and a porch sounds like stone", steps >= 3 and steps <= 5 and sounds.played.has("step_stone"), [steps, sounds.played])
+	# a whole evening in 80 seconds: every bell once, at its time, and nothing sounds through the call to prayer
+	sounds.played.clear()
+	var heard := {}
+	var mixed: Array[String] = []
+	TimeManager.set_hour(17.5)
+	for i in 60 * 80:
+		TimeManager.set_hour(17.5 + i / 1200.0)
+		await get_tree().physics_frame
+		for bell: String in ["temple_bell", "church_bell", "call_to_prayer", "burst", "fountain"]:
+			if sounds.played.has(bell) and not heard.has(bell):
+				heard[bell] = TimeManager.hour
+		if sounds._ringing == "call_to_prayer" and (sounds.played[-1].ends_with("_bell")):
+			mixed.append(sounds.played[-1])
+	_check("T61 temple bell, call to prayer, church bell and fireworks at their time, never through each other", heard.size() == 5 and mixed.is_empty()
+		and absf(heard["temple_bell"] - 18.0) < 0.1 and absf(heard["call_to_prayer"] - 18.55) < 0.2 and heard["church_bell"] > heard["call_to_prayer"], [heard, mixed])
+	_check("T62 birds by day, crickets and slow music at night", sounds._loops["crickets"].volume_linear > 0.2 and sounds._loops["music_night"].volume_linear > 0.15 and sounds._loops["music_evening"].volume_linear < 0.01, "")
+	await _press(KEY_M)
+	var off := AudioServer.is_bus_mute(0)
+	await _press(KEY_M)
+	_check("T63 M switches the sound off and on", off and not AudioServer.is_bus_mute(0), off)
 
 
 func _key(key: Key, pressed: bool) -> void:

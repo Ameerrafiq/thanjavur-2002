@@ -2,7 +2,7 @@ class_name Hud
 extends CanvasLayer
 ## The time, what to do next, what [E] does here, and short thoughts. For a while also the keys.
 
-const HINT := "Click and move the mouse to look   ·   W A S D walk   ·   Shift run   ·   Space jump   ·   E talk or take   ·   L list   ·   F next festival   ·   T faster time"
+const HINT := "Click and move the mouse to look   ·   W A S D walk   ·   Shift run   ·   Space jump   ·   E talk or take   ·   L list   ·   F next festival   ·   T faster time   ·   M sound"
 
 @export var player: Player
 

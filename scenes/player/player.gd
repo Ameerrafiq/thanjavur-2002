@@ -26,6 +26,20 @@ var _swing := 0.0
 @onready var _camera_rig: CameraRig = $CameraRig
 
 
+func _ready() -> void:
+	model.stepped.connect(_on_step)
+
+
+## Soft on the earth of the street, harder on stone and cement, and louder when he runs.
+func _on_step() -> void:
+	var stone := false
+	for i in get_slide_collision_count():
+		var under := get_slide_collision(i)
+		if under.get_normal().y > 0.7 and under.get_collider() is Node:
+			stone = (under.get_collider() as Node).name != &"Ground"
+	EventBus.play("step_stone" if stone else "step", global_position, 0.6 + 0.12 * Vector2(velocity.x, velocity.z).length())
+
+
 ## The way he looks.
 func facing() -> Vector3:
 	return model.global_basis.z.normalized()
@@ -88,6 +102,8 @@ func _push(wanted: Vector3) -> void:
 		if faster <= 0.0:
 			continue
 		var light := clampf(1.0 - thing.mass / 2.0, 0.0, 1.0)
+		if thing is LooseThing and faster > 1.0:
+			(thing as LooseThing).knock(faster)
 		thing.apply_impulse((way * (1.0 + 0.7 * light) + Vector3.UP * 0.30 * light) * faster * minf(thing.mass, STRENGTH), hit.get_position() - thing.global_position)
 
 

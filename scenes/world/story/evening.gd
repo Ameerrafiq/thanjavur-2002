@@ -208,7 +208,7 @@ func _talk_annachi(_who: Player) -> void:
 		Step.PAY:
 			await dialogue.talk(player, annachi.model, "Annachi", ["Milk, coriander, Mysore pak... that makes thirty-four rupees.",
 				"Me: Amma gave forty.", "Then six rupees back, and one orange toffee, because you can count.", "Greet your Appa from me!"])
-			EventBus.noise.emit("coins", annachi.global_position)
+			EventBus.play("coins", annachi.global_position)
 			QuestManager.go_to(Step.HOME)
 		Step.SHOP:
 			var left := QuestManager.ITEMS.filter(func(item: String) -> bool: return not item in QuestManager.bag)
@@ -267,7 +267,7 @@ func _talk_karthi(_who: Player) -> void:
 func _on_thrown(quality: float) -> void:
 	_spin = quality
 	_spin_time = 0.0
-	EventBus.noise.emit("top_spin" if quality > 0.2 else "wood", _top.global_position)
+	EventBus.play("top_spin" if quality > 0.2 else "wood", _top.global_position)
 
 
 func _on_top_finished(best: float) -> void:
@@ -316,7 +316,7 @@ func _appa_comes() -> void:
 	bike.process_mode = Node.PROCESS_MODE_INHERIT
 	bike.show()
 	bike.ride(places, _rider)
-	EventBus.noise.emit("horn", places[0])
+	EventBus.play("horn", places[0])
 	EventBus.thought.emit("A headlight at the corner... that is Appa's motorbike!")
 
 
@@ -401,7 +401,7 @@ func _go_up() -> void:
 		_set_table()
 		QuestManager.go_to(Step.SKY)
 		terrace.mat_place.enabled = true
-	_move_player(terrace.global_transform * terrace.arrival, terrace.global_basis * Vector3(0.75, 0, -0.66))
+	_move_player(terrace.global_transform * terrace.arrival, terrace.global_basis * Vector3(0.90, 0, -0.42))
 	await curtain.light()
 	player.locked = false
 	if TimeManager.hour < STARS:
@@ -470,7 +470,7 @@ func _lie_down() -> void:
 	await curtain.dark(1.5)
 	player.model.pose = PersonModel.Pose.STAND
 	player.model.basis = Basis(Vector3.UP, PI)
-	_move_player(terrace.global_transform * terrace.arrival, terrace.global_basis * Vector3(0.75, 0, -0.66))
+	_move_player(terrace.global_transform * terrace.arrival, terrace.global_basis * Vector3(0.90, 0, -0.42))
 	player.set_physics_process(true)
 	_player_camera().make_current()
 	(get_node("../Hud") as CanvasLayer).show()

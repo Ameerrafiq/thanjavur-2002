@@ -5,5 +5,10 @@ extends Node
 signal used(what: String, at: Vector3)
 ## A short thought or remark at the bottom of the screen.
 signal thought(text: String)
-## Play a sound once, somewhere in the town.
-signal noise(sound: String, at: Vector3)
+## A sound somewhere in the town. Soundscape plays it.
+signal noise(sound: String, at: Vector3, loud: float, pitch: float)
+
+
+## Asks for a sound. Without a place it is heard as if it were on the screen.
+func play(sound: String, at := Vector3.INF, loud := 1.0, pitch := 1.0) -> void:
+	noise.emit(sound, at, loud, pitch)

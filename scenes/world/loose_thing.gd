@@ -20,6 +20,9 @@ static var _meshes: Dictionary = {}
 
 var kind := Kind.RUBBER_BALL
 
+var _before := Vector3.ZERO
+var _knocked := 0
+
 
 static func make(of: Kind, at: Transform3D) -> LooseThing:
 	var thing := LooseThing.new()
@@ -39,6 +42,9 @@ func _ready() -> void:
 	linear_damp = nature.air
 	collision_layer = 8
 	collision_mask = 1 | 2 | 4 | 8
+	contact_monitor = true
+	max_contacts_reported = 2
+	body_entered.connect(func(_body: Node) -> void: knock((linear_velocity - _before).length()))
 	continuous_cd = kind == Kind.RUBBER_BALL
 	var part := MeshInstance3D.new()
 	part.mesh = _mesh(kind)
@@ -47,6 +53,21 @@ func _ready() -> void:
 	var collision := CollisionShape3D.new()
 	collision.shape = _shape(kind)
 	add_child(collision)
+
+
+func _physics_process(_delta: float) -> void:
+	if not sleeping:
+		_before = linear_velocity
+
+
+## The sound of a hit; "speed" is how suddenly it changed, in metres per second.
+func knock(speed: float) -> void:
+	var now := Time.get_ticks_msec()
+	if speed < 0.9 or now - _knocked < 120:
+		return
+	_knocked = now
+	var sound: String = {Kind.TIN: "clank", Kind.CRATE: "wood", Kind.COCONUT: "wood", Kind.CLAY_POT: "clank"}.get(kind, "thud")
+	EventBus.play(sound, global_position, clampf(speed / 5.0, 0.1, 1.0), 0.75 if kind == Kind.CLAY_POT else 1.0)
 
 
 ## Every mesh has its middle at the origin, so that it turns around its own weight.

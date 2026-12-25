@@ -18,6 +18,7 @@ var _light := SpotLight3D.new()
 var _glow: MeshInstance3D
 var _rider: PersonModel
 var _solid := StaticBody3D.new()
+var _engine := AudioStreamPlayer3D.new()
 
 
 func _ready() -> void:
@@ -32,6 +33,10 @@ func _ready() -> void:
 	_light.spot_attenuation = 0.8
 	_light.shadow_enabled = true
 	add_child(_light)
+	_engine.stream = Soundscape.endless(load("res://assets/sounds/engine.wav"))
+	_engine.unit_size = 9.0
+	_engine.volume_db = -9.0
+	add_child(_engine)
 	lit(false)
 
 
@@ -53,6 +58,7 @@ func ride(places: PackedVector3Array, rider: PersonModel) -> void:
 	_rider = rider
 	riding = true
 	lit(true)
+	_engine.play()
 	_solid.process_mode = Node.PROCESS_MODE_DISABLED
 	_follow(0.0)
 
@@ -83,8 +89,10 @@ func _follow(delta: float) -> void:
 	global_position = here + Vector3.UP * 0.006 * sin(_along * 9.0)
 	for wheel in _wheels:
 		wheel.rotate_x(_speed * delta / WHEEL)
+	_engine.pitch_scale = 0.72 + 0.75 * _speed / SPEED
 	if left < 0.25:
 		riding = false
+		_engine.stop()
 		rotation.z = 0.0
 		_solid.process_mode = Node.PROCESS_MODE_INHERIT
 		arrived.emit()

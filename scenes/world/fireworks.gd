@@ -41,6 +41,7 @@ func _process(delta: float) -> void:
 		_next_fountain = _random.randf_range(1.5, 3.0)
 		var fountain := _fountains[_turn % _fountains.size()]
 		fountain.emitting = true
+		EventBus.play("fountain", fountain.global_position)
 		(fountain.get_child(0) as Timer).start()
 		_turn += 1
 	_next_burst -= delta
@@ -59,6 +60,8 @@ func shoot(number: int) -> void:
 	_flashes[number].global_position = at + Vector3.DOWN * 8.0
 	_flashes[number].light_color = COLORS[number].lerp(Color.WHITE, 0.3)
 	_flashes[number].light_energy = 2.2
+	await get_tree().create_timer(at.distance_to(middle) / 340.0).timeout  # sound is slower than light
+	EventBus.play("burst", at)
 
 
 func _fountain(at: Vector3) -> GPUParticles3D:

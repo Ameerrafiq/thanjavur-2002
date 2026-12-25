@@ -46,7 +46,7 @@ func open() -> void:
 	_page.position = goal + Vector2(120, 40)
 	move.tween_property(_page, "position", goal, 0.45)
 	move.tween_property(_page, "modulate:a", 1.0, 0.25)
-	EventBus.noise.emit("paper", Vector3.INF)
+	EventBus.play("paper")
 
 
 func close() -> void:

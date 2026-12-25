@@ -5,6 +5,8 @@ extends CanvasLayer
 signal next
 
 const SPEED := 46.0  # letters per second
+## How high each person speaks. Men are 1.
+const VOICES := {"boy": 1.95, "friend": 1.85, "small_boy": 2.15, "girl": 2.05, "amma": 1.62, "paati": 1.50, "thatha": 0.92, "annachi": 0.88}
 
 var open := false
 
@@ -14,6 +16,7 @@ var _name := Paper.label("", 19, Paper.RED, Paper.serif())
 var _text := Paper.label("", 23)
 var _more := Paper.label("E  ▸", 16, Paper.RED)
 var _shown := 0.0
+var _pitch := 1.0
 var _on_me := false
 
 
@@ -43,9 +46,9 @@ func _ready() -> void:
 	add_child(_camera)
 	var fill := OmniLight3D.new()  # a soft light on the face, as in a film
 	fill.light_color = Color(1.0, 0.90, 0.78)
-	fill.light_energy = 0.55
-	fill.light_specular = 0.2
-	fill.omni_range = 3.2
+	fill.light_energy = 1.25
+	fill.light_specular = 0.1
+	fill.omni_range = 3.6
 	fill.position = Vector3(-0.5, 0.35, 0.0)
 	_camera.add_child(fill)
 
@@ -74,6 +77,7 @@ func talk(player: Player, person: PersonModel, who: String, lines: Array) -> voi
 		_text.text = line.trim_prefix("Me: ")
 		_shown = 0.0
 		_text.visible_ratio = 0.0
+		_pitch = VOICES.get("boy" if mine else person.person, 1.0)
 		person.talking = not mine
 		player.model.talking = mine
 		if mine != _on_me:
@@ -121,7 +125,7 @@ func _process(delta: float) -> void:
 	_shown += delta * SPEED
 	_text.visible_characters = int(_shown)
 	if int(_shown) / 4 != before / 4 and _shown < _text.text.length():
-		EventBus.noise.emit("voice_high" if _name.text == "Me" else "voice", _camera.global_position)
+		EventBus.play("voice", Vector3.INF, 1.0, _pitch)
 	_more.modulate.a = 1.0 if _shown >= _text.text.length() else 0.25
 
 

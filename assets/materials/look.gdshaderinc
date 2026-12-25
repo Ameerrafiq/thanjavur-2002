@@ -37,3 +37,14 @@ vec3 bumped(vec3 normal, vec3 at, float height) {
 	vec3 slope = sign(size) * (dFdx(height) * a + dFdy(height) * b);
 	return normalize(abs(size) * normal - slope);
 }
+
+// The moving net of light that waves throw on the bottom.
+float light_net(vec2 at, float time) {
+	vec2 bent = at + 0.35 * vec2(soft_noise(vec3(at * 1.3, time)), soft_noise(vec3(at.yx * 1.3 + 5.0, time)));
+	float ridge = 1.0 - abs(2.0 * soft_noise(vec3(bent * 2.1, time * 0.7)) - 1.0);
+	return pow(ridge, 7.0);
+}
+
+float caustics(vec2 at, float time) {
+	return light_net(at, time * 0.45) + light_net(at * 1.35 + 3.0, time * 0.38 + 4.0) * 0.7;
+}

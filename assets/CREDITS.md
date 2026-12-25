@@ -10,6 +10,9 @@ Everything here may be used in a game that is sold. CC0 means that no permission
 | `textures/gravel_color.jpg` | [Sandy Gravel 02](https://polyhaven.com/a/sandy_gravel_02), Poly Haven | CC0 |
 | `textures/wood_*.jpg` | [Old Planks 02](https://polyhaven.com/a/old_planks_02), Poly Haven | CC0 |
 | `textures/bark_*.jpg` | [Chinese Hackberry Bark](https://polyhaven.com/a/chinese_hackberry_bark), Poly Haven | CC0 |
+| `textures/stone_*.jpg` | [Large Sandstone Blocks 01](https://polyhaven.com/a/large_sandstone_blocks_01), Poly Haven | CC0 |
+| `textures/tile_*.jpg` | [Sandstone Cracks](https://polyhaven.com/a/sandstone_cracks), Poly Haven | CC0 |
+| `textures/asphalt_*.jpg` | [Asphalt 02](https://polyhaven.com/a/asphalt_02), Poly Haven | CC0 |
 | `textures/neem_leaves.png`, `kolam.png`, `noise.png` | Drawn by `tools/make_textures.py` | Ours |
 | `materials/` | Written for this game | Ours |
 | `sounds/*.wav` | Calculated by `tools/make_sounds.py`, the music too | Ours |

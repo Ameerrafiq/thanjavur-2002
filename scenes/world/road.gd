@@ -1,7 +1,7 @@
 @tool
 class_name Road
 extends MeshInstance3D
-## The surface of the lane: a slightly uneven strip along a Path3D, with a low middle.
+## The surface of a street: a slightly uneven strip along a Path3D, with a low middle. Trodden earth, or asphalt.
 
 const ACROSS := 12
 const STEP := 0.5
@@ -10,6 +10,7 @@ const STEP := 0.5
 @export var half_width := 3.75
 ## How far it goes on before the start and after the end of the route.
 @export var beyond := Vector2(4.0, 4.0)
+@export var asphalt := false
 
 
 func _ready() -> void:
@@ -25,7 +26,7 @@ func _ready() -> void:
 		for i in ACROSS + 1:
 			var x := lerpf(-half_width, half_width, float(i) / ACROSS)
 			var height := 0.026 + 0.030 * smoothstep(half_width * 0.42, half_width * 0.96, absf(x)) + 0.010 * sin(along * 1.9 + x * 2.3) * sin(along * 0.7 - x)
-			tool.set_uv(Vector2(x * 3.75 / half_width, along))
+			tool.set_uv(Vector2(x if asphalt else x * 3.75 / half_width, along))
 			tool.add_vertex(frame * Vector3(x, height, 0))
 	for row in rows:
 		for i in ACROSS:
@@ -36,7 +37,7 @@ func _ready() -> void:
 	tool.generate_normals()
 	tool.generate_tangents()
 	mesh = tool.commit()
-	material_override = Materials.road()
+	material_override = Materials.asphalt() if asphalt else Materials.road()
 	gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	layers = 2  # not in the mirror of the water, which looks up from below
 

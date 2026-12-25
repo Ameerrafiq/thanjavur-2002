@@ -14,6 +14,8 @@ var _random := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_random.seed = 77
+	for street: Street in get_parent().find_children("*", "Street", true, false):
+		routes.append(street.route)
 	var roofs: Array[Transform3D] = []
 	var walls: Array[Color] = []
 	var crowns: Array[Transform3D] = []
@@ -46,8 +48,11 @@ func _from_street(at: Vector3) -> float:
 	var nearest := INF
 	for route in routes:
 		nearest = minf(nearest, route.curve.get_closest_point(at).distance_to(at))
+	for area in MainRoad.FIELDS:
+		if area.grow(6.0).has_point(Vector2(at.x, at.z)):
+			return 0.0
 	# the yards of the mosque and the church, and the temple tower
-	for spot: Vector3 in [Vector3(-14, 0, 40), Vector3(10, 0, 92), Vector3(3, 0, -99)]:
+	for spot: Vector3 in [Vector3(-14, 0, 40), Vector3(10, 0, 92), Vector3(3, 0, -99), Vector3(-22, 0, -99), Vector3(26, 0, -92)]:
 		nearest = minf(nearest, spot.distance_to(at) - 2.0)
 	return nearest
 

@@ -109,7 +109,8 @@ func _build_walls() -> void:
 	walls.name = "Walls"
 	var points := {1.0: PackedVector3Array(), -1.0: PackedVector3Array()}
 	for side: float in points:
-		_wall(walls, Vector3(-side * 3.95, 0, 3.2), spot(0.6, side * WALL).origin)
+		if side > 0:  # on the other side the alley to the main road begins
+			_wall(walls, Vector3(-side * 3.95, 0, 3.2), spot(0.6, side * WALL).origin)
 		var along := 0.6
 		while along < 69.5:
 			var next := minf(along + 2.9, 69.5)

@@ -55,10 +55,6 @@ script = ExtResource("12")
 transform = Transform3D(-1, 0, 0.0003, 0, 1, 0, -0.0003, 0, -1, -3.9505, 0.75, 1.5405)
 shape = SubResource("BoxShape3D_14")
 
-[node name="Shape2" type="CollisionShape3D" parent="CompoundWalls"]
-transform = Transform3D(-1, 0, 0.0003, 0, 1, 0, -0.0003, 0, -1, 3.9495, 0.75, 1.543)
-shape = SubResource("BoxShape3D_14")
-
 [node name="Shape3" type="CollisionShape3D" parent="CompoundWalls"]
 transform = Transform3D(-1, 0, 0.0043, 0, 1, 0, -0.0043, 0, -1, -3.9467, 0.75, -1.5588)
 shape = SubResource("BoxShape3D_14")
@@ -258,10 +254,6 @@ shape = SubResource("BoxShape3D_14")
 [node name="Shape52" type="CollisionShape3D" parent="CompoundWalls"]
 transform = Transform3D(-0.9806, 0, -0.1959, 0, 1, 0, 0.1959, 0, -0.9806, 8.5714, 0.75, -75.2857)
 shape = SubResource("BoxShape3D_14")
-
-[node name="ShapeEnd" type="CollisionShape3D" parent="CompoundWalls"]
-transform = Transform3D(-0.9806, 0, -0.1959, 0, 1, 0, 0.1959, 0, -0.9806, 4.6865, 1.1, -74.569)
-shape = SubResource("BoxShape3D_17")
 
 [node name="Houses" type="Node3D" parent="."]
 
@@ -715,8 +707,8 @@ script = ExtResource("11")
 tree_seed = 25
 seat = false
 
-[node name="Gopuram" type="Node3D" parent="Props"]
-transform = Transform3D(0.9806, 0, 0.1959, 0, 1, 0, -0.1959, 0, 0.9806, 2.8478, 0, -99.0839)
+[node name="Gopuram" type="StaticBody3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -98)
 script = ExtResource("14")
 
 [node name="WaterTank" parent="Props" instance=ExtResource("6")]

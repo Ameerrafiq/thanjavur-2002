@@ -15,6 +15,10 @@ static func road() -> ShaderMaterial:
 	return _shader("road", {"earth": "earth_color.jpg", "gravel": "gravel_color.jpg", "bumps": "earth_normal.jpg", "noise": "noise.png"})
 
 
+static func asphalt() -> ShaderMaterial:
+	return _shader("asphalt", {"tar": "asphalt_color.jpg", "bumps": "asphalt_normal.jpg", "earth": "earth_color.jpg", "noise": "noise.png"})
+
+
 static func leaves() -> ShaderMaterial:
 	return _shader("leaves", {"leaf": "neem_leaves.png"})
 
@@ -46,12 +50,41 @@ static func bark() -> ShaderMaterial:
 	return _surface("bark", {"roughness": 0.92, "scale": Vector2(2.0, 0.7), "brighter": 3.2, "rim": 0.15}, "bark")
 
 
+## Granite blocks, for the temple and the tank. The blocks go on over neighbouring parts.
+static func stone() -> ShaderMaterial:
+	return _surface("stone", {"roughness": 0.80, "scale": Vector2(0.42, 0.42), "brighter": 2.5, "dents": 0.003, "wear": 0.7, "by_place": true}, "stone")
+
+
+## The same granite under water, with the moving light that waves throw on it (caustics).
+static func wet_stone(water_level: float) -> ShaderMaterial:
+	if not _made.has("wet_stone"):
+		var material: ShaderMaterial = stone().duplicate()
+		material.set_shader_parameter("water_level", water_level)
+		_made["wet_stone"] = material
+	return _made["wet_stone"]
+
+
+## Burnt clay of roof tiles: every tile shows another piece of the picture.
+static func tile() -> ShaderMaterial:
+	return _surface("tile", {"roughness": 0.80, "scale": Vector2(1.3, 1.3), "brighter": 1.35, "dents": 0.001, "wear": 0.4, "by_place": true}, "tile")
+
+
+## Worn sandstone slabs to walk on.
+static func paving() -> ShaderMaterial:
+	return _surface("paving", {"roughness": 0.72, "scale": Vector2(0.55, 0.55), "brighter": 1.9, "dents": 0.0015, "wear": 0.5, "by_place": true}, "tile")
+
+
 static func clay() -> ShaderMaterial:
 	return _surface("clay", {"roughness": 0.82, "dents": 0.0025})
 
 
 static func polished() -> ShaderMaterial:
 	return _surface("polished", {"roughness": 0.36, "uneven": 0.7, "dents": 0.0008, "wear": 0.35})
+
+
+## A signboard with a tube light over it.
+static func board() -> ShaderMaterial:
+	return _surface("board", {"roughness": 0.5, "uneven": 0.6, "dents": 0.0008, "wear": 0.5, "lit": 0.85})
 
 
 static func iron() -> ShaderMaterial:
@@ -110,6 +143,8 @@ static func _surface(name: String, values: Dictionary, picture := "") -> ShaderM
 		if picture:
 			material.set_shader_parameter("picture", load(TEXTURES + picture + "_color.jpg"))
 			material.set_shader_parameter("bumps", load(TEXTURES + picture + "_normal.jpg"))
+			if ResourceLoader.exists(TEXTURES + picture + "_arm.jpg"):
+				material.set_shader_parameter("shade", load(TEXTURES + picture + "_arm.jpg"))
 		_made[name] = material
 	return _made[name]
 
@@ -131,3 +166,8 @@ static func _shader(name: String, textures: Dictionary) -> ShaderMaterial:
 
 static func cloth() -> ShaderMaterial:
 	return _shader("cloth", {})
+
+
+## Thin cloth and paper that light shines through, and that glows softly around a lamp.
+static func paper() -> ShaderMaterial:
+	return _shader("paper", {})

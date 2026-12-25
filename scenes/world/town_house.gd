@@ -501,10 +501,10 @@ func _tile_mesh() -> ArrayMesh:
 		for corner: Vector3 in [Vector3(b, 0.066, -0.25), Vector3(a, 0.066, -0.25), Vector3(a, 0.082, 0.0), Vector3(b, 0.082, 0.0)]:
 			ends.append(Vector3(cos(corner.x) * corner.y, sin(corner.x) * corner.y * 0.75, corner.z))
 		ends.reverse()
-		kit.quad(Materials.clay(), ends)
+		kit.quad(Materials.tile(), ends)
 		# the thick front edge
 		var inner := 0.066
-		kit.quad(Materials.clay(), [Vector3(cos(a) * inner, sin(a) * inner * 0.75, 0.0), Vector3(cos(a) * 0.082, sin(a) * 0.0615, 0.0),
+		kit.quad(Materials.tile(), [Vector3(cos(a) * inner, sin(a) * inner * 0.75, 0.0), Vector3(cos(a) * 0.082, sin(a) * 0.0615, 0.0),
 			Vector3(cos(b) * 0.082, sin(b) * 0.0615, 0.0), Vector3(cos(b) * inner, sin(b) * inner * 0.75, 0.0)], Color(0.8, 0.8, 0.8))
 	return kit.mesh()
 

@@ -38,11 +38,11 @@ The game uses no language model. `run.py` first asks Ollama to unload its model,
 In Godot choose Import, pick `project.godot`, and open `scenes/world/home_lane.tscn`. Click a house to change its width, depth, floors, colours, porch, pillars, parapet and roof in the Inspector. The things in the street are placed in `scenes/world/street_details.gd`. The houses of the second street are a table at the top of `scenes/world/festival_street.gd`, and the colours of the evening one in `scenes/world/daylight.gd`. What the neighbours say is in `scenes/npcs/neighbours.gd`, the story in `scenes/world/story/evening.gd`, and how loud each sound is in `scenes/world/soundscape.gd`.
 
 ## What is next
-Paused on 25 December 2026, on the branch `feature/level-up`. Every requirement is built. To go on, in this order:
+Paused on 25 December 2026. Every requirement is built, and everything is in `main`. To go on, in this order:
 
 1. Play it from New game to the end, and write down what feels wrong. Nobody has done that yet: the tests press the keys, but cannot tell whether it is fun, too hard or unclear.
 2. Listen: voices, steps, music. They were measured, not heard. Let somebody who speaks Tamil at home check the words.
-3. Fix what 1 and 2 bring up, then merge `feature/level-up` into `main`.
+3. Fix what 1 and 2 bring up, on a new branch.
 4. Later: moving fingers and richer faces (O6), and a build for Windows (O3). See [open issues](docs/risks.md).
 
 [The requirements](docs/requirements.md) say what is built. [The story](docs/story.md) tells everything, the ending too: read it after playing.

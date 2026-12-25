@@ -1,0 +1,40 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# my ideas stay on this Mac
+/docs/ideas.md
+/docs/ideas/
+
+# private data and media
+data/
+media/
+AgentWorkspace/
+briefing.json
+*.sqlite
+*.db
+*.log
+
+# machine and tool noise
+.DS_Store
+__pycache__/
+.venv/
+node_modules/
+build/
+dist/
+DerivedData/
+xcuserdata/
+.claude/settings.local.json
+
+# links to skills/ and agents/, made by scripts/install.py
+/.claude/skills
+/.claude/agents
+/.opencode/skills
+/.opencode/agents
+
+# Godot cache, made again on every import
+/.godot/

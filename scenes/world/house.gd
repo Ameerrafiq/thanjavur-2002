@@ -36,6 +36,10 @@ const TILE := Color(0.66, 0.32, 0.21)
 		_rebuild()
 
 
+func _enter_tree() -> void:
+	add_to_group("houses")
+
+
 func _ready() -> void:
 	_rebuild()
 

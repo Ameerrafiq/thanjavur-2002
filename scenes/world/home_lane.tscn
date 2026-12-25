@@ -1,12 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/street_lamp.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/water_tank.tscn" id="6"]
 [ext_resource type="Script" path="res://scenes/world/town_house.gd" id="8"]
 [ext_resource type="Script" path="res://scenes/world/road.gd" id="9"]
 [ext_resource type="Script" path="res://scenes/world/street_details.gd" id="10"]
-[ext_resource type="Script" path="res://scenes/world/props/old_neem.gd" id="11"]
+[ext_resource type="Script" path="res://scenes/world/props/street_tree.gd" id="11"]
 [ext_resource type="Script" path="res://scenes/world/compound_walls.gd" id="12"]
 [ext_resource type="Script" path="res://scenes/world/props/coconut_palm.gd" id="13"]
 [ext_resource type="Script" path="res://scenes/world/props/gopuram.gd" id="14"]
@@ -23,40 +22,6 @@ sun_curve = 0.12
 [sub_resource type="Sky" id="Sky_2"]
 sky_material = SubResource("ProceduralSkyMaterial_1")
 
-[sub_resource type="Environment" id="Environment_3"]
-background_mode = 2
-sky = SubResource("Sky_2")
-ambient_light_source = 3
-ambient_light_energy = 1.0
-tonemap_mode = 2
-tonemap_exposure = 1.25
-tonemap_white = 4.0
-sdfgi_enabled = true
-sdfgi_use_occlusion = true
-sdfgi_bounce_feedback = 0.5
-sdfgi_energy = 1.9
-ssao_enabled = true
-ssao_radius = 0.8
-ssao_intensity = 1.6
-adjustment_enabled = true
-adjustment_contrast = 1.04
-adjustment_saturation = 1.04
-volumetric_fog_enabled = true
-volumetric_fog_density = 0.006
-volumetric_fog_albedo = Color(1, 0.88, 0.72, 1)
-volumetric_fog_anisotropy = 0.6
-volumetric_fog_length = 48.0
-volumetric_fog_gi_inject = 0.6
-glow_enabled = true
-glow_intensity = 0.5
-glow_bloom = 0.05
-fog_enabled = true
-fog_light_color = Color(1, 0.80, 0.58, 1)
-fog_density = 0.0024
-fog_aerial_perspective = 0.5
-fog_sun_scatter = 0.12
-fog_sky_affect = 0.2
-
 [sub_resource type="Curve3D" id="Curve3D_4"]
 _data = {
 "points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0.0031, 0, -1.5, 0, 0, 0, 0, 0, 0, 0.0468, 0, -5.4443, 0, 0, 0, 0, 0, 0, 0.1605, 0, -9.3872, 0, 0, 0, 0, 0, 0, 0.3726, 0, -13.3259, 0, 0, 0, 0, 0, 0, 0.7158, 0, -17.2553, 0, 0, 0, 0, 0, 0, 1.2196, 0, -21.1673, 0, 0, 0, 0, 0, 0, 1.8995, 0, -25.0525, 0, 0, 0, 0, 0, 0, 2.7493, 0, -28.9041, 0, 0, 0, 0, 0, 0, 3.7436, 0, -32.7211, 0, 0, 0, 0, 0, 0, 4.8492, 0, -36.5075, 0, 0, 0, 0, 0, 0, 5.9354, 0, -40.2992, 0, 0, 0, 0, 0, 0, 6.7964, 0, -44.1479, 0, 0, 0, 0, 0, 0, 7.3724, 0, -48.0492, 0, 0, 0, 0, 0, 0, 7.6258, 0, -51.9844, 0, 0, 0, 0, 0, 0, 7.5606, 0, -55.9275, 0, 0, 0, 0, 0, 0, 7.2258, 0, -59.8573, 0, 0, 0, 0, 0, 0, 6.6927, 0, -63.7654, 0, 0, 0, 0, 0, 0, 6.0301, 0, -67.6538, 0, 0, 0, 0, 0, 0, 5.2921, 0, -71.5287),
@@ -64,54 +29,20 @@ _data = {
 }
 point_count = 19
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
-size = Vector3(300, 1, 300)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6"]
 albedo_color = Color(0.66, 0.5, 0.36, 1)
 roughness = 0.85
 
-[sub_resource type="BoxMesh" id="BoxMesh_7"]
-material = SubResource("StandardMaterial3D_6")
-size = Vector3(300, 1, 300)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_14"]
 size = Vector3(0.2, 1.5, 3.43)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_15"]
-size = Vector3(9, 2.2, 0.3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_17"]
 size = Vector3(9, 2.2, 0.3)
 
 [node name="HomeLane" type="Node3D"]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_3")
-
-[node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(-0.9703, -0.1022, 0.2193, 0.0000, 0.9063, 0.4226, -0.2419, 0.4101, -0.8794, 0, 20, 0)
-light_color = Color(1, 0.79, 0.53, 1)
-light_energy = 2.3
-light_angular_distance = 0.6
-light_bake_mode = 2
-shadow_enabled = true
-shadow_blur = 1.2
-shadow_normal_bias = 2.5
-directional_shadow_max_distance = 90.0
-
 [node name="Route" type="Path3D" parent="."]
 curve = SubResource("Curve3D_4")
-
-[node name="Ground" type="StaticBody3D" parent="."]
-
-[node name="Shape" type="CollisionShape3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -36)
-shape = SubResource("BoxShape3D_5")
-
-[node name="Mesh" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -36)
-mesh = SubResource("BoxMesh_7")
 
 [node name="Road" type="MeshInstance3D" parent="." node_paths=PackedStringArray("route")]
 script = ExtResource("9")
@@ -122,10 +53,6 @@ script = ExtResource("12")
 
 [node name="Shape1" type="CollisionShape3D" parent="CompoundWalls"]
 transform = Transform3D(-1, 0, 0.0003, 0, 1, 0, -0.0003, 0, -1, -3.9505, 0.75, 1.5405)
-shape = SubResource("BoxShape3D_14")
-
-[node name="Shape2" type="CollisionShape3D" parent="CompoundWalls"]
-transform = Transform3D(-1, 0, 0.0003, 0, 1, 0, -0.0003, 0, -1, 3.9495, 0.75, 1.543)
 shape = SubResource("BoxShape3D_14")
 
 [node name="Shape3" type="CollisionShape3D" parent="CompoundWalls"]
@@ -328,14 +255,6 @@ shape = SubResource("BoxShape3D_14")
 transform = Transform3D(-0.9806, 0, -0.1959, 0, 1, 0, 0.1959, 0, -0.9806, 8.5714, 0.75, -75.2857)
 shape = SubResource("BoxShape3D_14")
 
-[node name="ShapeStart" type="CollisionShape3D" parent="CompoundWalls"]
-transform = Transform3D(-1, 0, 0.0003, 0, 1, 0, -0.0003, 0, -1, -0.0005, 1.1, 1.6)
-shape = SubResource("BoxShape3D_15")
-
-[node name="ShapeEnd" type="CollisionShape3D" parent="CompoundWalls"]
-transform = Transform3D(-0.9806, 0, -0.1959, 0, 1, 0, 0.1959, 0, -0.9806, 4.6865, 1.1, -74.569)
-shape = SubResource("BoxShape3D_17")
-
 [node name="Houses" type="Node3D" parent="."]
 
 [node name="House1" type="StaticBody3D" parent="Houses"]
@@ -348,7 +267,7 @@ tint = Color(0.90, 0.82, 0.60, 1)
 tiled_porch = true
 shutters = Color(0.22, 0.37, 0.30, 1)
 seat = Color(0.46, 0.17, 0.12, 1)
-parapet = 2
+parapet = 3
 pillars = 1
 on_roof = 1
 
@@ -361,6 +280,7 @@ floors = 2
 tint = Color(0.55, 0.69, 0.74, 1)
 tiled_porch = true
 shutters = Color(0.22, 0.35, 0.44, 1)
+creeper = 1
 
 [node name="House3" type="StaticBody3D" parent="Houses"]
 transform = Transform3D(-0.107, 0, -0.9943, 0, 1, 0, 0.9943, 0, -0.107, 4.2974, 0, -16.8916)
@@ -402,9 +322,10 @@ tiled_porch = true
 shutters = Color(0.24, 0.40, 0.52, 1)
 door = Color(0.42, 0.18, 0.14, 1)
 seat = Color(0.46, 0.17, 0.12, 1)
-parapet = 2
+parapet = 3
 pillars = 0
 on_roof = 1
+creeper = 3
 
 [node name="House6" type="StaticBody3D" parent="Houses"]
 transform = Transform3D(-0.2784, 0, -0.9605, 0, 1, 0, 0.9605, 0, -0.2784, 8.8254, 0, -37.2275)
@@ -419,6 +340,7 @@ seat = Color(0.62, 0.46, 0.26, 1)
 parapet = 1
 pillars = 1
 on_roof = 0
+creeper = 2
 
 [node name="House7" type="StaticBody3D" parent="Houses"]
 transform = Transform3D(-0.1734, 0, -0.9848, 0, 1, 0, 0.9848, 0, -0.1734, 10.4508, 0, -44.1233)
@@ -445,9 +367,10 @@ tiled_porch = false
 shutters = Color(0.24, 0.40, 0.52, 1)
 door = Color(0.24, 0.40, 0.52, 1)
 seat = Color(0.46, 0.17, 0.12, 1)
-parapet = 2
+parapet = 3
 pillars = 2
-on_roof = 2
+on_roof = 1
+creeper = 1
 
 [node name="House9" type="StaticBody3D" parent="Houses"]
 transform = Transform3D(0.1, 0, -0.995, 0, 1, 0, 0.995, 0, 0.1, 10.9112, 0, -59.254)
@@ -502,6 +425,8 @@ floors = 1
 tint = Color(0.80, 0.77, 0.56, 1)
 tiled_porch = true
 shutters = Color(0.2, 0.36, 0.3, 1)
+creeper = 2
+parapet = 3
 
 [node name="House13" type="StaticBody3D" parent="Houses"]
 transform = Transform3D(0.118, 0, 0.993, 0, 1, 0, -0.993, 0, 0.118, -2.7449, 0, -18.6955)
@@ -527,9 +452,10 @@ tint = Color(0.88, 0.71, 0.66, 1)
 tiled_porch = true
 shutters = Color(0.38, 0.27, 0.18, 1)
 seat = Color(0.62, 0.46, 0.26, 1)
-parapet = 0
+parapet = 3
 pillars = 0
-on_roof = 2
+on_roof = 1
+creeper = 1
 
 [node name="House15" type="StaticBody3D" parent="Houses"]
 transform = Transform3D(0.2584, 0, 0.966, 0, 1, 0, -0.966, 0, 0.2584, -0.0646, 0, -32.439)
@@ -542,7 +468,7 @@ tiled_porch = true
 shutters = Color(0.42, 0.18, 0.14, 1)
 door = Color(0.24, 0.40, 0.52, 1)
 seat = Color(0.46, 0.17, 0.12, 1)
-parapet = 1
+parapet = 3
 pillars = 2
 on_roof = 0
 
@@ -573,6 +499,8 @@ seat = Color(0.46, 0.17, 0.12, 1)
 parapet = 0
 pillars = 0
 on_roof = 1
+creeper = 2
+crooked = 0.0
 
 [node name="House18" type="StaticBody3D" parent="Houses"]
 transform = Transform3D(0.0216, 0, 0.9998, 0, 1, 0, -0.9998, 0, 0.0216, 4.0292, 0, -52.1827)
@@ -602,6 +530,7 @@ seat = Color(0.50, 0.47, 0.43, 1)
 parapet = 2
 pillars = 1
 on_roof = 2
+creeper = 1
 
 [node name="House20" type="StaticBody3D" parent="Houses"]
 transform = Transform3D(-0.1703, 0, 0.9854, 0, 1, 0, -0.9854, 0, -0.1703, 2.7731, 0, -65.4083)
@@ -613,7 +542,7 @@ tint = Color(0.88, 0.71, 0.66, 1)
 tiled_porch = true
 shutters = Color(0.24, 0.40, 0.52, 1)
 seat = Color(0.27, 0.38, 0.32, 1)
-parapet = 0
+parapet = 3
 pillars = 2
 on_roof = 1
 
@@ -778,23 +707,14 @@ script = ExtResource("11")
 tree_seed = 25
 seat = false
 
-[node name="NeemTree6" type="StaticBody3D" parent="Props"]
-transform = Transform3D(-0.4755, 0, -0.8797, 0, 1, 0, 0.8797, 0, -0.4755, 2.9978, 0, 7.0009)
-script = ExtResource("11")
-tree_seed = 26
-seat = false
-
-[node name="Gopuram" type="Node3D" parent="Props"]
-transform = Transform3D(0.9806, 0, 0.1959, 0, 1, 0, -0.1959, 0, 0.9806, 2.8478, 0, -99.0839)
+[node name="Gopuram" type="StaticBody3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -98)
 script = ExtResource("14")
 
 [node name="WaterTank" parent="Props" instance=ExtResource("6")]
 transform = Transform3D(0.2668, 0, 0.9638, 0, 1, 0, -0.9638, 0, 0.2668, -19.4019, 0, -39.0686)
 
-[node name="Player" parent="." instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0031, 0.05, -1.5)
-
-[node name="OldNeem2" type="StaticBody3D" parent="Props"]
+[node name="OldNeem" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4084, 0, -42.5617)
 script = ExtResource("11")
 tree_seed = 9
@@ -804,6 +724,7 @@ script = ExtResource("10")
 to = 72.0
 route = NodePath("../Route")
 
-[node name="OldNeem" type="StaticBody3D" parent="Props"]
+[node name="Gulmohar" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.32, 0, -12.93)
 script = ExtResource("11")
+kind = 1

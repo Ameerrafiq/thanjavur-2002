@@ -79,3 +79,163 @@
 - Why: grass, stones and small objects disappear beyond 40 to 60 m, and yard trees throw no shadow. With the shadows, the whole lane ran at 89 frames per second; without them at 96.
 - Other options: simpler shadows everywhere, which look grainy.
 - Cost: a yard tree that comes into full view later needs its shadow back.
+
+## D14: One surface shader with noise, instead of plain colours
+- Date: 2026-12-25
+- Why: flat colours and clean edges made everything look like blocks. One shader gives wood, clay, metal and stone uneven colour and roughness, small bumps, worn edges and rim light. The noise is calculated, so it needs no pictures and no disk space.
+- Other options: painted textures per object (hours of work each), or bought models.
+- Cost: a little more work for the graphics chip per pixel.
+
+## D15: The mirror in the water is a second camera
+- Date: 2026-12-25
+- Why: Godot has no planar reflection of its own, and its screen-space one loses everything outside the picture. The second camera draws at half size, without bounce light and fog, and only when the pool is near and in sight.
+- Other options: a reflection probe, which is wrong for a flat pool.
+- Cost: the mirror shows the town without bounce light, so it is a bit plainer.
+
+## D16: One lamp is both sun and moon
+- Date: 2026-12-25
+- Why: a second light with shadows would cost as much as the first. At dusk it fades out, turns, and comes back as the moon.
+- Other options: two lights.
+- Cost: for about a minute of the evening nothing throws a shadow.
+
+## D17: Festivals are a choice (F), not a calendar
+- Date: 2026-12-25
+- Why: in 2002 Deepavali was on 4 November, Ramadan began about two days later and Christmas followed, so they belong to one season. A key shows each at once. The story can choose later.
+- Other options: a date that runs. That comes with the story.
+- Cost: none.
+
+## D18: The mosque faces east and the church faces west
+- Date: 2026-12-25
+- Why: in Thanjavur people pray towards the west, so the hall opens to the east. Old churches have the altar in the east. The sun sets behind Home Lane, so the church front gets the last light and the mosque stands against the sunset.
+- Other options: both towards the street.
+- Cost: from the street you see the side of the mosque first.
+
+## D19: Smooth edges with SMAA, bounce light at half size
+- Date: 2026-12-25
+- Why: the new look brought the slowest 1% of frames to 18 to 19 ms. Every effect was measured by switching it off. This change saves most and shows least: 15 to 16.4 ms, with all effects on.
+- Other options: a shorter shadow range or fewer shadow steps (measured: no gain), or leaving out an effect.
+- Cost: thin lines far away shimmer a little more than with MSAA.
+
+## D20: The upscaler is switched on by the town, not in the project settings
+- Date: 2026-12-25
+- Why: the setting in `project.godot` was never used, so edges stayed jagged. `town.gd` asks for MetalFX on a Mac and FSR 2 elsewhere. The game draws at 72% and the upscaler fills in the rest from earlier frames.
+- Other options: drawing at full size, which is too slow with all effects on.
+- Cost: something thin that moves fast can leave a faint trail.
+
+## D21: All ten people come from one script and one skeleton
+- Date: 2026-12-25
+- Why: one walk, one way to sit and one set of clothes shaders fit everybody, and a new neighbour is one line.
+- Other options: bought characters, which do not wear a saree or a veshti.
+- Cost: they look like a family of dolls, and their fingers do not move. This is the largest difference with Kena.
+
+## D22: The story is one script that reads from top to bottom
+- Date: 2026-12-25
+- Why: the evening is a fixed row of steps. `evening.gd` tells them in order, and `QuestManager` only knows the step and the bag.
+- Other options: a quest system with data files. Useful when there are more stories.
+- Cost: a second story needs its own script.
+
+## D23: Crooked walls and big roofs are part of the mesh
+- Date: 2026-12-25
+- Why: straight edges were the main reason why the street looked like blocks. Every house bends a little, in its own way.
+- Other options: more texture detail, which does not change the outline.
+- Cost: the boy's own house stays straight, because the terrace stands on it.
+
+## D24: Cheap shadows for trees
+- Date: 2026-12-25
+- Why: thousands of leaves in the shadow cost 2 to 3 ms per frame. A few simple shapes throw the shadow of a tree, and grass and stones throw none.
+- Other options: fewer leaves.
+- Cost: the shadow of a tree does not follow each twig.
+
+## D25: Our own sounds, and one recording
+- Date: 2026-12-25
+- Why: `tools/make_sounds.py` calculates every sound and the music, so nothing has to be downloaded or credited. The call to prayer is a real recording in the public domain: that should not be imitated. While it sounds, bells are silent and the music goes soft.
+- Other options: free sound packs, each with its own licence.
+- Cost: birds and engine sound a bit artificial. The recording is from Tunisia, not from Thanjavur.
+
+## D26: At night no surface is quite black
+- Date: 2026-12-25
+- Why: the rule is soft shadows, and people in the shade had no face. Every surface gives a trace of blue light at night, skin a little more, and in a talk a soft lamp stands beside the camera.
+- Other options: more lamps, each of which costs time.
+- Cost: none measured.
+
+## D27: Trees grow by space colonization
+- Date: 2026-12-25
+- Why: the old trees were balls of leaves on five bare stumps. Now points of light fill the crown and branches grow towards the nearest ones, so they fork where there is room. A branch is as thick as all its twigs together (Leonardo's rule). Points inside a house are left out, so a tree grows around it and the terrace stays free.
+- Other options: a rule that splits every branch in the same way, which was the old one, or bought models.
+- Cost: each tree has 1,000 to 1,400 bits of branch, made at the start. The frame rate did not drop, because there are fewer leaves.
+- Not true to the calendar: gulmohar and copperpod flower from April to June, and the festivals are in autumn. Chosen for the colour.
+
+## D28: Voices and faces are made once, not while playing
+- Date: 2026-12-25
+- Why: Piper speaks each line and Audio2Face calculates how the face moves with it. Both run on this Mac when a line changes. The game only plays the result, so it needs no model, no internet and no extra memory.
+- Faces: Audio2Face gives 52 face shapes. `make_voices.py` mixes them into the 12 movements that our people have, which come from MakeHuman.
+- Voices: children are grown-up speakers played higher and slower. Nobody imitates a known person.
+- Exception to "only CC0": the voices need a credit. Look at the Tamil licence (CC BY-SA) again before selling the game.
+- Other options: NVIDIA's own voices, which have no Tamil, or voices from a paid service.
+
+## D29: Buildings grow from rules (shape grammar)
+- Date: 2026-12-25
+- Why: a rule splits a box into smaller boxes with names, such as storey, bay and window, until a part stands there. The tower of the temple, the great stone tower and 23 shops come from a few rules and a table, and no two are equal. Parts that come often, such as figures, bottles and books, are drawn as copies.
+- Other options: placing each building by hand, or bought models.
+
+## D30: The ground has a hole, and water is real depth
+- Date: 2026-12-25
+- Why: you can only look into water when there is something below it. The ground is four pieces around the temple tank. The water shader bends what lies below, takes away light with every metre, and mirrors at a flat angle.
+- Cost: the mirror draws the scene a second time, with 0.42 of the pixels, only when somebody is near.
+
+## D31: Inner resolution 66%, three layers of bounce light
+- Date: 2026-12-25
+- Why: the temple street at night took 19 ms at worst. MetalFX makes the picture full size again. The sun's shadows reach 60 m, and small copies throw none.
+- Measured: 19.0 to 16.7 ms at double speed.
+
+## D32: The evening saves itself
+- Date: 2026-12-25
+- Why: one file outside the project, written after every step of the story and when you leave. "Continue" sets the step up as if you had just reached it, so the file stays small: step, bag, time, festival and place.
+- Going to the start menu loads the town again (a few seconds), so nothing half finished stays behind.
+
+## D33: The hall of the haunted house lies 60 m below the town
+- Date: 2026-12-25
+- Why: inside it must be dark at any hour, and larger than the front allows. A door that fades to black hides the step. The sun leaves out the drawing layer of the hall.
+
+## D34: The past is played, not filmed
+- Date: 2026-12-25
+- Why: a memory is a list of places, times and words, played by the same people as the town but in gold dust. So a new memory is a few lines of data, and he can walk around in it.
+- It stops with the last bite and goes on with the next. That makes food worth finding.
+
+## D35: Real dates
+- Date: 2026-12-25
+- Why: the story needs days, mornings and "the day before". Day 3 is Sunday 3 November 2002. The festivals follow their dates of that year; F still changes them by hand.
+
+## D36: The test windows leave the keyboard alone
+- Date: 2026-12-25
+- Why: keys typed in another program ended up in the picture run. The window now takes no input. The walk presses its keys from inside.
+
+## D37: Nobody sees a murder
+- Date: 2026-12-25
+- Why: the game is for 16 and older, but without blood. Arjun comes too late every time. He finds two glasses of cold tea, a burning torch, a radio that still plays, and the memory stops before anything happens.
+
+## D38: The player finds the habit, not the game
+- Date: 2026-12-25
+- Why: the four questions in the notebook can only be answered by somebody who listened. The clues are fair: each victim says that his portrait hangs in the window, and the portrait really hangs there on that day.
+
+## D39: One place decides how a step looks
+- Date: 2026-12-25
+- Why: `Trail._set_up(step)` shows and hides every person and thing. The same call serves the running story and a saved game, so both cannot differ.
+
+## D40: The power cut is one switch
+- Date: 2026-12-25
+- Why: every lamp, window and tube reads `TimeManager.lamps()` or the shader value `lamps`. Only the moon, and the torch of Arjun, do not.
+
+## D41: The water has its own sun
+- Date: 2026-12-25
+- Why: the mirror in the tank drew all shadows of the sun or moon a second time. In ripples nobody sees them. A copy of the sun without shadows, on a drawing layer that only the water mirror shows, saves about 2 ms.
+- Every other camera skips that layer (`town.gd`).
+
+## D42: The film look does not read the picture
+- Date: 2026-12-25
+- Why: grain and darker corners are drawn over the finished picture as one thin layer. An effect that reads the picture first would copy it every frame. The first try (grain 0.045, corners 0.30) looked too strong in the pictures; now 0.018 and 0.20.
+
+## D43: Rules for the sides and backs of houses, not for the church and mosque
+- Date: 2026-12-25
+- Why: from the alley the houses were bare boxes. Rules now give each side storeys, bays, windows, vents and a back door, and skip a wall that another house hides. The church and the mosque already have windows and arches on every side; drawing them again with rules would change nothing that a player sees.
+- A finished building forgets its rules (`ShapeGrammar.forget`). Before that, they kept 1 GB of raw data in memory.

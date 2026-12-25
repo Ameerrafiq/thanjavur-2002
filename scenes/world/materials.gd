@@ -15,47 +15,153 @@ static func road() -> ShaderMaterial:
 	return _shader("road", {"earth": "earth_color.jpg", "gravel": "gravel_color.jpg", "bumps": "earth_normal.jpg", "noise": "noise.png"})
 
 
+static func asphalt() -> ShaderMaterial:
+	return _shader("asphalt", {"tar": "asphalt_color.jpg", "bumps": "asphalt_normal.jpg", "earth": "earth_color.jpg", "noise": "noise.png"})
+
+
 static func leaves() -> ShaderMaterial:
 	return _shader("leaves", {"leaf": "neem_leaves.png"})
 
 
-## Wood, bark and clay use a picture. The others are one plain surface. Colour comes from the vertices.
-static func wood() -> StandardMaterial3D:
-	return _standard("wood", 0.72, "wood", Vector3(0.8, 0.8, 1), 2.1)
+## The same leaves without a picture: each is its own small shape.
+static func plants() -> ShaderMaterial:
+	return _shader("plants", {})
 
 
-static func bark() -> StandardMaterial3D:
-	return _standard("bark", 0.92, "bark", Vector3(2.0, 0.7, 1), 2.6)
+static func fields() -> ShaderMaterial:
+	return _shader("fields", {"earth": "earth_color.jpg", "bumps": "earth_normal.jpg"})
 
 
-static func clay() -> StandardMaterial3D:
-	return _standard("clay", 0.85)
+## Plaster that is painted every year, for the mosque and the church.
+static func fresh_plaster() -> ShaderMaterial:
+	if not _made.has("fresh"):
+		var material: ShaderMaterial = plaster().duplicate()
+		material.set_shader_parameter("age", 0.16)
+		_made["fresh"] = material
+	return _made["fresh"]
 
 
-static func polished() -> StandardMaterial3D:
-	return _standard("polished", 0.42)
+## The walls of a room that is open to the street.
+static func room() -> ShaderMaterial:
+	if not _made.has("room"):
+		var material: ShaderMaterial = plaster().duplicate()
+		material.set_shader_parameter("age", 0.10)
+		material.set_shader_parameter("daylight", 0.16)
+		_made["room"] = material
+	return _made["room"]
 
 
-static func iron() -> StandardMaterial3D:
-	return _standard("iron", 0.55)
+## Wood and bark use a picture. The others are one plain surface with noise. Colour comes from the vertices.
+static func wood() -> ShaderMaterial:
+	return _surface("wood", {"roughness": 0.66, "scale": Vector2(0.8, 0.8), "brighter": 3.6, "dents": 0.0, "wear": 0.45, "rim": 0.12}, "wood")
 
 
-static func plastic() -> StandardMaterial3D:
-	return _standard("plastic", 0.38)
+static func bark() -> ShaderMaterial:
+	return _surface("bark", {"roughness": 0.92, "scale": Vector2(2.0, 0.7), "brighter": 3.2, "rim": 0.15}, "bark")
 
 
-static func brass() -> StandardMaterial3D:
-	var material := _standard("brass", 0.32)
-	material.metallic = 0.85
-	return material
+## Granite blocks, for the temple and the tank. The blocks go on over neighbouring parts.
+static func stone() -> ShaderMaterial:
+	return _surface("stone", {"roughness": 0.80, "scale": Vector2(0.42, 0.42), "brighter": 2.5, "dents": 0.003, "wear": 0.7, "by_place": true}, "stone")
 
 
-static func glow() -> StandardMaterial3D:
-	var material := _standard("glow", 1.0)
-	material.emission_enabled = true
-	material.emission = Color(1.0, 0.55, 0.2)
-	material.emission_energy_multiplier = 2.5
-	return material
+## The same granite under water, with the moving light that waves throw on it (caustics).
+static func wet_stone(water_level: float) -> ShaderMaterial:
+	if not _made.has("wet_stone"):
+		var material: ShaderMaterial = stone().duplicate()
+		material.set_shader_parameter("water_level", water_level)
+		_made["wet_stone"] = material
+	return _made["wet_stone"]
+
+
+## Burnt clay of roof tiles: every tile shows another piece of the picture.
+static func tile() -> ShaderMaterial:
+	return _surface("tile", {"roughness": 0.80, "scale": Vector2(1.3, 1.3), "brighter": 1.35, "dents": 0.001, "wear": 0.4, "by_place": true}, "tile")
+
+
+## Worn sandstone slabs to walk on.
+static func paving() -> ShaderMaterial:
+	return _surface("paving", {"roughness": 0.72, "scale": Vector2(0.55, 0.55), "brighter": 1.9, "dents": 0.0015, "wear": 0.5, "by_place": true}, "tile")
+
+
+static func clay() -> ShaderMaterial:
+	return _surface("clay", {"roughness": 0.82, "dents": 0.0025})
+
+
+static func polished() -> ShaderMaterial:
+	return _surface("polished", {"roughness": 0.36, "uneven": 0.7, "dents": 0.0008, "wear": 0.35})
+
+
+## A signboard with a tube light over it.
+static func board() -> ShaderMaterial:
+	return _surface("board", {"roughness": 0.5, "uneven": 0.6, "dents": 0.0008, "wear": 0.5, "lit": 0.85})
+
+
+static func iron() -> ShaderMaterial:
+	return _surface("iron", {"roughness": 0.52, "uneven": 0.6, "wear": 0.8})
+
+
+static func plastic() -> ShaderMaterial:
+	return _surface("plastic", {"roughness": 0.36, "uneven": 0.25, "dents": 0.0004, "wear": 0.2, "rim": 0.25})
+
+
+static func brass() -> ShaderMaterial:
+	return _surface("brass", {"roughness": 0.30, "metal": 0.85, "uneven": 0.4, "wear": 0.3})
+
+
+## Flames. They burn by day too.
+static func glow() -> ShaderMaterial:
+	return light("glow", 1.9, 1.0, 0.25)
+
+
+## Tube lights, that go on when it gets dark.
+static func lamp() -> ShaderMaterial:
+	return light("lamp", 2.4, 0.12)
+
+
+## Rooms behind a window, lit when it gets dark.
+static func window() -> ShaderMaterial:
+	return shader("window")
+
+
+static func light(name: String, power: float, by_day: float, twinkle := 0.0) -> ShaderMaterial:
+	if not _made.has(name):
+		var material := ShaderMaterial.new()
+		material.shader = load("res://assets/materials/glow.gdshader")
+		material.set_shader_parameter("power", power)
+		material.set_shader_parameter("by_day", by_day)
+		material.set_shader_parameter("twinkle", twinkle)
+		_made[name] = material
+	return _made[name]
+
+
+## The same surface for things that move. Its noise sticks to the thing and not to the place.
+static func moving(material: ShaderMaterial) -> ShaderMaterial:
+	if not _made.has(material):
+		var copy: ShaderMaterial = material.duplicate()
+		copy.set_shader_parameter("moves", true)
+		_made[material] = copy
+	return _made[material]
+
+
+static func _surface(name: String, values: Dictionary, picture := "") -> ShaderMaterial:
+	if not _made.has(name):
+		var material := ShaderMaterial.new()
+		material.shader = load("res://assets/materials/surface.gdshader")
+		for key: String in values:
+			material.set_shader_parameter(key, values[key])
+		if picture:
+			material.set_shader_parameter("picture", load(TEXTURES + picture + "_color.jpg"))
+			material.set_shader_parameter("bumps", load(TEXTURES + picture + "_normal.jpg"))
+			if ResourceLoader.exists(TEXTURES + picture + "_arm.jpg"):
+				material.set_shader_parameter("shade", load(TEXTURES + picture + "_arm.jpg"))
+		_made[name] = material
+	return _made[name]
+
+
+## A shader without pictures.
+static func shader(name: String) -> ShaderMaterial:
+	return _shader(name, {})
 
 
 static func _shader(name: String, textures: Dictionary) -> ShaderMaterial:
@@ -68,18 +174,10 @@ static func _shader(name: String, textures: Dictionary) -> ShaderMaterial:
 	return _made[name]
 
 
-static func _standard(name: String, roughness: float, picture := "", scale := Vector3.ONE, brighter := 1.0) -> StandardMaterial3D:
-	if not _made.has(name):
-		var material := StandardMaterial3D.new()
-		material.vertex_color_use_as_albedo = true
-		material.vertex_color_is_srgb = true
-		material.roughness = roughness
-		material.metallic_specular = 0.35
-		if picture:
-			material.albedo_texture = load(TEXTURES + picture + "_color.jpg")
-			material.albedo_color = Color(brighter, brighter, brighter)
-			material.normal_enabled = true
-			material.normal_texture = load(TEXTURES + picture + "_normal.jpg")
-			material.uv1_scale = scale
-		_made[name] = material
-	return _made[name]
+static func cloth() -> ShaderMaterial:
+	return _shader("cloth", {})
+
+
+## Thin cloth and paper that light shines through, and that glows softly around a lamp.
+static func paper() -> ShaderMaterial:
+	return _shader("paper", {})

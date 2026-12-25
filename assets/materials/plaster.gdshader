@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://assets/materials/look.gdshaderinc"
 // Old painted lime plaster. The paint colour comes from the vertices; age is added here:
 // faded patches, places where the paint is gone, rain marks below the roof and dust near the ground.
 
@@ -6,6 +7,7 @@ uniform sampler2D paint : source_color, filter_linear_mipmap_anisotropic, repeat
 uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform float age : hint_range(0.0, 1.0) = 0.6;
+uniform float daylight = 0.0;  // light from the street in a small open room, for which the bounce light is too coarse
 instance uniform float wall_top = 3.1;
 
 varying vec3 spot;
@@ -51,17 +53,32 @@ void fragment() {
 	// Rain runs down in narrow, dark marks from the roof edge.
 	float marks = texture(noise, vec2(moved.x * 1.7, moved.y * 0.07)).r;
 	float below = smoothstep(1.7, 0.0, wall_top - spot.y) * step(spot.y, wall_top + 1.0);
+	below *= 1.0 - step(0.7, way.y);
 	color *= 1.0 - 0.50 * age * below * smoothstep(0.45, 0.8, marks);
 
 	// Dust that splashes up from the road.
 	float dust = smoothstep(0.55 + 0.35 * broad, 0.0, spot.y);
 	color = mix(color, vec3(0.36, 0.23, 0.13), dust * 0.55 * age);
 
+	// Corners are knocked and rubbed lighter; dark, green damp creeps up from the ground.
+	float grit = layered_noise(vec3(moved * 9.0, side.x * 3.0 + side.y * 5.0));
+	float edge = smoothstep(0.50, 1.0, (1.0 - COLOR.a) + (grit - 0.5) * 0.9);
+	color = mix(color, vec3(0.62, 0.56, 0.46), edge * 0.45 * age);
+	float damp = smoothstep(0.62, 0.74, broad * 0.55 + fine * 0.45 + 0.16 * smoothstep(0.7, 0.0, spot.y)) * smoothstep(1.4, 0.1, spot.y) * age;
+	color = mix(color, vec3(0.085, 0.095, 0.045), damp * 0.55);
+	// Each patch of paint is a little warmer or cooler, as if painted by hand.
+	color *= mix(vec3(0.88, 0.94, 1.06), vec3(1.10, 1.03, 0.92), smoothstep(0.3, 0.7, layered_noise(vec3(moved * 0.8, 4.0))));
+
 	vec3 bump = texture(bumps, moved * 0.45).xyz * 2.0 - 1.0;
-	bump.xy *= 0.6;
+	bump.xy *= 0.65;
 	mat3 to_view = mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX);
 	NORMAL = normalize(to_view * (right * bump.x + up * bump.y) + NORMAL * max(bump.z, 0.4));
+	float step_down = (1.0 - gone) * 0.004 + grit * 0.002;  // the paint is a thin layer on the lime
+	NORMAL = bumped(NORMAL, VERTEX, step_down * smoothstep(16.0, 5.0, -VERTEX.z));
 	ALBEDO = color;
-	ROUGHNESS = 0.85;
-	SPECULAR = 0.25;
+	EMISSION = night_glow(color) + color * daylight * (1.0 - night);
+	ROUGHNESS = clamp(0.80 + (grit - 0.5) * 0.35 + gone * 0.12 - damp * 0.30, 0.3, 1.0);
+	SPECULAR = 0.3;
+	RIM = 0.07;
+	RIM_TINT = 0.6;
 }

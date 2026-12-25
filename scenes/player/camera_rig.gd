@@ -6,7 +6,7 @@ extends Node3D
 const MOUSE_SENSITIVITY := 0.0025
 const MIN_PITCH := deg_to_rad(-55.0)
 const MAX_PITCH := deg_to_rad(20.0)
-const HEIGHT := 1.25
+const HEIGHT := 1.5
 const FOLLOW_SPEED := 9.0
 const TURN_SPEED := 18.0
 ## Part of the boy's step bounce that the camera takes over. More than this makes people seasick.
@@ -34,8 +34,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		turn((event as InputEventMouseMotion).screen_relative)
 	elif event is InputEventMouseButton and event.is_pressed() and not captured:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _physics_process(delta: float) -> void:
@@ -53,5 +51,6 @@ func bounce(step_height: float) -> void:
 
 ## Turn by a mouse movement in pixels.
 func turn(pixels: Vector2) -> void:
-	yaw = wrapf(yaw - pixels.x * MOUSE_SENSITIVITY, -PI, PI)
-	pitch = clampf(pitch - pixels.y * MOUSE_SENSITIVITY, MIN_PITCH, MAX_PITCH)
+	var speed := MOUSE_SENSITIVITY * Settings.mouse
+	yaw = wrapf(yaw - pixels.x * speed, -PI, PI)
+	pitch = clampf(pitch - pixels.y * speed, MIN_PITCH, MAX_PITCH)

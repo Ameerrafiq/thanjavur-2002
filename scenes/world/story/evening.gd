@@ -228,7 +228,7 @@ func _show_person(who: Townsperson, yes: bool) -> void:
 func _talk_amma(_who: Player) -> void:
 	match QuestManager.step:
 		Step.AMMA:
-			await dialogue.talk(player, amma.model, "Amma", "amma/start_" + ["everyday", "deepavali", "ramadan", "christmas"][Festivals.current])
+			await dialogue.talk(player, amma.model, "Amma", "amma/start")
 			await dialogue.talk(player, amma.model, "Amma", "amma/list")
 			QuestManager.go_to(Step.SHOP)
 			for item: Interactable in shelves.values():

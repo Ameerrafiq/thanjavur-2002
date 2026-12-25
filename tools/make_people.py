@@ -33,9 +33,9 @@ CHILD = body("male-child", 0.34, 0.33, 0.33)
 SHIRT_TOP = {"sleeve": 0.62, "collar": True, "low": -0.075}
 # head and eyes: how much larger than real, as in an animated film
 PEOPLE = {
-    "boy": {"height": 1.36, "shape": CHILD, "head": 1.17, "eyes": 1.42, "top": SHIRT_TOP, "bottom": "shorts", "hair": "parted"},
-    "friend": {"height": 1.38, "shape": body("male-child", 0.12, 0.28, 0.60, 0.2), "head": 1.16, "eyes": 1.40,
-               "top": {"sleeve": 0.55, "collar": False, "low": -0.07}, "bottom": "shorts", "hair": "short"},
+    "boy": {"height": 1.64, "shape": between(CHILD, body("male-young", 0.34, 0.33, 0.33, 0.5), 0.62), "head": 1.12, "eyes": 1.40, "top": SHIRT_TOP, "bottom": "trousers", "hair": "parted"},
+    "friend": {"height": 1.61, "shape": between(body("male-child", 0.12, 0.28, 0.60, 0.2), body("male-young", 0.12, 0.28, 0.60, 0.2), 0.62), "head": 1.12, "eyes": 1.37,
+               "top": {"sleeve": 0.55, "collar": False, "low": -0.07}, "bottom": "trousers", "hair": "short"},
     "small_boy": {"height": 1.10, "shape": body("male-child", 0.45, 0.40, 0.15, 0.0), "head": 1.24, "eyes": 1.46,
                   "top": {"sleeve": 0.50, "collar": False, "low": -0.08}, "bottom": "shorts", "hair": "parted"},
     "girl": {"height": 1.44, "shape": body("female-child", 0.30, 0.45, 0.25), "head": 1.16, "eyes": 1.46,

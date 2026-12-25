@@ -45,7 +45,7 @@ func _walls() -> void:
 	wall(PackedVector3Array([Vector3(54.8, 0, -4.4), Vector3(55.3, 0, -5.4)]), 2.0)
 	wall(PackedVector3Array([Vector3(62.3, 0, -5.6), Vector3(63.7, 0, -5.4)]), 2.0)
 	wall(PackedVector3Array([Vector3(69.1, 0, -4.6), Vector3(77.6, 0, -2.6)]), 1.8)
-	# both ends: the road goes on, but not for a boy of ten in the evening
+	# both ends: the road goes on, but not for anybody in the evening
 	for end: Array in [[2.2, 1.0], [length() - 2.2, -1.0]]:
 		_barrier(spot(end[0], 0))
 	# the field side: a low white kerb wall, and nobody walks into the rice
@@ -175,7 +175,7 @@ func _shelter() -> void:
 
 
 func _things() -> void:
-	for row: Array in [[Vector3(36.6, 0, 4.4), 0.9], [Vector3(37.4, 0, 3.7), 0.8], [Vector3(55.8, 0, -3.6), 0.2], [Vector3(63.4, 0, -4.0), -0.3], [Vector3(64.1, 0, -4.0), -0.2]]:
+	for row: Array in [[Vector3(36.2, 0, 3.5), 0.9], [Vector3(37.0, 0, 2.8), 0.8], [Vector3(55.8, 0, -3.6), 0.2], [Vector3(63.4, 0, -4.0), -0.3], [Vector3(64.1, 0, -4.0), -0.2]]:
 		Vehicles.park(self, Vehicles.bicycle(), Vector3(0.4, 1.0, 1.7), Transform3D(Basis(Vector3.UP, row[1]) * Basis(Vector3.BACK, 0.12), row[0]), 45.0)
 	Vehicles.park(self, Vehicles.scooter(Color(0.30, 0.44, 0.62)), Vector3(0.6, 1.1, 1.8), Transform3D(Basis(Vector3.UP, 0.3), Vector3(62.6, 0, -4.1)))
 	Vehicles.park(self, Vehicles.auto(), Vector3(1.4, 1.75, 2.7), Transform3D(Basis(Vector3.UP, 1.75), Vector3(69.0, 0, -2.9)))

@@ -6,7 +6,7 @@ extends Node3D
 const MOUSE_SENSITIVITY := 0.0025
 const MIN_PITCH := deg_to_rad(-55.0)
 const MAX_PITCH := deg_to_rad(20.0)
-const HEIGHT := 1.25
+const HEIGHT := 1.5
 const FOLLOW_SPEED := 9.0
 const TURN_SPEED := 18.0
 ## Part of the boy's step bounce that the camera takes over. More than this makes people seasick.

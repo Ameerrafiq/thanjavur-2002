@@ -147,7 +147,7 @@ func _process(delta: float) -> void:
 func _look(delta: float) -> void:
 	var wanted := Vector2.ZERO
 	if looks_at and is_instance_valid(looks_at):
-		var way := global_transform.basis.orthonormalized().inverse() * (looks_at.global_position + Vector3.UP * 1.15 - head())
+		var way := global_transform.basis.orthonormalized().inverse() * (looks_at.global_position + Vector3.UP * 1.45 - head())
 		var angle := atan2(way.x, way.z)
 		if absf(angle) < 1.9 and way.length() < 7.0:
 			wanted = Vector2(clampf(angle, -1.15, 1.15), clampf(atan2(-way.y, Vector2(way.x, way.z).length()), -0.5, 0.6))

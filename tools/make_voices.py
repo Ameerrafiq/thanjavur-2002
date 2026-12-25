@@ -29,7 +29,7 @@ FPS = 30
 # The English speakers p248, p251 and p376 are from India and have a light accent. Nobody here imitates a known person.
 W, M, D = "p248", "p251", "p376"
 CAST = {
-    "me": (11, W, 1.20, 1.0), "karthi": (10, W, 1.16, 0.95), "ismail": (0, W, 1.24, 1.0), "babu": (0, W, 1.30, 1.05),
+    "me": (22, M, 1.05, 0.98), "karthi": (24, M, 1.13, 0.94), "ismail": (0, W, 1.24, 1.0), "babu": (0, W, 1.30, 1.05),
     "priya": (20, W, 1.10, 1.0), "jenifer": (21, W, 1.14, 1.0), "meena": (19, W, 1.17, 0.95), "nithya": (9, W, 1.04, 1.0),
     "amma": (1, W, 1.0, 1.0), "selvi": (5, W, 1.03, 0.95), "latha": (13, W, 0.98, 1.0), "mary": (7, W, 0.96, 1.05),
     "valli": (17, W, 0.95, 1.0), "rani": (2, W, 1.02, 0.95), "dhivya": (8, W, 1.06, 1.0),

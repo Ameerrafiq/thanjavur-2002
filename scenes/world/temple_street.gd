@@ -7,6 +7,7 @@ extends Street
 const HALF := 4.4
 const GATE := Vector3(4.6865, 0, -74.569)  ## the end of Home Lane
 const TOWER := Vector3(4.0, 0, -98.0)
+const VIMANA := Vector3(34, 0, -156)  ## beside the gate when you come from Home Lane, and at the end of the bazaar
 const WALL := -95.0
 const STONE := Color(0.88, 0.78, 0.66)
 const FIRST := Vector3(44, 0, -75)  ## here the bazaar begins
@@ -32,7 +33,7 @@ func _ready() -> void:
 	add_child(tank)
 	var vimana := Vimana.new()
 	vimana.name = "Vimana"
-	vimana.position = Vector3(16, 0, -156)
+	vimana.position = VIMANA
 	add_child(vimana)
 	_bull()
 	_lamp_pillar(Vector3(4.0, 0, -86.9))
@@ -44,6 +45,7 @@ func _ready() -> void:
 	_plants()
 	for place: Vector2 in [Vector2(6, 5.0), Vector2(27, 5.0), Vector2(46.5, 5.0), Vector2(65, 5.0)]:
 		lamp(place.x, place.y)
+	power_line(self, [spot(9.9, 4.7), spot(33.2, 4.9), spot(52.0, 4.9), spot(70.0, 4.9)])
 	grow_details(1.0, length() - 2.0, HALF - 0.3)
 
 

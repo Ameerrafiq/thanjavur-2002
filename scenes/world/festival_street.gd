@@ -201,6 +201,7 @@ func _gate() -> void:
 
 
 func _plants() -> void:
+	Street.power_line(self, [spot(9.4, -4.35), spot(32.2, -4.35), spot(48.1, -4.35), spot(66.6, -4.35)])
 	for tree: Vector2 in [Vector2(10.4, 6.6), Vector2(17.4, -6.6), Vector2(30.0, -9.5), Vector2(40.4, -6.8), Vector2(48.2, -6.8), Vector2(56.0, -6.6), Vector2(61.0, 7.2), Vector2(20.4, 7.0)]:
 		Greenery.banana(self, spot(tree.x, tree.y), _random, _random.randf_range(2.2, 3.2))
 	var trees: Array[Vector3] = [Vector3(spot(28.8, -4.4).origin.x, 1, spot(28.8, -4.4).origin.z), Vector3(-19.0, 0, 57.5), Vector3(-2.0, 0, 22.0)]

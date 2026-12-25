@@ -245,3 +245,11 @@
 - Why: the player did not know where to go. The line at the top left names places, but a new player does not know them yet. A page drawn by Arjun fits 2002, and it stays closed until it is needed.
 - The map is drawn from the real streets, houses and people, so it stays right when the town changes. A new step of the story needs a line in `TownMap.goal_place`.
 - When the story asks "Where is he?", only the street is circled. Otherwise the map would solve the search.
+
+## D45: Shapes and colours from photographs of the real town
+- Date: 2026-12-26
+- Why: the maker of the game took photographs of Thanjavur. They showed what was wrong: the great tower was grey and hidden, the rice was ripe, and there were too few wires and palms.
+- The photographs are from 2022 to 2026, so new things in them are left out. They are not part of the project, and no name or number from them is used.
+- The great tower stands further to the side than in the real town. So it can be seen from Home Lane, beside the painted gate, and at the end of the bazaar.
+- It has its own shader (`great_tower.gdshader`) with thinner haze. In the haze of the streets it nearly disappeared when the sun stood behind it.
+- Its lamps read `lamps`, so it goes dark too when the power fails (D40).

@@ -31,7 +31,7 @@ var _parts: Array[Array] = [
 	[_test_story, _test_tank],
 	[_test_ways_of_the_story, _test_people, _test_sound, _test_trees, _test_voices, _test_settings],
 	[_test_cannot_leave_temple_street, _test_walk_around, _test_keys_can_change, _test_continue],
-	[_test_cannot_leave_bazaar, _test_days, _test_map],
+	[_test_cannot_leave_bazaar, _test_days, _test_map, _test_real_thanjavur],
 	[_test_dare, _test_star],
 	[_test_trail, _test_trap]]
 
@@ -341,6 +341,28 @@ func _test_cannot_leave_bazaar() -> void:
 	starts.append((_lane.get_node("BazaarStreet") as Street).spot(31.0, -5.6).origin)
 	var escaped := await _try_to_leave(starts)
 	_check("T80 cannot leave the town from the bazaar, the main road and the alley (%d tries)" % (starts.size() * 8), escaped.is_empty(), escaped)
+
+
+## What the photographs of the real town show: the great tower over the roofs, and rice that stands in water.
+func _test_real_thanjavur() -> void:
+	await _fresh_lane()
+	await _ticks(3)
+	var top := TempleStreet.VIMANA + Vector3.UP * 55.0
+	var seen := {}
+	for name: String in ["HomeLane", "TempleStreet", "BazaarStreet"]:
+		var curve := (_lane.get_node(name + "/Route") as Path3D).curve
+		var free := 0
+		for i in 20:
+			var eye := curve.sample_baked(curve.get_baked_length() * (i + 0.5) / 20.0) + Vector3.UP * 1.6
+			free += int(_lane.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, top, WORLD_LAYER)).is_empty())
+		seen[name] = free
+	_check("T118 no house hides the great tower: seen from half of the places in the temple street and the bazaar, and from Home Lane too", seen.HomeLane >= 4 and seen.TempleStreet >= 10 and seen.BazaarStreet >= 10, seen)
+	var plants := 0
+	var places := 0
+	for square: MultiMeshInstance3D in (_lane.get_node("MainRoad") as MainRoad)._rice:
+		plants += square.multimesh.instance_count
+		places += 784 if square.multimesh.instance_count > 169 else 169  # in a large and in a small square
+	_check("T119 the rice field is full, with open water between the plants", places > 8000 and plants > places * 0.7 and plants < places * 0.95, [plants, places])
 
 
 ## Once around: down Home Lane, along the temple, through the bazaar, the main road and the alley, and home.

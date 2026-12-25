@@ -76,7 +76,7 @@ flowchart LR
 | FestivalDecor, Fireworks | lamps, garlands, lanterns, star, crib, tree, sparks; made when first chosen | `scenes/world/` | Built |
 | Daylight, EveningLight | sun, moon, sky and haze per moment; lamps that go on at dusk | `scenes/world/` | Built |
 | Mist, `film.gdshader` | mist on the tank, the pool and the rice field; fine grain and darker corners over the picture | `scenes/world/`, `assets/materials/` | Built |
-| Street | what every new street needs: road, places along it, walls, lamps, paving | `scenes/world/street.gd` | Built |
+| Street | what every new street needs: road, places along it, walls, lamps, power lines, paving | `scenes/world/street.gd` | Built |
 | TempleStreet, BazaarStreet, MainRoad | the three new streets; the alley back to Home Lane is part of MainRoad | `scenes/world/` | Built |
 | ShapeGrammar, TempleParts | grows buildings from rules; the small temple parts | `scenes/world/shape_grammar.gd`, `props/temple_parts.gd` | Built |
 | Shop, Stall, Vehicles, Vimana | shops of 17 kinds, the barber, the bank and the police station too, market stalls, bicycle, scooter, auto and bus, the great stone tower | `scenes/world/props/` | Built |

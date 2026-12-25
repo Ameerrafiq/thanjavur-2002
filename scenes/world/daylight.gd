@@ -75,6 +75,7 @@ func show_hour(hour: float) -> void:
 	_air.sdfgi_energy = now.bounce
 	_air.tonemap_exposure = now.bright
 	_air.background_energy_multiplier = now.sky
+	Materials.great_tower().set_shader_parameter("haze", now.haze)
 	var sky := _air.sky.sky_material as ShaderMaterial
 	sky.set_shader_parameter("top", now.top)
 	sky.set_shader_parameter("horizon", now.horizon)

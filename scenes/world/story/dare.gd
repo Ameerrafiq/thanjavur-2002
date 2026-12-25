@@ -2,6 +2,9 @@ class_name Dare
 extends Node3D
 ## The first evening, before Appa comes: Karthi at the bus stop, his dare, the haunted house, and the professor who reads the plate.
 
+## Karthi has sent him home. For the first time the player has to find a way.
+signal sent_home
+
 const Step := QuestManager.Step
 ## Where the bus lets Arjun out, and where Karthi waits.
 const BUS := Vector3(57.4, 0.05, 2.6)
@@ -72,6 +75,7 @@ func talk_karthi() -> bool:
 		Step.ARRIVE:
 			await dialogue.talk(player, evening.karthi.model, "Karthi", "karthi/arrive")
 			QuestManager.go_to(Step.AMMA)
+			sent_home.emit()
 			return true
 		Step.KARTHI:
 			await dialogue.talk(player, evening.karthi.model, "Karthi", "karthi/dare")

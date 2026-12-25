@@ -126,7 +126,9 @@ func _on_continue() -> void:
 	await _leave()
 	evening.asleep = false
 	evening.resume(saved)
-	_play()
+	await _play()
+	if not player.locked:  # where was I?
+		(get_node("../TownMap") as TownMap).open()
 
 
 func _leave() -> void:

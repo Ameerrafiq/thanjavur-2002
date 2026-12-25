@@ -2,6 +2,7 @@ class_name TownMap
 extends CanvasLayer
 ## The town as Arjun drew it, on a page of his notebook. A red pencil circle shows where the story goes on, an arrow where he is
 ## and which way he looks. The streets and houses are read from the town itself, so the map cannot be wrong. [Tab] shows and hides it.
+## It opens by itself when he is sent home for the first time, and after Continue.
 
 const Step := QuestManager.Step
 const SIZE := Vector2(476, 668)
@@ -41,6 +42,9 @@ func _ready() -> void:
 	_marks.draw.connect(_draw_marks)
 	_paper.add_child(_marks)
 	_paper.hide()
+	dare.sent_home.connect(func() -> void:
+		open()
+		EventBus.thought.emit("My map of the town! The red circle is home, the green arrow is me."))
 
 
 func is_open() -> bool:

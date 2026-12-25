@@ -1179,6 +1179,16 @@ func _test_continue() -> void:
 	await _ticks(130)
 	var started: bool = not menu.visible and not _player.locked and _clock.running and QuestManager.step == Step.ARRIVE
 	_clock.running = false
+	QuestManager.go_to(Step.AMMA)
+	evening.keep()
+	menu.open()
+	await _ticks(3)
+	menu.go_on.pressed.emit()
+	await _ticks(130)
+	_clock.running = false
+	var map: TownMap = _lane.get_node("TownMap")
+	_check("T117 Continue shows the map", map.is_open() and QuestManager.step == Step.AMMA and not menu.visible, [map.is_open(), QuestManager.step])
+	map.close()
 	var wrong: Array[String] = []
 	var there := (_lane.get_node("HomeLane/Route") as Path3D).curve.sample_baked(12.0)
 	for step: Step in [Step.SHOP, Step.PAY, Step.HOME, Step.WAIT, Step.APPA, Step.TERRACE, Step.SKY, Step.SWEET, Step.MEMORY, Step.CRATER, Step.SAFE, Step.TEA, Step.CELL, Step.RADIO, Step.KEY, Step.HIDE, Step.RUN, Step.DONE]:
@@ -1360,6 +1370,10 @@ func _test_dare() -> void:
 	var starts := QuestManager.step == Step.ARRIVE and _flat_distance(evening.karthi.global_position) < 3.5
 	evening.karthi.talk_place.use(_player)
 	await _talk_through()
+	var map: TownMap = _lane.get_node("TownMap")
+	var hud: Hud = _lane.get_node("Hud")
+	_check("T116 the map opens by itself when Karthi sends him home, and the key stays on the screen", map.is_open() and map.goal_place().distance_to(evening.amma.global_position) < 3.0 and hud._where.visible and "Tab" in hud._where.text, [map.is_open(), hud._where.text])
+	map.close()
 	var home := _lane.get_node("HomeLane/Route") as Path3D
 	_place(home.curve.sample_baked(12.0))
 	await _ticks(10)

@@ -23,7 +23,7 @@ It opens full screen with a menu: New game, Continue, Settings, Quit game. The e
 | C | chew: from the night of the star on, he then sees the past |
 | X | take another food out of the pocket |
 | L | show or hide the notebook, or Amma's list |
-| Tab | show or hide the map: a red circle marks where the story goes on, the green arrow is you |
+| Tab | show or hide the map. It also opens by itself after Karthi's first talk and after Continue: a red circle marks where the story goes on, the green arrow is you |
 | Q | leave the top game |
 | F | next festival: Deepavali, Ramadan, Christmas, an ordinary evening |
 | T | time goes faster, press again for normal speed; after 9:30 PM the next morning comes |

@@ -6,6 +6,7 @@ extends CanvasLayer
 
 var _now := Paper.caption("", 17)
 var _goal := Paper.caption("", 21)
+var _where := Paper.caption("", 16)
 var _hint := Paper.caption("", 13)
 var _thought := Paper.caption("", 20)
 var _prompt := Paper.panel(Color(0.98, 0.93, 0.82, 0.92), 8, 20)
@@ -18,8 +19,9 @@ var _call := Paper.caption("", 15)
 func _ready() -> void:
 	_now.position = Vector2(26, 18)
 	_goal.position = Vector2(26, 42)
+	_where.position = Vector2(26, 72)
 	_goal.add_theme_font_override("font", Paper.serif())
-	for part: Control in [_now, _goal, _hint, _thought, _prompt, _call]:
+	for part: Control in [_now, _goal, _where, _hint, _thought, _prompt, _call]:
 		add_child(part)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 24)
 	_thought.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 150)
@@ -64,6 +66,7 @@ func _ready() -> void:
 func _show_keys() -> void:
 	var key := Settings.key_name
 	_key.text = "  %s  " % key.call("interact")
+	_where.text = "[ %s ]  show it on the map" % key.call("show_map")
 	_hint.text = "   ·   ".join(["Click and move the mouse to look", "%s %s %s %s walk" % ["move_forward", "move_left", "move_back", "move_right"].map(key),
 		key.call("sprint") + " run", key.call("jump") + " jump", key.call("interact") + " talk or take", key.call("show_list") + (" notebook" if Pocket.awake else " list"), key.call("show_map") + " map"] + ([key.call("chew") + " chew"] if Pocket.awake else []) + [
 		key.call("next_festival") + " next festival", key.call("fast_time") + " faster time", "Esc settings"])
@@ -96,6 +99,7 @@ func _show_goal() -> void:
 
 func _process(_delta: float) -> void:
 	_hint.visible = not player or not player.locked
+	_where.visible = _hint.visible and _goal.text != ""
 
 
 func _show_now() -> void:

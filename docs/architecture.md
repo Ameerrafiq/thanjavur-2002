@@ -64,7 +64,8 @@ flowchart LR
 | MeshKit | makes rounded boxes, turned shapes and tubes, and joins them per material | `scenes/world/mesh_kit.gd` | Built |
 | Materials | the shared materials, each made once | `scenes/world/materials.gd`, `assets/materials/` | Built |
 | Road | uneven earth surface along the Route | `scenes/world/road.gd` | Built |
-| OldNeem | neem tree with leaves that move, with a seat in the lane, without one in the yards | `scenes/world/props/old_neem.gd` | Built |
+| TreeGrowth | grows the branches of a tree by space colonization | `scenes/world/props/tree_growth.gd` | Built |
+| StreetTree | neem, gulmohar, copperpod or pink trumpet tree: wood, leaves, blossom, falling petals; grows around the houses | `scenes/world/props/street_tree.gd` | Built |
 | StreetDetails | pots, bicycles, tulsi, hand pump, rope bed, grinding stones, sand, wires, washing, grass, stones, dust | `scenes/world/street_details.gd` | Built |
 | Asset scripts | make the ten people, our own textures and our own sounds | `tools/` | Built |
 | Town | the main scene; it also switches on the upscaler | `scenes/world/town.tscn`, `town.gd` | Built |

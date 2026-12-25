@@ -157,3 +157,10 @@
 - Why: the rule is soft shadows, and people in the shade had no face. Every surface gives a trace of blue light at night, skin a little more, and in a talk a soft lamp stands beside the camera.
 - Other options: more lamps, each of which costs time.
 - Cost: none measured.
+
+## D27: Trees grow by space colonization
+- Date: 2026-12-25
+- Why: the old trees were balls of leaves on five bare stumps. Now points of light fill the crown and branches grow towards the nearest ones, so they fork where there is room. A branch is as thick as all its twigs together (Leonardo's rule). Points inside a house are left out, so a tree grows around it and the terrace stays free.
+- Other options: a rule that splits every branch in the same way, which was the old one, or bought models.
+- Cost: each tree has 1,000 to 1,400 bits of branch, made at the start. The frame rate did not drop, because there are fewer leaves.
+- Not true to the calendar: gulmohar and copperpod flower from April to June, and the festivals are in autumn. Chosen for the colour.

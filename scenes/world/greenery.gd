@@ -162,6 +162,9 @@ static func leaf_material() -> ShaderMaterial:
 static func _twig(kind: String) -> ArrayMesh:
 	if _twigs.has(kind):
 		return _twigs[kind]
+	if kind in ["bloom", "petal"]:
+		_twigs[kind] = _bloom(5 if kind == "bloom" else 1)
+		return _twigs[kind]
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var count := 5 if kind == "leaf" else 3
@@ -185,6 +188,26 @@ static func _twig(kind: String) -> ArrayMesh:
 				tool.add_vertex(corner[0])
 	_twigs[kind] = tool.commit()
 	return _twigs[kind]
+
+
+## An open flower: round petals like a cup, lighter at the heart. One petal alone is what falls from the tree.
+static func _bloom(petals: int) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in petals:
+		var a := TAU * i / petals
+		var out := Vector3(cos(a), 0, sin(a))
+		var side := Vector3(-sin(a), 0, cos(a)) * 0.026
+		var heart := out * 0.003
+		var left := out * 0.036 + Vector3.UP * 0.024 - side
+		var right := out * 0.036 + Vector3.UP * 0.024 + side
+		var tip := out * 0.062 + Vector3.UP * 0.021
+		for corner: Array in [[heart, 0.1], [left, 0.7], [right, 0.7], [left, 0.7], [tip, 1.0], [right, 0.7]]:
+			tool.set_uv(Vector2(0, corner[1]))
+			tool.set_normal((Vector3.UP - out * 0.5 + (corner[0] as Vector3) * 9.0).normalized())
+			tool.set_color(Color(1.0, 1.0, 0.92) if corner[1] > 0.5 else Color(1.0, 0.80, 0.62))
+			tool.add_vertex(corner[0])
+	return tool.commit()
 
 
 static func _many(parent: Node3D, twig: ArrayMesh, spots: Array[Transform3D], colors: Array[Color], middle: Vector3) -> void:

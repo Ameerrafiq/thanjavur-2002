@@ -2,7 +2,7 @@
 
 Run with: `python3 -m unittest discover tests && python3 run.py test`. For T15 to T17: `python3 run.py shot`.
 
-T1 to T13, T20, T21, T23, T25 to T36 and T37 to T63 press the game's keys, without a window. They run in four parts at the same time, in about 20 seconds. Last run: 2026-12-25, on the Mac mini (M6).
+T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's keys, without a window. They run in four parts at the same time, in about 20 seconds. Last run: 2026-12-25, on the Mac mini (M6).
 
 | ID | Requirement | Steps | Expected | Result |
 |---|---|---|---|---|
@@ -69,6 +69,9 @@ T1 to T13, T20, T21, T23, T25 to T36 and T37 to T63 press the game's keys, witho
 | T61 | R24 | Played with real keys, or read from the running game | Temple bell, call to prayer, church bell and fireworks at their time, never through each other | Pass |
 | T62 | R24 | Played with real keys, or read from the running game | Birds by day, crickets and slow music at night | Pass |
 | T63 | R24 | Played with real keys, or read from the running game | M switches the sound off and on | Pass |
+| T69 | R25 | Follow every branch of all trees | Four kinds, each bit joined to a thicker one, none bare | Pass |
+| T70 | R25 | Look where the branches are | Less than 3% inside a house | Pass |
+| T71 | R8, R25 | `python3 run.py shot` with the new trees | Slowest 1% under 16.7 ms | Pass: 13.5 to 15.0 ms |
 | T65 | R10 to R14 | Look at 19 pictures of the whole evening | Everything readable, faces visible, nothing in front of the camera | Pass, after moving the terrace camera out of the neem tree |
 | T66 | R8 | Sprint down both streets in a window of 1920 x 1080 with screen sync, by day and by night | No late frame | Pass: 101 to 103 on average, slowest 1% 14.4 to 15.4 ms, slowest frame 16.7 ms |
 | T67 | R24 | Measure each sound file | Not silent, not clipped, loops without a jump | Pass. Nobody has listened yet |

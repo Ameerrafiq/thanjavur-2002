@@ -25,6 +25,7 @@
 | R17 | The surfaces look painted and used, not like blocks: crooked hand-made walls, procedural noise, normal maps, uneven roughness, ambient occlusion, soft sun shadows, light through skin and leaves, rim light (Fresnel), volumetric fog, ACES colours | Must | Built |
 | R18 | Water mirrors what stands around it (planar reflection) and throws moving lines of light on the bottom (caustics) | Must | Built, in the pool of the mosque |
 | R19 | Plants soften the town: creepers, hedges, flowering trees, pots, banana trees | Should | Built |
+| R25 | Trees have real branches that fork and get thinner, and blossom in the way of their own kind | Should | Built |
 | R20 | The next street joins Home Lane, with a mosque with its courtyard and a church, each true to the region | Must | Built |
 | R21 | The town can celebrate Deepavali, Ramadan and Christmas, each with its own lights and things | Must | Built |
 | R22 | Loose things can be pushed, kicked, tipped over and thrown in the pool; each kind has its own weight, grip and bounce | Must | Built |

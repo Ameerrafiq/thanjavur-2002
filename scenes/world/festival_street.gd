@@ -204,11 +204,14 @@ func _plants() -> void:
 		Greenery.banana(self, spot(tree.x, tree.y), _random, _random.randf_range(2.2, 3.2))
 	var trees: Array[Vector3] = [Vector3(spot(28.8, -4.4).origin.x, 1, spot(28.8, -4.4).origin.z), Vector3(-19.0, 0, 57.5), Vector3(-2.0, 0, 22.0)]
 	for i in trees.size():
-		var neem := OldNeem.new()
+		var neem := StreetTree.new()
+		neem.kind = [StreetTree.Kind.COPPERPOD, StreetTree.Kind.GULMOHAR, StreetTree.Kind.PINK_TRUMPET][i]
 		neem.tree_seed = 31 + i
 		neem.seat = trees[i].y > 0.5
 		neem.position = Vector3(trees[i].x, 0, trees[i].z)
 		add_child(neem)
+		if i != 1:
+			($StreetDetails as StreetDetails).fallen(neem.position, StreetTree.KINDS[neem.kind].color, 900)
 	for place: Vector3 in [Vector3(-23.5, 0, 40), Vector3(-10.0, 0, 20), Vector3(-23.0, 0, 28), Vector3(20.5, 0, 74), Vector3(-1.0, 0, 77), Vector3(21.0, 0, 48), Vector3(-6.5, 0, 60)]:
 		var palm := CoconutPalm.new()
 		palm.tree_seed = int(place.z) + 3

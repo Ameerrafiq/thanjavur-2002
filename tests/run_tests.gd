@@ -29,7 +29,7 @@ var _parts: Array[Array] = [
 	[_test_speeds, _test_movement_follows_camera, _test_jump, _test_thinnai, _test_walk_whole_lane, _test_cannot_leave, _test_camera_stays_out_of_walls, _test_camera_limits, _test_lane_is_varied, _test_light, _test_objects_block],
 	[_test_doors_are_free, _test_cannot_leave_festival_street, _test_walk_festival_street, _test_time, _test_look, _test_festivals, _test_physics, _test_pool, _test_feet, _test_keys],
 	[_test_story],
-	[_test_ways_of_the_story, _test_people, _test_sound]]
+	[_test_ways_of_the_story, _test_people, _test_sound, _test_trees]]
 
 
 func _run() -> void:
@@ -751,6 +751,28 @@ func _test_sound() -> void:
 	var off := AudioServer.is_bus_mute(0)
 	await _press(KEY_M)
 	_check("T63 M switches the sound off and on", off and not AudioServer.is_bus_mute(0), off)
+
+
+func _test_trees() -> void:
+	await _fresh_lane()
+	var trees := _lane.find_children("*", "StreetTree", true, false)
+	var kinds := {}
+	var wrong: Array[String] = []
+	var inside := 0
+	var bits := 0
+	for tree: StreetTree in trees:
+		kinds[tree.kind] = true
+		var grown := tree.growth
+		for i in range(1, grown.at.size()):
+			var from := grown.parent[i]
+			if from >= i or grown.at[i].distance_to(grown.at[from]) > 0.6 or grown.thick[i] > grown.thick[from] + 0.0001:
+				wrong.append("%s bit %d" % [tree.get_path(), i])
+		if grown.tips.size() < 150 or tree._leaves.is_empty():
+			wrong.append("%s is bare" % tree.get_path())
+		bits += grown.at.size()
+		inside += Array(grown.at).filter(func(at: Vector3) -> bool: return tree._in_house(at)).size()
+	_check("T69 all four kinds of trees grow, every branch joined to a thicker one", kinds.size() == 4 and wrong.is_empty(), [trees.size(), kinds.keys(), wrong.slice(0, 5)])
+	_check("T70 the trees grow around the houses, not through them", inside < bits * 0.03, "%d of %d bits" % [inside, bits])
 
 
 func _key(key: Key, pressed: bool) -> void:

@@ -47,15 +47,15 @@ func _home_lane() -> void:
 	hedges(get_node("../Houses").get_children())
 	for tree: Vector2 in [Vector2(12.6, 5.4), Vector2(15.0, -5.6), Vector2(28.6, 5.3), Vector2(41.2, -5.5), Vector2(44.4, 5.4), Vector2(62.0, -5.4)]:
 		Greenery.banana(self, _spot(tree.x, tree.y), _random, _random.randf_range(2.2, 3.0))
-	for tree: Array in [[15.2, -4.9, Color(0.90, 0.20, 0.08), 61], [28.8, 4.9, Color(0.96, 0.70, 0.12), 62], [44.6, 5.0, Color(0.88, 0.36, 0.52), 63], [61.8, -4.9, Color(0.90, 0.20, 0.08), 64]]:
-		var made := OldNeem.new()
+	for tree: Array in [[15.2, -4.9, StreetTree.Kind.GULMOHAR, 61], [28.8, 4.9, StreetTree.Kind.COPPERPOD, 62], [44.6, 5.0, StreetTree.Kind.PINK_TRUMPET, 63], [61.8, -4.9, StreetTree.Kind.GULMOHAR, 64]]:
+		var made := StreetTree.new()
 		made.tree_seed = tree[3]
 		made.seat = false
-		made.blossom = tree[2]
+		made.kind = tree[2]
 		made.transform = _spot(tree[0], tree[1])
 		add_child(made)
-	for neem: Vector2 in [Vector2(13.0, 3.0), Vector2(42.6, -3.0)]:
-		_fallen_leaves(_spot(neem.x, neem.y).origin)
+	fallen(_spot(13.0, 3.0).origin, StreetTree.KINDS[StreetTree.Kind.GULMOHAR].color, 1100)
+	fallen(_spot(42.6, -3.0).origin, Color(0.62, 0.50, 0.16), 420)
 
 
 ## 3 to 16 m: the first houses and the big neem.
@@ -428,12 +428,13 @@ func _stones(start: float, end: float) -> void:
 	_scatter(stone, spots, colors, false)
 
 
-func _fallen_leaves(around: Vector3) -> void:
+## Leaves or petals on the road around a tree.
+func fallen(around: Vector3, color: Color, count: int) -> void:
 	var kit := MeshKit.new()
 	kit.quad(Materials.cloth(), [Vector3(-0.004, 0, 0.03), Vector3(0.010, 0.004, 0.0), Vector3(0.002, 0.002, -0.035), Vector3(-0.010, 0.006, -0.004)])
 	var spots: Array[Transform3D] = []
 	var colors: Array[Color] = []
-	for i in 420:
+	for i in count:
 		var a := _random.randf() * TAU
 		var far := absf(_random.randfn(0.0, 1.9)) + 0.9
 		var at := around + Vector3(cos(a) * far, 0.032, sin(a) * far)
@@ -441,7 +442,7 @@ func _fallen_leaves(around: Vector3) -> void:
 		if Vector2(at.x - near.x, at.z - near.z).length() > 2.7:
 			continue
 		spots.append(Transform3D(Basis(Vector3.UP, _random.randf() * TAU) * Basis(Vector3.RIGHT, _random.randf_range(-0.3, 0.3)) * _random.randf_range(0.8, 1.6), at))
-		colors.append(Color(0.62, 0.50, 0.16).lerp(Color(0.40, 0.26, 0.12), _random.randf()))
+		colors.append(color.lerp(color.darkened(0.4), _random.randf()))
 	_scatter(kit.mesh(), spots, colors, false)
 
 

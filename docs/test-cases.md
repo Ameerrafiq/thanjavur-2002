@@ -112,6 +112,7 @@ T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's ke
 | T109 | R39 | Set the clock to sunrise, noon and evening | Mist lies on the water in the morning and evening, not at noon | Pass |
 | T111 | R30 | Look at the corners of a box without rounded edges | Each knows which way it faces, so the plaster has no streaks | Pass |
 | T112 | R30 | Look behind every town house | A door, a window or a pilaster, no bare box | Pass |
+| T113 | R42 | In a window: New game, walk to Karthi, talk with E, back to the menu, Continue, twice | The story goes on, and the boy stands where he was | Pass |
 | T110 | R29 | Look at the neighbours who chat | Three pairs, close together, never both speaking at once | Pass |
 | T65 | R10 to R14 | Look at 19 pictures of the whole evening | Everything readable, faces visible, nothing in front of the camera | Pass, after moving the terrace camera out of the neem tree |
 | T66 | R8 | Sprint down both streets in a window of 1920 x 1080 with screen sync, by day and by night | No late frame | Pass: 101 to 103 on average, slowest 1% 14.4 to 15.4 ms, slowest frame 16.7 ms |

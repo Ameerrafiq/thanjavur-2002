@@ -60,7 +60,7 @@ void sky() {
 			color += river * stars * mix(1.6, 0.55, cloudy);
 			vec2 tiny = way.xz / (way.y + 0.35) * 260.0;
 			vec2 spot = floor(tiny);
-			color += vec3(0.75, 0.82, 1.0) * smoothstep(0.35, 0.05, length(fract(tiny) - 0.5)) * step(0.90 - 0.30 * milky, grain(spot + 3.0)) * grain(spot + 31.0) * (0.45 + 0.75 * heart) * stars * mix(1.0, 0.25, cloudy) * smoothstep(0.05, 0.3, up);
+			color += vec3(0.75, 0.82, 1.0) * smoothstep(0.30, 0.05, length(fract(tiny) - 0.5 - (vec2(grain(spot + 11.0), grain(spot + 19.0)) - 0.5) * 0.75)) * step(0.90 - 0.30 * milky, grain(spot + 3.0)) * grain(spot + 31.0) * (0.45 + 0.75 * heart) * stars * mix(1.0, 0.25, cloudy) * smoothstep(0.05, 0.3, up);
 		}
 		color += shine * smoothstep(0.99935, 0.99955, near_sun) * 5.0 * disc;
 	}

@@ -22,7 +22,7 @@ OLLAMA = "http://127.0.0.1:11434"
 MAC_LIMIT = 22 * GB   # memory in use by the whole Mac. The promise is 25; this leaves room to react.
 GAME_LIMIT = 6 * GB   # memory in use by the game alone
 MODES = {
-    "play": [],
+    "play": ["--fullscreen"],
     "test": ["--headless", "--fixed-fps", "60", "res://tests/run_tests.tscn"],
     "shot": ["--resolution", "1920x1080", "--disable-vsync", "res://tests/capture.tscn"],
 }

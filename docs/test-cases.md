@@ -2,7 +2,7 @@
 
 Run with: `python3 -m unittest discover tests && python3 run.py test`. For T15 to T17: `python3 run.py shot`.
 
-T1 to T13, T20, T21, T23 and T25 to T36 press the game's input actions, without a window. Last run: 2026-12-25, on the Mac mini (M6).
+T1 to T13, T20, T21, T23, T25 to T36 and T37 to T63 press the game's keys, without a window. They run in four parts at the same time, in about 20 seconds. Last run: 2026-12-25, on the Mac mini (M6).
 
 | ID | Requirement | Steps | Expected | Result |
 |---|---|---|---|---|
@@ -20,12 +20,12 @@ T1 to T13, T20, T21, T23 and T25 to T36 press the game's input actions, without 
 | T12 | R6 | Read the light settings | Bounce light, glow, haze and a warm sun are on | Pass |
 | T13 | R1, R2 | Press the real keys | Each does what the README says | Pass |
 | T14 | R7 | `tests/test_run.py`: Mac full, game too big, game hangs | Not started, or stopped | Pass |
-| T15 | R7 | Measure while the game draws the lane | Far below the limit | Pass: game 1.8 GB, whole Mac 11.2 GB at most |
-| T16 | R8 | Sprint down both streets, by day and by night, drawing as many pixels as 1920 x 1080 | 60 frames per second or more | Pass: 93 to 103 on average, slowest 1% of frames 14.7 to 16.2 ms |
+| T15 | R7 | Measure while the game draws the lane | Far below the limit | Pass: game 2.4 GB, whole Mac 12.4 GB at most |
+| T16 | R8 | Sprint down both streets, by day and by night, drawing as many pixels as 1920 x 1080 | 60 frames per second or more | Pass: 103 to 111 on average, slowest 1% of frames 14.5 to 15.2 ms |
 | T17 | R5, R6 | Look at the five pictures | Gopuram in sight, soft warm light, nothing sticking through walls | Pass, one small flaw: O4 |
 | T18 | R3 | In a window: click, move the mouse, Esc | Mouse taken, camera turns, mouse free | Pass, tried once with simulated input |
 | T20 | R16 | Walk and sprint, and follow both feet | Feet step on the ground, never through it | Pass |
-| T21 | R15 | Walk into each of the 15 objects in the street | He is stopped | Pass |
+| T21 | R15 | Walk into each of the 19 objects in the street | He is stopped | Pass |
 | T22 | R15, R16 | Look at the lane, and at the steps of the boy frame by frame | Nothing broken, natural steps | Pass |
 | T23 | R4, R15 | Walk up to the door of all 20 houses | Nothing stands in the way | Pass |
 | T24 | R7 | Start with the 26B loaded, with a busy model, and without Ollama | The model leaves first, or the game's memory check decides | Pass: 26.1 GB became 9.8 GB. Busy and no Ollama: automated |
@@ -41,7 +41,38 @@ T1 to T13, T20, T21, T23 and T25 to T36 press the game's input actions, without 
 | T34 | R22 | Look where all loose things are | None fell through the ground | Pass |
 | T35 | R18, R22 | Drop a ball in the pool | It floats | Pass |
 | T36 | R22 | Land and sprint on each kind of loose thing | He is not thrown up | Pass: it failed first, he flew 800 m high |
-| T37 | R17 to R21 | Look at pictures of both streets, three festivals, day and night | Looks right, nothing broken | Pass, small flaws: O7 |
+| T64 | R17 to R21 | Look at pictures of both streets, three festivals, day and night | Looks right, nothing broken | Pass, small flaws: O7 |
+| T37 | R10, R11 | Played with real keys, or read from the running game | Near Amma, [E] offers to talk to her | Pass |
+| T38 | R10, R11 | Played with real keys, or read from the running game | [E] starts the talk, and he stands still meanwhile | Pass |
+| T39 | R10, R11 | Played with real keys, or read from the running game | Amma's list opens, and L shows and hides it | Pass |
+| T40 | R11 | Played with real keys, or read from the running game | Walks to the maligai kadai and takes all three things from the shelves | Pass |
+| T41 | R11 | Played with real keys, or read from the running game | Pays Annachi | Pass |
+| T42 | R9, R11 | Played with real keys, or read from the running game | Brings the bag home, and dusk falls | Pass |
+| T43 | R13 | Played with real keys, or read from the running game | Sits on the thinnai until Appa comes at eight, headlight on, without hitting anybody | Pass |
+| T44 | R13 | Played with real keys, or read from the running game | Gets the warm parotta parcel from Appa | Pass |
+| T45 | R14 | Played with real keys, or read from the running game | The family eats on the terrace | Pass |
+| T46 | R14 | Played with real keys, or read from the running game | Cannot fall off the terrace | Pass |
+| T47 | R14 | Played with real keys, or read from the running game | Lies on the paai and looks up at the sky at 9:30 | Pass |
+| T48 | R14 | Played with real keys, or read from the running game | After the last words he can walk around again | Pass |
+| T49 | R9, R14 | Played with real keys, or read from the running game | T starts the whole evening again | Pass |
+| T50 | R11 | Played with real keys, or read from the running game | Before Amma gives the list there is nothing to take | Pass |
+| T51 | R12 | Played with real keys, or read from the running game | The top spins best in the green part | Pass |
+| T52 | R12 | Played with real keys, or read from the running game | Three throws with [E], let go in the green, then the game ends by itself | Pass |
+| T53 | R12 | Played with real keys, or read from the running game | Q leaves the game, and the story goes on without it | Pass |
+| T54 | R13 | Played with real keys, or read from the running game | Appa also comes when the shopping took too long, and stops for the boy | Pass |
+| T55 | R13 | Played with real keys, or read from the running game | And rides on when the road is free | Pass |
+| T56 | R21, R23 | Played with real keys, or read from the running game | All people have something to say, at some festivals something special | Pass |
+| T57 | R23 | Played with real keys, or read from the running game | Nobody stands inside a wall | Pass |
+| T58 | R23 | Played with real keys, or read from the running game | Neighbours stroll up and down both streets | Pass |
+| T59 | R24 | Played with real keys, or read from the running game | Every sound of the town is there | Pass |
+| T60 | R24 | Played with real keys, or read from the running game | A jog of one second is 3 to 5 steps on earth, and a porch sounds like stone | Pass |
+| T61 | R24 | Played with real keys, or read from the running game | Temple bell, call to prayer, church bell and fireworks at their time, never through each other | Pass |
+| T62 | R24 | Played with real keys, or read from the running game | Birds by day, crickets and slow music at night | Pass |
+| T63 | R24 | Played with real keys, or read from the running game | M switches the sound off and on | Pass |
+| T65 | R10 to R14 | Look at 19 pictures of the whole evening | Everything readable, faces visible, nothing in front of the camera | Pass, after moving the terrace camera out of the neem tree |
+| T66 | R8 | Sprint down both streets in a window of 1920 x 1080 with screen sync, by day and by night | No late frame | Pass: 101 to 103 on average, slowest 1% 14.4 to 15.4 ms, slowest frame 16.7 ms |
+| T67 | R24 | Measure each sound file | Not silent, not clipped, loops without a jump | Pass. Nobody has listened yet |
+| T68 | R24 | Listen to it | Pleasant, not too loud | Not run: this is for you |
 | T19 | R1, R3 | Play it by hand | Walking and camera feel good | Not run: this is for you |
 
 T3 to T9 were also run on copies with a fault put in: no walls, no camera collision, double jump, camera ignored. The matching tests failed, as they should.

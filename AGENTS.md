@@ -3,7 +3,7 @@
 A cozy, nostalgic third-person 3D game set in Thanjavur, Tamil Nadu, in 2002, seen by a 10-year-old boy. For macOS and Windows (Steam).
 
 ## Test
-Everything, without a window: `python3 -m unittest discover tests && python3 run.py test`
+Everything, without a window, in about 20 seconds: `python3 -m unittest discover tests && python3 run.py test`
 
 Pictures and frame rate, in a window that closes by itself: `python3 run.py shot` (saved in `build/`).
 
@@ -13,20 +13,21 @@ Pictures and frame rate, in a window that closes by itself: `python3 run.py shot
 
 ## Code
 - Godot 4.8, strongly typed GDScript, Forward+ renderer.
-- Small, separate systems that talk through signals. Autoloads go in `autoloads/`: `TimeManager` and `Festivals` now, `QuestManager` and `EventBus` when they are first needed.
+- Small, separate systems that talk through signals. Autoloads go in `autoloads/`: `TimeManager`, `Festivals`, `QuestManager` and `EventBus`. A sound is asked for with `EventBus.play(name, place)`.
 - `PascalCase` for scenes, classes and nodes. `snake_case` for variables, functions and files.
 - One system at a time. Summarise a change to several files and wait for my yes before writing it.
 
 ## Folders
-- `scenes/player/`: the boy and the camera. `scenes/world/`: lane, houses, props. `assets/`: model, textures, materials.
+- `scenes/player/`: the boy, the camera and [E]. `scenes/npcs/`: people and what they say. `scenes/ui/`: everything drawn on the screen.
+- `scenes/world/`: streets, houses, props, light and sound. `scenes/world/story/`: the evening, the shop, the terrace, the motorbike. `assets/`: people, textures, materials, sounds.
 - `tools/`: scripts that make assets. Change the script and run it again; do not edit its result.
 - Every new asset gets a row in `assets/CREDITS.md`. Only CC0 or our own work.
-- `scenes/ui/`: text on the screen. Later, with its first file: `scenes/npcs/`.
 - Commit the `.uid` files that Godot makes next to scripts.
 
 ## Look
 - Soft and stylised, like an animated film ("Kena: Bridge of Spirits"). Warm colours, no hard black shadows, no realism.
 - SDFGI bounce light, soft glow, volumetric haze, ACES tonemap. Roughness of walls, wood and clothes 0.65 to 0.85.
+- At night no shadow is quite black (`night_glow` in `look.gdshaderinc`).
 - Every new surface uses `Materials` (one shader with noise, bumps, roughness and rim light), never a plain colour.
 - Measure with `run.py shot` after every addition: the slowest 1% of frames stays under 16.7 ms.
 - Grey boxes first, then detail as in Home Lane: `TownHouse`, `OldNeem`, `StreetDetails`. CC0 models where they fit, and our own Tamil and English signboards.

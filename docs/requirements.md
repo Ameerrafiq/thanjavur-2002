@@ -16,15 +16,15 @@
 | R7 | The game is stopped before the Mac uses 25 GB of memory in total | Must | Built |
 | R15 | The whole lane looks lived in: aged plaster, clay tiles, carved doors, real trees, everyday things, no two equal neighbours | Must | Built; corner approved, rest waiting for my approval |
 | R16 | The boy is a real character who walks, runs, jumps and stands naturally | Must | Built |
-| R8 | It runs at 60 frames per second or more at 1920 x 1080 on the Mac mini (M6) | Should | Built |
+| R8 | It runs at 60 frames per second or more at 1920 x 1080 on the Mac mini (M6), with all people and effects | Must | Built |
 
 ## Milestone 2: the look, the time and the next street
 | ID | Requirement | Priority | State |
 |---|---|---|---|
 | R9 | Time runs from 5:30 PM to 9:30 PM; sun, sky, fog and lamps change smoothly; a key speeds it up | Must | Built |
-| R17 | The surfaces look painted and used, not like blocks: procedural noise, normal maps, uneven roughness, ambient occlusion, soft sun shadows, light through skin and leaves, rim light (Fresnel), volumetric fog, ACES colours | Must | Built |
+| R17 | The surfaces look painted and used, not like blocks: crooked hand-made walls, procedural noise, normal maps, uneven roughness, ambient occlusion, soft sun shadows, light through skin and leaves, rim light (Fresnel), volumetric fog, ACES colours | Must | Built |
 | R18 | Water mirrors what stands around it (planar reflection) and throws moving lines of light on the bottom (caustics) | Must | Built, in the pool of the mosque |
-| R19 | Plants soften the town: creepers, pots, banana trees | Should | Built |
+| R19 | Plants soften the town: creepers, hedges, flowering trees, pots, banana trees | Should | Built |
 | R20 | The next street joins Home Lane, with a mosque with its courtyard and a church, each true to the region | Must | Built |
 | R21 | The town can celebrate Deepavali, Ramadan and Christmas, each with its own lights and things | Must | Built |
 | R22 | Loose things can be pushed, kicked, tipped over and thrown in the pool; each kind has its own weight, grip and bounce | Must | Built |
@@ -32,25 +32,35 @@
 ## Rest of phase 1: one evening with a story
 | ID | Requirement | Priority | State |
 |---|---|---|---|
-| R10 | One reusable `[E] Interact` prompt for people, pickups and places | Must | Planned |
-| R11 | Amma gives a handwritten grocery list, and the items are collected at the corner *maligai kadai* | Must | Planned |
-| R12 | A friend offers a short Pambaram timing game that can be skipped | Should | Planned |
-| R13 | Dad arrives by motorbike with *parotta*, headlight on | Must | Planned |
-| R23 | People live here: neighbours, shopkeepers, visitors of the mosque and the church | Must | Planned |
-| R24 | Sound: footsteps, birds, temple bell, call to prayer, church bell, fireworks | Must | Planned |
-| R14 | The evening ends on the terrace *paai*, looking up at the Milky Way | Must | Planned |
+| R10 | One reusable `[E] Interact` prompt for people, pickups and places | Must | Built |
+| R11 | Amma gives a handwritten grocery list, and the items are collected at the corner *maligai kadai* | Must | Built |
+| R12 | A friend offers a short Pambaram timing game that can be skipped | Should | Built |
+| R13 | Dad arrives by motorbike with *parotta*, headlight on | Must | Built |
+| R23 | People live here: neighbours, shopkeepers, visitors of the mosque and the church | Must | Built |
+| R24 | Sound: footsteps, birds, temple bell, call to prayer, church bell, fireworks | Must | Built |
+| R14 | The evening ends on the terrace *paai*, looking up at the Milky Way | Must | Built |
 
-## Use cases of milestone 1
+## Use cases
 ```mermaid
 flowchart LR
   player(["Player"])
   subgraph game["Thanjavur 2002"]
     move(["Walk, jog, sprint, jump"])
     look(["Look around"])
-    lane(["Explore Home Lane"])
+    lane(["Explore two streets"])
+    talk(["Talk to family and neighbours"])
+    shop(["Buy what is on Amma's list"])
+    top(["Play pambaram"])
+    wait(["Wait for Appa"])
+    sky(["Look at the stars from the terrace"])
+    fest(["Choose a festival"])
   end
   player --> move
   player --> look
   move --> lane
   look --> lane
+  player --> fest
+  lane --> talk
+  talk --> shop --> wait --> sky
+  talk -. can be skipped .-> top
 ```

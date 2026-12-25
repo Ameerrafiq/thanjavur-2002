@@ -115,3 +115,45 @@
 - Why: the new look brought the slowest 1% of frames to 18 to 19 ms. Every effect was measured by switching it off. This change saves most and shows least: 15 to 16.4 ms, with all effects on.
 - Other options: a shorter shadow range or fewer shadow steps (measured: no gain), or leaving out an effect.
 - Cost: thin lines far away shimmer a little more than with MSAA.
+
+## D20: The upscaler is switched on by the town, not in the project settings
+- Date: 2026-12-25
+- Why: the setting in `project.godot` was never used, so edges stayed jagged. `town.gd` asks for MetalFX on a Mac and FSR 2 elsewhere. The game draws at 72% and the upscaler fills in the rest from earlier frames.
+- Other options: drawing at full size, which is too slow with all effects on.
+- Cost: something thin that moves fast can leave a faint trail.
+
+## D21: All ten people come from one script and one skeleton
+- Date: 2026-12-25
+- Why: one walk, one way to sit and one set of clothes shaders fit everybody, and a new neighbour is one line.
+- Other options: bought characters, which do not wear a saree or a veshti.
+- Cost: they look like a family of dolls, and their fingers do not move. This is the largest difference with Kena.
+
+## D22: The story is one script that reads from top to bottom
+- Date: 2026-12-25
+- Why: the evening is a fixed row of steps. `evening.gd` tells them in order, and `QuestManager` only knows the step and the bag.
+- Other options: a quest system with data files. Useful when there are more stories.
+- Cost: a second story needs its own script.
+
+## D23: Crooked walls and big roofs are part of the mesh
+- Date: 2026-12-25
+- Why: straight edges were the main reason why the street looked like blocks. Every house bends a little, in its own way.
+- Other options: more texture detail, which does not change the outline.
+- Cost: the boy's own house stays straight, because the terrace stands on it.
+
+## D24: Cheap shadows for trees
+- Date: 2026-12-25
+- Why: thousands of leaves in the shadow cost 2 to 3 ms per frame. A few simple shapes throw the shadow of a tree, and grass and stones throw none.
+- Other options: fewer leaves.
+- Cost: the shadow of a tree does not follow each twig.
+
+## D25: Our own sounds, and one recording
+- Date: 2026-12-25
+- Why: `tools/make_sounds.py` calculates every sound and the music, so nothing has to be downloaded or credited. The call to prayer is a real recording in the public domain: that should not be imitated. While it sounds, bells are silent and the music goes soft.
+- Other options: free sound packs, each with its own licence.
+- Cost: birds and engine sound a bit artificial. The recording is from Tunisia, not from Thanjavur.
+
+## D26: At night no surface is quite black
+- Date: 2026-12-25
+- Why: the rule is soft shadows, and people in the shade had no face. Every surface gives a trace of blue light at night, skin a little more, and in a talk a soft lamp stands beside the camera.
+- Other options: more lamps, each of which costs time.
+- Cost: none measured.

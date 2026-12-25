@@ -1,6 +1,6 @@
 # Architecture
 
-`town.tscn` is the whole game for now: light, sky, two streets, decorations and the boy. The clock (`TimeManager`) and the chosen festival (`Festivals`) tell the rest what to show. The keys move `Player`, relative to where `CameraRig` looks. `run.py` starts Godot and watches the memory from outside the game.
+`town.tscn` is the whole game: light, sky, two streets, decorations, people, sound, the story and the boy. The clock (`TimeManager`) and the chosen festival (`Festivals`) tell the rest what to show. The keys move `Player`, relative to where `CameraRig` looks. `run.py` starts Godot and watches the memory from outside the game.
 
 ## Components
 ```mermaid
@@ -8,10 +8,15 @@ flowchart LR
   keys["Keys and mouse"] --> player["Player"]
   keys --> rig["CameraRig"]
   rig -- "yaw" --> player
-  player -- "speed" --> boy["BoyModel"]
+  player -- "speed" --> boy["PersonModel"]
   player -- "position, bounce" --> rig
   time["TimeManager"] -- "changed" --> light
   fest["Festivals"] -- "changed" --> decor
+  quest["QuestManager"] -- "step, bag" --> ui
+  evening -- "next step" --> quest
+  bus["EventBus"] -- "noise" --> sound
+  bus -- "thought" --> ui
+  player -- "steps" --> bus
   subgraph lane["town.tscn"]
     player
     rig
@@ -28,6 +33,17 @@ flowchart LR
     street --> houses
     route["Route (middle of the lane)"]
     light["Daylight: sun, sky, haze"]
+    evening["Evening: the story, with Terrace, MaligaiKadai, Motorbike"]
+    people["Neighbours and Townsperson"]
+    sound["Soundscape"]
+    ui["Hud, Dialogue, GroceryList, TopGame, Curtain"]
+    ask["Interactor finds an Interactable"]
+    player --> ask
+    ask -- "E" --> evening
+    ask -- "E" --> people
+    people --> ui
+    people --> boy
+    evening --> ui
   end
   guard["run.py"] -- "starts, measures, stops" --> lane
 ```
@@ -35,7 +51,12 @@ flowchart LR
 | Component | Does | Where | State |
 |---|---|---|---|
 | Player | walk, jog, sprint, jump | `scenes/player/player.gd` | Built |
-| BoyModel | moves the skeleton of `boy.glb`: stand, walk, run, jump, land | `scenes/player/boy_model.gd` | Built |
+| PersonModel | one body for everybody: colours of the clothes; walk, run, jump, sit, lie, ride, talk, blink, look at you | `scenes/npcs/person_model.gd` | Built |
+| Townsperson, Neighbours | somebody who stands, sits or strolls and has something to say per festival; and who lives where | `scenes/npcs/` | Built |
+| Interactor, Interactable | the thing in front of the boy that [E] works on, and any such thing | `scenes/player/interactor.gd`, `scenes/world/interactable.gd` | Built |
+| Evening | the story step by step; Terrace, MaligaiKadai, Goods and Motorbike are its places and things | `scenes/world/story/` | Built |
+| Soundscape | plays every sound, music, birds, crickets, and the bells at their time | `scenes/world/soundscape.gd` | Built |
+| Dialogue, GroceryList, TopGame, Curtain, Paper | the camera and words of a talk, Amma's list, the pambaram game, fading and film words, paper look | `scenes/ui/` | Built |
 | CameraRig | soft follow, mouse look; its SpringArm3D avoids walls | `scenes/player/camera_rig.gd` | Built |
 | House | grey-box house from a few values, to try out a new street | `scenes/world/house.gd` | Built |
 | TownHouse | a House with real detail; its values pick the porch, pillars, parapet, colours and what stands on the roof | `scenes/world/town_house.gd` | Built, used by all houses |
@@ -45,8 +66,8 @@ flowchart LR
 | Road | uneven earth surface along the Route | `scenes/world/road.gd` | Built |
 | OldNeem | neem tree with leaves that move, with a seat in the lane, without one in the yards | `scenes/world/props/old_neem.gd` | Built |
 | StreetDetails | pots, bicycles, tulsi, hand pump, rope bed, grinding stones, sand, wires, washing, grass, stones, dust | `scenes/world/street_details.gd` | Built |
-| Asset scripts | make the boy and our own textures | `tools/` | Built |
-| Town | the main scene: both streets, light, boy | `scenes/world/town.tscn` | Built |
+| Asset scripts | make the ten people, our own textures and our own sounds | `tools/` | Built |
+| Town | the main scene; it also switches on the upscaler | `scenes/world/town.tscn`, `town.gd` | Built |
 | Home Lane | the first street | `scenes/world/home_lane.tscn` | Built |
 | FestivalStreet | the second street from tables: houses, walls, carts, loose things | `scenes/world/festival_street.gd` | Built |
 | Mosque, Church, Pool | the buildings, and water that mirrors and carries things | `scenes/world/props/` | Built |
@@ -58,7 +79,7 @@ flowchart LR
 | TimeManager, Festivals | the clock, and the chosen festival | `autoloads/` | Built |
 | Props | CoconutPalm, StreetLamp, Gopuram; the far water tank is still a grey box | `scenes/world/props/` | Built |
 | Memory guard | asks Ollama to unload its model, starts Godot, stops it when memory runs out | `run.py` | Built |
-| QuestManager, EventBus | evening tasks, shared signals | `autoloads/` | Planned |
+| QuestManager, EventBus | the step of the story and the bag; signals for sounds and thoughts | `autoloads/` | Built |
 
 ## Classes
 ```mermaid
@@ -67,9 +88,25 @@ classDiagram
     +WALK_SPEED, JOG_SPEED, SPRINT_SPEED
     +JUMP_HEIGHT
   }
-  class BoyModel {
-    +float step_height
+  class PersonModel {
+    +String person
+    +Pose pose
+    +bool talking, carries
+    +Node3D looks_at
+    +stepped signal
     +animate(speed, on_floor)
+  }
+  class Townsperson {
+    +String who
+    +Dictionary lines
+  }
+  class Interactable {
+    +bool enabled
+    +used signal
+    +use(player)
+  }
+  class Evening {
+    +begin()
   }
   class CameraRig {
     +float yaw
@@ -92,12 +129,18 @@ classDiagram
     +OnRoof on_roof
   }
   House <|-- TownHouse
-  Player --> BoyModel
+  Player --> PersonModel
+  Player --> Interactor
+  Interactor --> Interactable
+  Townsperson --> PersonModel
+  Townsperson --> Interactable
+  Evening --> Interactable
+  Evening --> Townsperson
   Player --> CameraRig
 ```
 
 ## Collision layers
-1 `world`: ground, houses, walls, trunks and poles. 2 `player`. 3 `objects`: everything of StreetDetails that stands on the ground. 4 `loose`: things that can be kicked. The boy is stopped by 1 and 3 and pushes 4; the camera only avoids 1. He is not carried along by things on layer 4, or a rolling ball would throw him into the air.
+1 `world`: ground, houses, walls, trunks and poles. 2 `player`. 3 `objects`: everything of StreetDetails that stands on the ground. 4 `loose`: things that can be kicked. 5 `interact`: what [E] works on; nothing bumps into it. The boy is stopped by 1 and 3 and pushes 4; the camera only avoids 1. He is not carried along by things on layer 4, or a rolling ball would throw him into the air.
 
 Drawing layer 2 holds the ground and the paving. The mirror camera of the pool skips it.
 

@@ -2,13 +2,14 @@
 
 **தஞ்சாவூர், 2002.** A Tamil mystery game: walk through Thanjavur as it was in 2002, and find out who else saw the star. You play Arjun, 16. For players of 16 and older. Made with Godot 4.8, for macOS and later Windows.
 
-![Deepavali night in Home Lane: oil lamps on the porches, a fountain of sparks, fireworks over the temple tower](docs/pictures/deepavali.jpg)
+![Deepavali night in Home Lane: oil lamps on the porches, a fountain of sparks, fireworks around the golden temple tower](docs/pictures/deepavali.jpg)
 
 | | |
 |---|---|
+| ![A lane with blue, ochre and violet houses, red tiled roofs and the great temple tower behind them](docs/pictures/home-lane.jpg) **Home Lane in the morning** | ![Arjun at a fence, looking over green rice fields with palms](docs/pictures/rice-fields.jpg) **The rice fields at the edge of town** |
 | ![The mosque in the evening, with lanterns and flags over the street](docs/pictures/ramadan.jpg) **Ramadan** | ![The church at night, with a big star, strings of lights and coloured windows](docs/pictures/christmas.jpg) **Christmas** |
-| ![The painted temple tower in the evening sun](docs/pictures/temple.jpg) **The temple at sunset** | ![A flame tree full of red blossoms next to the temple tank](docs/pictures/flame-tree.jpg) **A flame tree at the temple tank** |
-| ![Shops with Tamil signboards, striped cloth and flags](docs/pictures/bazaar.jpg) **Bazaar Street** | ![An old house with boarded windows and a clock that stands at half past four](docs/pictures/dark-house.jpg) **The house nobody enters** |
+| ![The painted gate tower in the evening sun, with the great stone tower behind it](docs/pictures/temple.jpg) **The temple at sunset** | ![A flame tree full of red blossoms next to the temple tank](docs/pictures/flame-tree.jpg) **A flame tree at the temple tank** |
+| ![Shops with Tamil signboards and flags, and the golden temple tower at the end of the street](docs/pictures/bazaar.jpg) **Bazaar Street at night** | ![An old house with boarded windows and a clock that stands at half past four](docs/pictures/dark-house.jpg) **The house nobody enters** |
 
 All pictures are from the game.
 

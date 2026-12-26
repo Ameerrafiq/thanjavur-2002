@@ -89,6 +89,30 @@ static func horseshoe() -> ArrayMesh:
 		kit.lathe(Materials.clay(), _line([0.07, 0.0, 0.10, 0.06, 0.0, 0.26]), _up(0.84), Color.WHITE, 6))
 
 
+## The same two of granite, for the great tower. It is far away, so they have few faces.
+static func stone_shrine(long: bool) -> ArrayMesh:
+	return _once("stone_shrine%s" % long, func(kit: MeshKit) -> void:
+		var stone := Materials.great_tower()
+		var wide := 0.95 if long else 0.55
+		kit.box(stone, Vector3(wide, 0.40, 0.42), _up(0.20), Color(0.92, 0.90, 0.86), 0.0)
+		kit.box(stone, Vector3(wide * 0.36, 0.30, 0.02), Transform3D(Basis(), Vector3(0, 0.19, 0.212)), Color(0.60, 0.54, 0.48), 0.0)
+		kit.box(stone, Vector3(wide + 0.16, 0.07, 0.58), _up(0.435), Color.WHITE, 0.0)
+		if long:
+			kit.lathe(stone, _line([0.0, 0.0, 0.27, 0.0, 0.27, wide + 0.06, 0.0, wide + 0.06]), Transform3D(Basis(Vector3.BACK, PI / 2), Vector3((wide + 0.06) / 2, 0.60, 0)), Color.WHITE, 8)
+		else:
+			kit.lathe(stone, _line([0.20, 0.47, 0.31, 0.58, 0.20, 0.78, 0.0, 0.92]), Transform3D(), Color.WHITE, 8))
+
+
+static func stone_horseshoe() -> ArrayMesh:
+	return _once("stone_horseshoe", func(kit: MeshKit) -> void:
+		var line := PackedVector3Array()
+		for i in 13:
+			var a := lerpf(-0.9, PI + 0.9, i / 12.0)
+			line.append(Vector3(cos(a) * 0.36, 0.42 + sin(a) * 0.36, 0.0))
+		kit.tube(Materials.great_tower(), line, PackedFloat32Array([0.10, 0.09, 0.09, 0.09, 0.09, 0.12, 0.15, 0.12, 0.09, 0.09, 0.09, 0.09, 0.10]), Color.WHITE, 6)
+		kit.lathe(Materials.great_tower(), _line([0.0, -0.05, 0.30, -0.02, 0.0, 0.10]), Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 0.42, 0)), Color(0.72, 0.66, 0.60), 10))
+
+
 ## Kalasam: the brass pot on the top of a temple.
 static func kalasam() -> ArrayMesh:
 	return _once("kalasam", func(kit: MeshKit) -> void:

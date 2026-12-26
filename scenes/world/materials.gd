@@ -65,6 +65,16 @@ static func stone() -> ShaderMaterial:
 	return _surface("stone", {"roughness": 0.80, "scale": Vector2(0.42, 0.42), "brighter": 2.5, "dents": 0.003, "wear": 0.7, "by_place": true}, "stone")
 
 
+## The great tower far behind the temple, lit by lamps on the ground in the evening.
+static func great_tower() -> ShaderMaterial:
+	return _shader("great_tower", {"picture": "stone_color.jpg"})
+
+
+## The water between young rice plants: still, and a mirror for the sky.
+static func paddy() -> ShaderMaterial:
+	return _surface("paddy", {"roughness": 0.10, "metal": 0.75, "uneven": 0.25, "dents": 0.0, "wear": 0.0, "rim": 0.0})
+
+
 ## The same granite under water, with the moving light that waves throw on it (caustics).
 static func wet_stone(water_level: float) -> ShaderMaterial:
 	if not _made.has("wet_stone"):

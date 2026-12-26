@@ -47,7 +47,10 @@ func _ready() -> void:
 		_side(side, WEST if side > 0 else EAST)
 		_pavement(side)
 	_flags()
-	_wires()
+	var poles: Array[Transform3D] = []
+	for i in 5:
+		poles.append(spot(3.0 + i * 15.6, 4.2 if i % 2 else -4.2))
+	power_line(self, poles)
 	_parked()
 	for along: float in [4.0, 21.0, 38.0, 55.0]:
 		lamp(along, 4.35 if int(along) % 2 else -4.35)
@@ -128,29 +131,6 @@ func _flags() -> void:
 static func _flag() -> ArrayMesh:
 	return TempleParts._once("flag", func(kit: MeshKit) -> void:
 		kit.quad(Materials.paper(), [Vector3(-0.012, -0.30, 0), Vector3(0.012, -0.30, 0), Vector3(0.13, 0, 0), Vector3(-0.13, 0, 0)]))
-
-
-## Electric wires from pole to pole, as everywhere.
-func _wires() -> void:
-	var kit := MeshKit.new()
-	var tops: Array[Transform3D] = []
-	for i in 5:
-		var pole := spot(3.0 + i * 15.6, 4.2 if i % 2 else -4.2)
-		tops.append(pole)
-		kit.tube(Materials.clay(), PackedVector3Array([pole.origin, pole.origin + Vector3.UP * 6.6]), PackedFloat32Array([0.11, 0.075]), Color(0.60, 0.58, 0.54), 8)
-		kit.box(Materials.iron(), Vector3(1.1, 0.07, 0.07), pole.translated_local(Vector3(0, 6.2, 0)), Color(0.32, 0.32, 0.32), 0.01)
-		for k in 4:
-			kit.lathe(Materials.polished(), PackedVector2Array([Vector2(0.03, 0.0), Vector2(0.035, 0.04), Vector2(0.018, 0.09), Vector2(0.0, 0.10)]), pole.translated_local(Vector3(-0.48 + k * 0.32, 6.23, 0)), Color(0.90, 0.90, 0.86), 7)
-		block(Vector3(0.24, 3.0, 0.24), pole.translated_local(Vector3(0, 1.5, 0)), 4)
-	for i in tops.size() - 1:
-		for k in 4:
-			var from := tops[i] * Vector3(-0.48 + k * 0.32, 6.32, 0)
-			var to := tops[i + 1] * Vector3(-0.48 + k * 0.32, 6.32, 0)
-			var line := PackedVector3Array()
-			for s in 9:
-				line.append(from.lerp(to, s / 8.0) + Vector3.DOWN * sin(PI * s / 8.0) * (0.45 + k * 0.06))
-			kit.tube(Materials.clay(), line, PackedFloat32Array([0.010]), Color(0.07, 0.07, 0.07), 4)
-	kit.commit(self).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _parked() -> void:

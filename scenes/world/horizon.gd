@@ -22,7 +22,7 @@ func _ready() -> void:
 	var greens: Array[Color] = []
 	var palms: Array[Transform3D] = []
 	var light: Array[Color] = []
-	var pastel: Array[Color] = [Color(0.86, 0.74, 0.56), Color(0.70, 0.76, 0.78), Color(0.82, 0.62, 0.50), Color(0.74, 0.78, 0.66), Color(0.88, 0.84, 0.74)]
+	var pastel: Array[Color] = [Color(0.86, 0.74, 0.56), Color(0.70, 0.76, 0.78), Color(0.82, 0.62, 0.50), Color(0.74, 0.78, 0.66), Color(0.88, 0.84, 0.74), Color(0.34, 0.58, 0.84), Color(0.88, 0.58, 0.72), Color(0.92, 0.70, 0.38)]
 	for i in 1500:
 		var at := Vector3(_random.randf_range(-FAR, FAR), 0, _random.randf_range(-FAR - 40, FAR + 30))
 		var away := _from_street(at)
@@ -39,6 +39,13 @@ func _ready() -> void:
 		if i % 6 == 1:
 			palms.append(Transform3D(turn * _random.randf_range(0.8, 1.25), at + Vector3(2, 0, 1)))
 			light.append(Color.WHITE)
+	# palms grow close behind the houses too, and look over their roofs
+	for i in 420:
+		var at := Vector3(_random.randf_range(-60, 75), 0, _random.randf_range(-118, 95))
+		var away := _from_street(at)
+		if away > 13.0 and away < 30.0 and roofs.all(func(roof: Transform3D) -> bool: return roof.origin.distance_to(at) > 6.0):
+			palms.append(Transform3D(Basis(Vector3.UP, _random.randf() * TAU) * _random.randf_range(0.95, 1.45), at))
+			light.append(Color.WHITE.darkened(_random.randf() * 0.25))
 	_many(_house(), roofs, walls)
 	_many(_crown(), crowns, greens)
 	_many(_palm(), palms, light)
@@ -51,6 +58,8 @@ func _from_street(at: Vector3) -> float:
 	for area in MainRoad.FIELDS:
 		if area.grow(6.0).has_point(Vector2(at.x, at.z)):
 			return 0.0
+	if at.distance_to(TempleStreet.VIMANA) < 23.0:
+		return 0.0
 	# the yards of the mosque and the church, and the temple tower
 	for spot: Vector3 in [Vector3(-14, 0, 40), Vector3(10, 0, 92), Vector3(3, 0, -99), Vector3(-22, 0, -99), Vector3(26, 0, -92)]:
 		nearest = minf(nearest, spot.distance_to(at) - 2.0)
@@ -117,23 +126,27 @@ func _crown() -> ArrayMesh:
 	return mesh
 
 
+## A coconut palm with a thin, bent trunk. Each leaf hangs down in fingers on both sides of its rib.
 func _palm() -> ArrayMesh:
 	var kit := MeshKit.new()
-	kit.tube(Materials.bark(), PackedVector3Array([Vector3.ZERO, Vector3(0.3, 4.5, 0.1), Vector3(0.9, 9.0, 0.2)]), PackedFloat32Array([0.22, 0.14, 0.10]), Color(0.52, 0.46, 0.40), 5)
 	var top := Vector3(0.9, 9.0, 0.2)
-	for i in 11:
-		var a := TAU * i / 11
+	kit.tube(Materials.bark(), PackedVector3Array([Vector3.ZERO, Vector3(0.15, 3.0, 0.05), Vector3(0.45, 6.0, 0.1), top]), PackedFloat32Array([0.22, 0.14, 0.12, 0.10]), Color(0.52, 0.48, 0.43), 6)
+	for i in 6:
+		kit.lathe(Materials.clay(), PackedVector2Array([Vector2(0, -0.16), Vector2(0.13, 0.0), Vector2(0, 0.16)]), _at(top.x + cos(i * 1.05) * 0.24, top.y - 0.30, top.z + sin(i * 1.05) * 0.24), Color(0.46, 0.46, 0.18), 6)
+	for i in 17:
+		var a := i * 2.4
 		var out := Vector3(cos(a), 0, sin(a))
 		var side := Vector3(-sin(a), 0, cos(a))
-		var rise := 0.9 - 0.5 * (i % 3)
-		var before := top
-		for k in 6:
-			var t := (k + 1) / 6.0
-			var next := top + out * 3.2 * t * (1.0 - 0.15 * t) + Vector3.UP * 3.0 * (rise * t * 0.6 - 0.75 * t * t)
-			var wide := 0.42 * sin(PI * (0.15 + 0.8 * (t - 0.08)))
+		var rise := lerpf(1.25, -0.45, i / 16.0)
+		var green := Color(0.24, 0.38, 0.12).lerp(Color(0.48, 0.46, 0.18), i / 16.0 * 0.7)
+		var rib := func(t: float) -> Vector3: return top + out * 3.3 * t * (1.0 - 0.18 * t) + Vector3.UP * 3.3 * (rise * t * 0.62 - 0.72 * t * t)
+		for k in 11:
+			var from: Vector3 = rib.call(0.06 + k * 0.085)
+			var to: Vector3 = rib.call(0.06 + (k + 0.72) * 0.085)
+			var wide := 0.85 * sin(PI * (0.20 + 0.72 * k / 11.0))
 			for way: float in [-1.0, 1.0]:
-				kit.quad(Greenery.leaf_material(), [before, before + side * way * wide + Vector3.DOWN * wide * 0.7, next + side * way * wide + Vector3.DOWN * wide * 0.7, next], Color(0.28, 0.38, 0.14))
-			before = next
+				var tip := from + side * way * wide * 0.75 + out * wide * 0.35 + Vector3.DOWN * wide * 0.62
+				kit.quad(Greenery.leaf_material(), [from, tip, tip + (to - from) * 0.35, to], green)
 	return kit.mesh()
 
 

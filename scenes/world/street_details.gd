@@ -278,9 +278,11 @@ func _wires() -> void:
 		var b := _spot(poles[i + 1].x, poles[i + 1].y).origin + Vector3.UP * 4.88
 		for k in 3:
 			_hang(kit, a + Vector3.UP * k * 0.13, b + Vector3.UP * k * 0.13, 0.45 + 0.08 * k, 0.008, black)
+			_hang(kit, a + Vector3.DOWN * (0.22 + k * 0.05), b + Vector3.DOWN * (0.22 + k * 0.05), 0.55 + 0.13 * k, 0.017, black)  # thick cables below them
 	# number of the pole, then metres, sideways and height at the house
 	var houses: Array[Vector4] = [Vector4(0, 9.0, -3.55, 3.75), Vector4(0, 8.2, 3.45, 5.6), Vector4(1, 18.8, -3.55, 3.75), Vector4(1, 24.2, 3.50, 5.6), Vector4(2, 32.6, 3.5, 3.75),
-		Vector4(2, 37.4, 3.5, 5.6), Vector4(3, 58.0, -3.5, 5.6), Vector4(3, 52.6, 3.5, 5.6), Vector4(4, 68.4, 3.5, 5.6)]
+		Vector4(2, 37.4, 3.5, 5.6), Vector4(3, 58.0, -3.5, 5.6), Vector4(3, 52.6, 3.5, 5.6), Vector4(4, 68.4, 3.5, 5.6),
+		Vector4(0, 11.0, -3.55, 5.4), Vector4(1, 26.0, -3.55, 5.4), Vector4(2, 30.4, -3.55, 5.4), Vector4(3, 49.0, -3.5, 5.4), Vector4(4, 65.0, -3.5, 5.4)]
 	for house in houses:
 		var pole := poles[int(house.x)]
 		_hang(kit, _spot(pole.x, pole.y).origin + Vector3.UP * 4.88, _spot(house.y, house.z).origin + Vector3.UP * house.w, 0.2, 0.007, black)

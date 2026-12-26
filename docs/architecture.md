@@ -60,7 +60,7 @@ flowchart LR
 | CameraRig | soft follow, mouse look; its SpringArm3D avoids walls | `scenes/player/camera_rig.gd` | Built |
 | House | grey-box house from a few values, to try out a new street | `scenes/world/house.gd` | Built |
 | TownHouse | a House with real detail; its values pick the porch, pillars, parapet, colours and what stands on the roof | `scenes/world/town_house.gd` | Built, used by all houses |
-| CompoundWalls | draws every wall from its collision box, and the striped temple wall | `scenes/world/compound_walls.gd` | Built |
+| CompoundWalls | draws every wall from its collision box: garden walls in the colours of the house beside them, with iron gates, and the striped temple wall | `scenes/world/compound_walls.gd` | Built |
 | MeshKit | makes rounded boxes, turned shapes and tubes, and joins them per material | `scenes/world/mesh_kit.gd` | Built |
 | Materials | the shared materials, each made once | `scenes/world/materials.gd`, `assets/materials/` | Built |
 | Road | uneven earth surface along the Route | `scenes/world/road.gd` | Built |
@@ -76,7 +76,7 @@ flowchart LR
 | FestivalDecor, Fireworks | lamps, garlands, lanterns, star, crib, tree, sparks; made when first chosen | `scenes/world/` | Built |
 | Daylight, EveningLight | sun, moon, sky and haze per moment; lamps that go on at dusk | `scenes/world/` | Built |
 | Mist, `film.gdshader` | mist on the tank, the pool and the rice field; fine grain and darker corners over the picture | `scenes/world/`, `assets/materials/` | Built |
-| Street | what every new street needs: road, places along it, walls, lamps, paving | `scenes/world/street.gd` | Built |
+| Street | what every new street needs: road, places along it, walls, lamps, power lines, paving | `scenes/world/street.gd` | Built |
 | TempleStreet, BazaarStreet, MainRoad | the three new streets; the alley back to Home Lane is part of MainRoad | `scenes/world/` | Built |
 | ShapeGrammar, TempleParts | grows buildings from rules; the small temple parts | `scenes/world/shape_grammar.gd`, `props/temple_parts.gd` | Built |
 | Shop, Stall, Vehicles, Vimana | shops of 17 kinds, the barber, the bank and the police station too, market stalls, bicycle, scooter, auto and bus, the great stone tower | `scenes/world/props/` | Built |

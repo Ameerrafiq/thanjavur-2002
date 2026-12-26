@@ -33,7 +33,7 @@ Pictures and frame rate, in a window that closes by itself: `python3 run.py shot
 - Grey boxes first, then detail as in Home Lane: `TownHouse`, `StreetTree`, `StreetDetails`. CC0 models where they fit, and our own Tamil and English signboards.
 
 ## World
-- No straight grid: gentle bends, one or two floors with flat terraces, pastel walls, no two equal neighbours.
+- No straight grid: gentle bends, one or two floors with flat terraces, no two equal neighbours. Walls are painted: pastel, or sky blue, pink, violet and ochre.
 - Every street has a tall landmark in sight: *gopuram*, banyan, water tank or bakery sign.
 - Built, in a ring: Home Lane, temple street with tank, Bazaar Street, main road, alley, and the festival street with mosque and church. A new street extends `Street`, and gets its lines in `_in_town` of the tests.
 - Shop names are invented: *Mumbai Sweets*, *Dhivya Cakes*, *Metre Shop*.

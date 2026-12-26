@@ -35,6 +35,7 @@ func _ready() -> void:
 	_shelter()
 	_things()
 	_fields()
+	power_line(self, [spot(4.0, 6.7), spot(20.0, 6.7), spot(36.0, 6.7), spot(50.0, 6.7), spot(68.0, 8.6)])
 	for place: Array in [[8.0, -5.0], [27.0, 5.2], [43.0, -5.6], [58.0, 5.3], [72.0, -5.3]]:
 		_tall_lamp(front(place[0], place[1], absf(place[1])))
 	grow_details(1.0, length() - 1.0, HALF - 0.1)
@@ -51,7 +52,7 @@ func _walls() -> void:
 	# both ends: the road goes on, but not for anybody in the evening
 	for end: Array in [[2.2, 1.0], [length() - 2.2, -1.0]]:
 		_barrier(spot(end[0], 0))
-	# the field side: a low white kerb wall, and nobody walks into the rice
+	# the field side: a fence of stone posts and wire, and nobody walks into the rice
 	var side: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array()]
 	var bus_bay := Vector2(shelter.x - 7.5, shelter.x + 4.5)
 	for i in 34:
@@ -62,11 +63,37 @@ func _walls() -> void:
 	side[0].append(Vector3(bus_bay.x, 0, 8.6))
 	side[0].append(Vector3(bus_bay.y, 0, 8.6))
 	for line in side:
-		wall(line, 0.62)
+		_fence(line)
 		for i in line.size() - 1:  # too high to jump over, but the view stays free
 			var way := line[i + 1] - line[i]
-			block(Vector3(0.2, 4.0, way.length() + 0.2), Transform3D(Basis(Vector3.UP.cross(way.normalized()), Vector3.UP, way.normalized()), line[i] + way / 2 + Vector3.UP * 2.0), 4)
+			var beside := Basis(Vector3.UP.cross(way.normalized()), Vector3.UP, way.normalized())
+			block(Vector3(0.2, 4.0, way.length() + 0.2), Transform3D(beside, line[i] + way / 2 + Vector3.UP * 2.0), 4)
+			block(Vector3(0.2, 0.62, way.length() + 0.16), Transform3D(beside, line[i] + way / 2 + Vector3.UP * 0.31))
 	block(Vector3(0.2, 4.0, 5.0), Transform3D(Basis(), Vector3(bus_bay.y, 2.0, 7.2)), 4)
+
+
+## Rough granite posts with three wires, and here and there a stick from the hedge.
+func _fence(line: PackedVector3Array) -> void:
+	var kit := MeshKit.new()
+	var tops := PackedVector3Array()
+	for i in line.size() - 1:
+		var parts := maxi(1, roundi(line[i].distance_to(line[i + 1]) / 2.3))
+		for k in parts + int(i == line.size() - 2):
+			tops.append(line[i].lerp(line[i + 1], float(k) / parts))
+	for i in tops.size():
+		var lean := Basis.from_euler(Vector3(random.randf_range(-0.05, 0.05), random.randf() * TAU, random.randf_range(-0.05, 0.05)))
+		var high := random.randf_range(1.20, 1.36)
+		kit.box(Materials.stone(), Vector3(0.17, high, 0.15), Transform3D(lean, tops[i] + Vector3.UP * high / 2), Color(0.80, 0.80, 0.80).darkened(random.randf() * 0.2), 0.03)
+		if i == tops.size() - 1:
+			continue
+		for y: float in [0.38, 0.74, 1.08]:
+			var from := tops[i] + Vector3.UP * y
+			var to := tops[i + 1] + Vector3.UP * y
+			kit.tube(Materials.iron(), PackedVector3Array([from, from.lerp(to, 0.5) + Vector3.DOWN * random.randf() * 0.05, to]), PackedFloat32Array([0.007]), Color(0.42, 0.38, 0.34), 4)
+		if random.randf() < 0.35:
+			var foot := tops[i].lerp(tops[i + 1], random.randf_range(0.3, 0.7))
+			kit.tube(Materials.bark(), PackedVector3Array([foot, foot + Vector3(random.randf_range(-0.12, 0.12), 0.7, 0.04), foot + Vector3(random.randf_range(-0.25, 0.25), random.randf_range(1.1, 1.5), 0)]), PackedFloat32Array([0.035, 0.028, 0.016]), Color(0.50, 0.44, 0.38), 6)
+	kit.commit(self)
 
 
 ## Red and white posts with a board: the road is being repaired.
@@ -188,7 +215,7 @@ func _things() -> void:
 	var stone := spot(20.0, HALF + 0.7)
 	stone.basis = Basis(Vector3.UP, 0.9)
 	kit.box(Materials.fresh_plaster(), Vector3(0.44, 0.50, 0.16), stone * at(0, 0.25, 0), Color(0.94, 0.92, 0.86), 0.03)
-	kit.lathe(Materials.fresh_plaster(), PackedVector2Array([Vector2(0.22, -0.08), Vector2(0.22, 0.08), Vector2(0.0, 0.08)]), stone * Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 0.50, 0)), Color(0.95, 0.74, 0.14), 20)
+	kit.lathe(Materials.fresh_plaster(), PackedVector2Array([Vector2(0.0, -0.08), Vector2(0.22, -0.08), Vector2(0.22, 0.08), Vector2(0.0, 0.08)]), stone * Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 0.50, 0)), Color(0.95, 0.74, 0.14), 20)
 	kit.commit(self)
 	for face: float in [0.0, PI]:
 		var label := MaligaiKadai.painted("தஞ்சாவூர்\n0 km", stone * (Basis(Vector3.UP, face) * Vector3(0, 0.30, 0.09)), 0.10, Color(0.08, 0.08, 0.10), Paper.tamil())
@@ -238,49 +265,21 @@ func burn(at_place: Vector3, radius: float) -> void:
 				part.multimesh.set_instance_color(n, Color(0.20, 0.14, 0.08))
 
 
-## Rice, nearly ripe, in squares with small earth dams between them.
+## Young rice, green and in rows, in squares of still water with small earth dams between them.
 func _fields() -> void:
 	var kit := MeshKit.new()
-	var tuft := TempleParts._once("rice", func(k: MeshKit) -> void:
-		for i in 9:
-			var a := i * 2.4
-			var out := Vector3(cos(a), 0, sin(a))
-			var side := out.cross(Vector3.UP) * 0.020
-			var foot := out * 0.05
-			var middle := foot + out * 0.10 + Vector3.UP * (0.42 + 0.02 * (i % 4))
-			var tip := middle + out * 0.20 + Vector3.UP * (0.16 - 0.10 * (i % 3))
-			k.quad(Greenery.leaf_material(), [foot - side, foot + side, middle + side * 0.8, middle - side * 0.8], Color(0.72, 0.78, 0.50))
-			k.quad(Greenery.leaf_material(), [middle - side * 0.8, middle + side * 0.8, tip, tip], Color(1.0, 0.94, 0.62) if i % 2 else Color(0.86, 0.90, 0.56)))
 	const SQUARE := 11.5
 	for area in FIELDS:
 		for i in int(area.size.x / SQUARE):
 			for j in int(area.size.y / SQUARE):
 				var corner := area.position + Vector2(i, j) * SQUARE
-				var middle := corner + Vector2.ONE * SQUARE / 2
-				if route.curve.get_closest_point(Vector3(middle.x, 0, middle.y)).distance_to(Vector3(middle.x, 0, middle.y)) < 10.6:
+				if _far_from_road(corner, SQUARE):
+					_paddy(kit, corner, SQUARE)
 					continue
-				kit.box(Materials.clay(), Vector3(SQUARE, 0.26, 0.5), at(middle.x, 0.06, corner.y), Color(0.42, 0.40, 0.22), 0.10, 0.9, 0.05)
-				kit.box(Materials.clay(), Vector3(0.5, 0.26, SQUARE), at(corner.x, 0.06, middle.y), Color(0.42, 0.40, 0.22), 0.10, 0.9, 0.05)
-				var green := Color(0.62, 0.66, 0.22).lerp(Color(0.86, 0.70, 0.28), random.randf())
-				var many := MultiMesh.new()
-				many.transform_format = MultiMesh.TRANSFORM_3D
-				many.use_colors = true
-				many.mesh = tuft
-				const ROW := 30
-				many.instance_count = ROW * ROW
-				for n in ROW * ROW:
-					var at_place := corner + Vector2(n % ROW + 0.5 + random.randf_range(-0.25, 0.25), n / ROW + 0.5 + random.randf_range(-0.25, 0.25)) * (SQUARE - 0.8) / ROW + Vector2.ONE * 0.4
-					var size := random.randf_range(1.15, 1.6)
-					many.set_instance_transform(n, Transform3D(Basis(Vector3.UP, random.randf() * TAU).scaled(Vector3(size, size * random.randf_range(0.9, 1.15), size)), Vector3(at_place.x, 0, at_place.y) - Vector3(middle.x, 0, middle.y)))
-					many.set_instance_color(n, green.darkened(random.randf() * 0.2))
-				var part := MultiMeshInstance3D.new()
-				part.multimesh = many
-				part.position = Vector3(middle.x, 0, middle.y)
-				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-				part.visibility_range_end = 62.0
-				add_child(part)
-				_rice.append(part)
+				for quarter: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:  # smaller ones up to the fence
+					if _far_from_road(corner + quarter * SQUARE / 2, SQUARE / 2):
+						_paddy(kit, corner + quarter * SQUARE / 2, SQUARE / 2)
+	_weeds()
 	kit.commit(self)
 	for place: Vector3 in [Vector3(55, 0, 21), Vector3(57, 0, 32), Vector3(72, 0, 15), Vector3(44.5, 0, 31), Vector3(66, 0, 46), Vector3(50, 0, 46), Vector3(80, 0, 26)]:
 		var palm := CoconutPalm.new()
@@ -288,3 +287,86 @@ func _fields() -> void:
 		palm.high = random.randf_range(9.0, 12.5)
 		palm.position = place
 		add_child(palm)
+
+
+## Leaves that bend outwards like grass. Rice stands in the water, and the same leaves, smaller and darker, grow at the fence.
+static func _tuft() -> ArrayMesh:
+	return TempleParts._once("rice", func(kit: MeshKit) -> void:
+		for i in 11:
+			var a := i * 2.4
+			var out := Vector3(cos(a), 0, sin(a))
+			var side := out.cross(Vector3.UP) * 0.009
+			var lean := 0.05 + 0.035 * (i % 5)
+			var foot := out * 0.05
+			var middle := foot + out * lean + Vector3.UP * (0.30 - 0.02 * (i % 5))
+			var tip := middle + out * lean * 1.8 + Vector3.UP * (0.25 - 0.05 * (i % 5))
+			kit.quad(Greenery.leaf_material(), [foot - side, foot + side, middle + side, middle - side], Color(0.60, 0.70, 0.44))
+			kit.quad(Greenery.leaf_material(), [middle - side, middle + side, tip, tip], Color(1.0, 0.98, 0.80) if i % 2 else Color(0.86, 0.92, 0.70)))
+
+
+## Weeds between the fence and the first dam.
+func _weeds() -> void:
+	var spots: Array[Transform3D] = []
+	for i in 2600:
+		var here := spot(random.randf_range(1.0, length() - 1.0), HALF + random.randf_range(1.0, 6.5), random.randf() * TAU)
+		var wet := absf(here.origin.x - shelter.x) < 8.0 and here.origin.z < 8.8
+		for square in _rice:
+			var half: float = square.get_meta("half")
+			wet = wet or (absf(here.origin.x - square.position.x) < half and absf(here.origin.z - square.position.z) < half)
+		if not wet:
+			spots.append(here.scaled_local(Vector3(1.3, 1.0, 1.3) * random.randf_range(0.35, 1.0)))
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_colors = true
+	many.mesh = _tuft()
+	many.instance_count = spots.size()
+	for i in spots.size():
+		many.set_instance_transform(i, spots[i])
+		many.set_instance_color(i, Color(0.42, 0.54, 0.22).lerp(Color(0.66, 0.62, 0.30), random.randf()))
+	var part := MultiMeshInstance3D.new()
+	part.multimesh = many
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(part)
+
+
+func _far_from_road(corner: Vector2, size: float) -> bool:
+	for x: float in [0.0, 0.5, 1.0]:
+		for y: float in [0.0, 0.5, 1.0]:
+			var here := Vector3(corner.x + x * size, 0, corner.y + y * size)
+			if route.curve.get_closest_point(here).distance_to(here) < HALF + 1.7:
+				return false
+	return true
+
+
+func _paddy(kit: MeshKit, corner: Vector2, size: float) -> void:
+	const GAP := 0.37  # metres between the plants
+	var middle := corner + Vector2.ONE * size / 2
+	kit.box(Materials.clay(), Vector3(size, 0.26, 0.5), at(middle.x, 0.06, corner.y), Color(0.42, 0.40, 0.22), 0.10, 0.9, 0.05)
+	kit.box(Materials.clay(), Vector3(0.5, 0.26, size), at(corner.x, 0.06, middle.y), Color(0.42, 0.40, 0.22), 0.10, 0.9, 0.05)
+	kit.quad(Materials.paddy(), [Vector3(corner.x, 0.05, corner.y + size), Vector3(corner.x + size, 0.05, corner.y + size), Vector3(corner.x + size, 0.05, corner.y), Vector3(corner.x, 0.05, corner.y)], Color(0.74, 0.78, 0.78))
+	var green := Color(0.60, 0.72, 0.27).lerp(Color(0.70, 0.77, 0.30), random.randf())
+	var plants := PackedVector2Array()
+	var rows := int((size - 0.8) / GAP)
+	for n in rows * rows:
+		var here := corner + Vector2(n % rows + 0.5 + random.randf_range(-0.10, 0.10), n / rows + 0.5 + random.randf_range(-0.25, 0.25)) * (size - 0.8) / rows + Vector2.ONE * 0.4
+		if sin(here.x * 0.9 + sin(here.y * 0.35) * 2.0) + 0.5 * sin(here.y * 0.7 + here.x * 0.3) < 0.98:  # elsewhere the water lies open
+			plants.append(here)
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_colors = true
+	many.mesh = _tuft()
+	many.instance_count = plants.size()
+	for n in plants.size():
+		var wide := random.randf_range(0.95, 1.35)
+		many.set_instance_transform(n, Transform3D(Basis(Vector3.UP, random.randf() * TAU).scaled(Vector3(wide, wide * random.randf_range(0.85, 1.1), wide)), Vector3(plants[n].x - middle.x, 0, plants[n].y - middle.y)))
+		many.set_instance_color(n, green.darkened(random.randf() * 0.2))
+	var part := MultiMeshInstance3D.new()
+	part.multimesh = many
+	part.position = Vector3(middle.x, 0, middle.y)
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	part.visibility_range_end = 62.0
+	part.set_meta("half", size / 2 + 0.25)
+	add_child(part)
+	_rice.append(part)

@@ -2,7 +2,7 @@
 
 Run with: `python3 -m unittest discover tests && python3 run.py test`. For T15 to T17: `python3 run.py shot`.
 
-T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's keys, without a window. So do T76 to T85 and T87 to T112. They run in eight parts, five at the same time, in about 50 seconds. Last run: 2026-12-25, on the Mac mini (M6).
+T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's keys, without a window. So do T76 to T85 and T87 to T112. They run in eight parts, five at the same time, in about 50 seconds. Last run: 2026-12-26, on the Mac mini (M6).
 
 | ID | Requirement | Steps | Expected | Result |
 |---|---|---|---|---|
@@ -118,6 +118,12 @@ T1 to T13, T20, T21, T23, T25 to T36 T37 to T63, T69 and T70 press the game's ke
 | T115 | R52 | Tab, walk, Tab, L, Tab, and a talk | Shows, moves along, hides, changes places with the notebook, closes in a talk | Pass |
 | T116 | R52 | Talk to Karthi at the bus stop | The map opens by itself with home circled, and the key stays under the goal | Pass |
 | T117 | R52, R42 | Continue a saved game | The map opens by itself | Pass |
+| T118 | R53 | Look from 20 places in each of three streets towards the great tower | Free view from half of them in the temple street and the bazaar, and from 4 in Home Lane | Pass |
+| T119 | R53 | Count the rice plants | The field is full, with open water between the plants | Pass |
+| T120 | R53 | Compare pictures by day, at dusk and at night with the photographs | Tower golden at night, rice green, water shines, wires and palms in every street | Pass |
+| T121 | R54 | Read the colours and terrace walls of all houses | At least 15 strong colours and 8 walls with diamonds | Pass |
+| T122 | R54 | Look for the iron gates, and shoot a ray through each | At least 5, and all closed | Pass |
+| T123 | R54 | Compare pictures by day and at night with the photographs | Walls, gates, shades and rain marks as in the photographs | Pass |
 | T65 | R10 to R14 | Look at 19 pictures of the whole evening | Everything readable, faces visible, nothing in front of the camera | Pass, after moving the terrace camera out of the neem tree |
 | T66 | R8 | Sprint down both streets in a window of 1920 x 1080 with screen sync, by day and by night | No late frame | Pass: 101 to 103 on average, slowest 1% 14.4 to 15.4 ms, slowest frame 16.7 ms |
 | T67 | R24 | Measure each sound file | Not silent, not clipped, loops without a jump | Pass. Nobody has listened yet |

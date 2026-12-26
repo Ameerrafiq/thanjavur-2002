@@ -88,6 +88,14 @@ func wall(points: PackedVector3Array, high := 1.5, striped := false) -> Compound
 	return walls
 
 
+## The iron gates in the garden walls of this street.
+func garden_gates() -> Array[Vector3]:
+	var all: Array[Vector3] = []
+	for walls: CompoundWalls in find_children("*", "CompoundWalls", false, false):
+		all.append_array(walls.gates)
+	return all
+
+
 ## Stone slabs, each with its own colour.
 func pave(area: Rect2, color: Color, slab := 0.95, height := 0.0) -> void:
 	var kit := MeshKit.new()
@@ -114,6 +122,44 @@ func block(size: Vector3, at: Transform3D, layer := 1) -> void:
 	body.add_child(collision)
 	body.transform = at
 	add_child(body)
+
+
+## Electricity: concrete poles with two arms, and between them bare wires, and a thick bundle for the houses.
+static func power_line(parent: Node3D, poles: Array[Transform3D], high := 7.3) -> void:
+	var kit := MeshKit.new()
+	var body := StaticBody3D.new()
+	body.collision_layer = 4
+	body.collision_mask = 0
+	var ends: Array[Vector3] = []  # where the wires are tied, seen from the foot of a pole
+	for x: float in [-0.62, -0.22, 0.62]:
+		ends.append(Vector3(x, high - 0.18, 0))
+	for x: float in [-0.42, 0.42]:
+		ends.append(Vector3(x, high - 0.88, 0))
+	for pole in poles:
+		kit.tube(Materials.clay(), PackedVector3Array([pole.origin, pole * Vector3(0, high, 0)]), PackedFloat32Array([0.13, 0.08]), Color(0.62, 0.60, 0.55), 8)
+		for arm: Array in [[1.45, high - 0.30], [1.05, high - 1.0]]:
+			kit.box(Materials.iron(), Vector3(arm[0], 0.08, 0.08), pole * at(0, arm[1], 0.09), Color(0.30, 0.27, 0.25), 0.0)
+		for end in ends:
+			kit.lathe(Materials.polished(), PackedVector2Array([Vector2(0.03, -0.10), Vector2(0.05, -0.04), Vector2(0.03, 0.0), Vector2(0.0, 0.02)]), pole * Transform3D(Basis(), end), Color(0.42, 0.22, 0.16), 7)
+		kit.box(Materials.iron(), Vector3(0.26, 0.36, 0.16), pole * at(0, high - 1.62, 0.16), Color(0.36, 0.38, 0.36), 0.01)
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(0.24, 3.0, 0.24)
+		var collision := CollisionShape3D.new()
+		collision.shape = shape
+		collision.transform = pole * at(0, 1.5, 0)
+		body.add_child(collision)
+	for i in poles.size() - 1:
+		for k in ends.size() + 3:
+			var bundle := k - ends.size()  # three thick cables below the others, that hang into each other
+			var foot := Vector3(0.05 * bundle, high - 1.50 - 0.07 * bundle, 0.12) if bundle >= 0 else ends[k]
+			var from := poles[i] * foot
+			var to := poles[i + 1] * foot
+			var line := PackedVector3Array()
+			for s in 11:
+				line.append(from.lerp(to, s / 10.0) + Vector3.DOWN * sin(PI * s / 10.0) * (0.62 + bundle * 0.14 if bundle >= 0 else 0.40 + 0.07 * k))
+			kit.tube(Materials.clay(), line, PackedFloat32Array([0.024 if bundle >= 0 else 0.010]), Color(0.07, 0.07, 0.07), 4)
+	kit.commit(parent).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(body)
 
 
 ## A small light that comes on in the evening.

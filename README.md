@@ -78,12 +78,13 @@ python3 -m unittest discover tests && python3 run.py test
 ```
 
 ## What is next
-Paused on 25 December 2026. Every requirement is built, and everything is in `main`. To go on, in this order:
+Paused on 26 December 2026. Every requirement is built, and everything is in `main`. To go on, in this order:
 
 1. Play it from New game to the end, and write down what feels wrong. Nobody has done that yet: the tests press the keys, but cannot tell whether it is fun, too hard or unclear.
 2. Listen: voices, steps, music. They were measured, not heard. Let somebody who speaks Tamil at home check the words.
 3. Fix what 1 and 2 bring up, on a new branch.
-4. Later: moving fingers and richer faces (O6), and a build for Windows (O3). See [open issues](docs/risks.md).
+4. The last step towards the look of the real town: a white mosque with one square tower, and a round concrete water tower beside it. The great tower, the rice fields and the houses are done.
+5. Later: moving fingers and richer faces (O6), and a build for Windows (O3). See [open issues](docs/risks.md).
 
 [The requirements](docs/requirements.md) say what is built. [The story](docs/story.md) tells everything, the ending too: read it after playing.
 

@@ -20,6 +20,7 @@ func _ready() -> void:
 	random.seed = 850
 	lay(PackedVector3Array([Vector3(-34, 0, -82), Vector3(-20, 0, -82.4), Vector3(-4, 0, -82), Vector3(12, 0, -82.4), Vector3(27, 0, -82), Vector3(38, 0, -80), FIRST]), HALF, Vector2(1.0, 1.0))
 	_lane_gate()
+	_houses()  # before the walls, that take their colours from them
 	_walls()
 	pave(Rect2(-9.2, -93.6, 48.0, 7.0), Color(0.66, 0.70, 0.72))
 	pave(Rect2(-9.2, -94.8, 5.6, 1.2), Color(0.66, 0.70, 0.72))
@@ -41,7 +42,6 @@ func _ready() -> void:
 		var stall := Stall.make(row[1], at(row[0], 0.05, -91.6), row[2], Color(0.95, 0.88, 0.68))
 		add_child(stall)
 	_temple_car(Transform3D(Basis(Vector3.UP, -0.35), Vector3(30.5, 0.05, -90.4)))
-	_houses()
 	_plants()
 	for place: Vector2 in [Vector2(6, 5.0), Vector2(27, 5.0), Vector2(46.5, 5.0), Vector2(65, 5.0)]:
 		lamp(place.x, place.y)
@@ -194,9 +194,9 @@ func _temple_car(here: Transform3D) -> void:
 
 func _houses() -> void:
 	# along, width, depth, floors, tint, shutters, seat, parapet, pillars, tiled porch, on the roof, creeper
-	for row: Array in [[6.2, 6.4, 6.6, 1, Color(0.90, 0.72, 0.46), Color(0.42, 0.20, 0.16), Color(0.24, 0.34, 0.30), 3, 0, true, 0, 2],
-			[13.8, 6.8, 6.8, 2, Color(0.62, 0.74, 0.72), Color(0.24, 0.30, 0.44), Color(0.47, 0.20, 0.15), 0, 1, true, 1, 1],
-			[21.4, 6.4, 6.6, 1, Color(0.84, 0.58, 0.50), Color(0.20, 0.38, 0.34), Color(0.30, 0.30, 0.28), 3, 2, true, 0, 3]]:
+	for row: Array in [[6.2, 6.4, 6.6, 1, Color(0.95, 0.70, 0.32), Color(0.42, 0.20, 0.16), Color(0.24, 0.34, 0.30), 3, 0, true, 0, 2],
+			[13.8, 6.8, 6.8, 2, Color(0.76, 0.66, 0.89), Color(0.24, 0.30, 0.44), Color(0.46, 0.14, 0.24), 4, 1, true, 1, 1],
+			[21.4, 6.4, 6.6, 1, Color(0.40, 0.63, 0.90), Color(0.20, 0.38, 0.34), Color(0.30, 0.30, 0.28), 3, 2, true, 0, 3]]:
 		var house := TownHouse.new()
 		house.name = "House%d" % (get_child_count() + 1)
 		house.transform = front(row[0], 1.0, 4.9)
@@ -231,6 +231,7 @@ func _plants() -> void:
 	var hedge := Greenery.Hedge.new()
 	for i in 30:
 		var along := 32.0 + i * 1.35
-		if absf(spot(along, 0).origin.x - GATE.x) > 4.6 and along < length() - 3.0:
+		var side := spot(along, 5.1 if along < 60 else 5.4).origin
+		if absf(spot(along, 0).origin.x - GATE.x) > 4.6 and along < length() - 3.0 and garden_gates().all(func(gate: Vector3) -> bool: return gate.distance_to(side) > 1.5):
 			Greenery.bush(hedge, spot(along, 5.1 if along < 60 else 5.4, random.randf() * TAU), random.randf_range(0.4, 1.0), random.randi() % 4, random)
 	hedge.commit(self, 60.0)

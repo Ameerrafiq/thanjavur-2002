@@ -60,7 +60,7 @@ flowchart LR
 | CameraRig | soft follow, mouse look; its SpringArm3D avoids walls | `scenes/player/camera_rig.gd` | Built |
 | House | grey-box house from a few values, to try out a new street | `scenes/world/house.gd` | Built |
 | TownHouse | a House with real detail; its values pick the porch, pillars, parapet, colours and what stands on the roof | `scenes/world/town_house.gd` | Built, used by all houses |
-| CompoundWalls | draws every wall from its collision box, and the striped temple wall | `scenes/world/compound_walls.gd` | Built |
+| CompoundWalls | draws every wall from its collision box: garden walls in the colours of the house beside them, with iron gates, and the striped temple wall | `scenes/world/compound_walls.gd` | Built |
 | MeshKit | makes rounded boxes, turned shapes and tubes, and joins them per material | `scenes/world/mesh_kit.gd` | Built |
 | Materials | the shared materials, each made once | `scenes/world/materials.gd`, `assets/materials/` | Built |
 | Road | uneven earth surface along the Route | `scenes/world/road.gd` | Built |

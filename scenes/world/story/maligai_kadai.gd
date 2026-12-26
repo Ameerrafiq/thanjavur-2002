@@ -31,7 +31,8 @@ func _build() -> void:
 	for side: float in [-1.0, 1.0]:
 		kit.box(plaster, Vector3(0.24, FLOOR_HEIGHT, INSIDE), _at(side * (width / 2 - 0.12), FLOOR_HEIGHT / 2, -INSIDE / 2), tint, 0.03)
 		kit.box(plaster, Vector3(0.30, top, 0.34), _at(side * (width / 2 - 0.13), top / 2, -0.11), tint.lightened(0.18), 0.035, 0.6, 0.010)
-		_window(kit, Vector2(side * width * 0.28, FLOOR_HEIGHT + 1.02), true)
+		_window(kit, Vector2(side * width * 0.28, FLOOR_HEIGHT + 1.02))
+		_shade(kit, _at(side * width * 0.28, FLOOR_HEIGHT + 1.02 + WINDOW.y + 0.22, 0), WINDOW.x + 0.5)
 	kit.box(plaster, Vector3(width - 0.4, 0.05, INSIDE), _at(0, FLOOR_HEIGHT - 0.03, -INSIDE / 2), LIME, 0.0)
 	kit.box(plaster, Vector3(width - 0.4, 2.9, 0.06), _at(0, 1.45, -INSIDE + 0.02), Color(0.60, 0.74, 0.70), 0.0, 0.7)
 	kit.box(Materials.polished(), Vector3(width - 0.3, 0.12, INSIDE + 1.2), _at(0, 0.06, -INSIDE / 2 + 0.55), RED_OXIDE, 0.03, 0.6, 0.004)

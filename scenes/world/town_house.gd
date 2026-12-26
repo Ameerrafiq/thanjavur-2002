@@ -13,11 +13,13 @@ const RED_OXIDE := Color(0.47, 0.20, 0.15)
 const LIME := Color(0.90, 0.86, 0.76)
 const GRANITE := Color(0.50, 0.47, 0.43)
 const IRON := Color(0.16, 0.15, 0.15)
+const CEMENT := Color(0.66, 0.62, 0.56)
 const TILE_COLORS: Array[Color] = [Color(0.62, 0.30, 0.19), Color(0.55, 0.25, 0.16), Color(0.68, 0.37, 0.24), Color(0.46, 0.24, 0.18)]
 const SLOPE := 20.0
 const ROOF_SLOPE := 27.0
 
-enum Parapet { BALUSTERS, GRILLE, PLAIN, TILED }  ## TILED is a big tiled roof with a ridge, in place of a terrace
+## TILED is a big tiled roof with a ridge, in place of a terrace. BANDED is a wall with painted lines and raised diamonds.
+enum Parapet { BALUSTERS, GRILLE, PLAIN, TILED, BANDED }
 enum Pillars { TURNED_WOOD, ROUND_LIME, SQUARE }
 enum OnRoof { NOTHING, ANTENNA, WATER_TANK }
 enum Creeper { NONE, MAGENTA, ORANGE, WHITE }
@@ -72,9 +74,15 @@ func _build() -> void:
 	_door(kit)
 	for level in floors:
 		for side: float in [-1.0, 1.0]:
-			_window(kit, Vector2(side * width * 0.32, level * FLOOR_HEIGHT + 1.02), level > 0)
-	if floors == 2 and _random.randf() < 0.7:
-		_balcony(kit)
+			_window(kit, Vector2(side * width * 0.32, level * FLOOR_HEIGHT + 1.02))
+	if floors == 2:
+		var shade := FLOOR_HEIGHT + 1.02 + WINDOW.y + 0.22
+		if _random.randf() < 0.7:
+			_balcony(kit)
+			for side: float in [-1.0, 1.0]:
+				_shade(kit, _at(side * width * 0.32, shade, 0), WINDOW.x + 0.5)
+		else:
+			_shade(kit, _at(0, shade, 0), width - 0.5)  # one over both windows
 	_window_hoods(kit)
 	if tiled_porch:
 		_porch(kit)
@@ -203,7 +211,7 @@ func _plain_window(kit: MeshKit, at: Transform3D, dice: RandomNumberGenerator) -
 	var closed := dice.randf() < 0.35
 	kit.box(Materials.plaster(), Vector3(1.10, 1.26, 0.09), at, LIME, 0.02)
 	kit.box(Materials.plaster(), Vector3(1.24, 0.07, 0.24), at * _at(0, -0.65, 0.03), LIME, 0.02)
-	kit.box(Materials.plaster(), Vector3(1.36, 0.07, 0.62), at * Transform3D(Basis(Vector3.RIGHT, 0.12), Vector3(0, 0.80, 0.20)), LIME, 0.02)
+	_shade(kit, at * _at(0, 0.80, 0), 1.40)
 	kit.box(Materials.window() if home else Materials.iron(), Vector3(0.84, 1.02, 0.105), at, Color(0.80, 0.50, 0.24) if home else Color(0.09, 0.065, 0.05), 0.004)
 	if not closed:
 		for i in 5:
@@ -213,6 +221,14 @@ func _plain_window(kit: MeshKit, at: Transform3D, dice: RandomNumberGenerator) -
 		kit.box(wood, Vector3(0.42, 1.04, 0.03), leaf * _at(-side * 0.21, 0, 0), shutters, 0.008)
 		for y: float in [-0.26, 0.26]:
 			kit.box(wood, Vector3(0.30, 0.38, 0.045), leaf * _at(-side * 0.21, y, 0), shutters.lightened(0.10), 0.012)
+
+
+## A thick concrete slab that keeps sun and rain out of a window. "at" is where it leaves the wall.
+func _shade(kit: MeshKit, at: Transform3D, wide: float) -> void:
+	kit.box(Materials.plaster(), Vector3(wide, 0.10, 0.62), at * Transform3D(Basis(Vector3.RIGHT, 0.10), Vector3(0, 0, 0.28)), LIME.darkened(0.10), 0.02, 0.6, 0.006)
+	kit.box(Materials.plaster(), Vector3(wide + 0.03, 0.035, 0.03), at * _at(0, -0.055, 0.585), seat, 0.006)
+	for side: float in [-1.0, 1.0]:
+		kit.box(Materials.plaster(), Vector3(0.07, 0.14, 0.40), at * _at(side * (wide / 2 - 0.10), -0.09, 0.18), LIME.darkened(0.10), 0.015)
 
 
 func _roof_edge(kit: MeshKit) -> void:
@@ -226,6 +242,7 @@ func _roof_edge(kit: MeshKit) -> void:
 		_big_roof(kit, top)
 		_rain_pipe(kit, top - 0.25)
 		return
+	kit.box(plaster, Vector3(width - 0.2, 0.03, depth - 0.2), _at(0, top - 0.003, -depth / 2), CEMENT, 0.0, 0.8)
 	for side: float in [-1.0, 1.0]:
 		kit.box(plaster, Vector3(0.16, PARAPET, depth), _at(side * (width / 2 - 0.08), top + PARAPET / 2, -depth / 2), tint, 0.03, 0.8, 0.012)
 	kit.box(plaster, Vector3(width, PARAPET, 0.16), _at(0, top + PARAPET / 2, -depth + 0.08), tint, 0.03, 0.8, 0.012)
@@ -239,6 +256,8 @@ func _roof_edge(kit: MeshKit) -> void:
 			kit.box(plaster, Vector3(width + 0.10, 0.09, 0.28), _at(0, top + PARAPET, -0.09), LIME, 0.035, 0.6, 0.01)
 			for side: float in [-1.0, 1.0]:  # stone spouts for the rain
 				kit.tube(plaster, PackedVector3Array([Vector3(side * width * 0.26, top + 0.12, 0.0), Vector3(side * width * 0.26, top + 0.08, 0.34)]), PackedFloat32Array([0.05]), GRANITE, 8)
+		Parapet.BANDED:
+			_banded(kit, top)
 	_rain_pipe(kit, top)
 
 
@@ -376,6 +395,39 @@ func _grille(kit: MeshKit, top: float) -> void:
 			kit.box(plaster, Vector3(0.30, 0.04, 0.09), Transform3D(turn, Vector3(x + corner.x * wide * 0.24, top + 0.37 + corner.y * 0.115, -0.09)), LIME.darkened(0.05), 0.01)
 
 
+## A terrace wall of the eighties: painted lines, raised diamonds, and on some houses a stepped middle with a sun.
+func _banded(kit: MeshKit, top: float) -> void:
+	var plaster := Materials.plaster()
+	var pale := tint.lightened(0.45)
+	kit.box(plaster, Vector3(width, PARAPET, 0.18), _at(0, top + PARAPET / 2, -0.09), pale, 0.03, 0.6, 0.01)
+	kit.box(plaster, Vector3(width + 0.10, 0.08, 0.28), _at(0, top + PARAPET, -0.09), seat, 0.03, 0.6, 0.01)
+	for y: float in [0.13, 0.35, 0.57]:
+		kit.box(plaster, Vector3(width, 0.035, 0.03), _at(0, top + y, 0.006), seat if y == 0.35 else tint, 0.008)
+	var crest := _random.randf() < 0.5
+	var count := roundi(width / 1.3)
+	for i in count:
+		var x := (i + 0.5 - count / 2.0) * width / count
+		if not crest or absf(x) > 0.95:
+			diamond(kit, _at(x, top + 0.35, 0.02), 0.19, seat)
+	if not crest:
+		return
+	for part: Vector3 in [Vector3(1.9, 0.30, 0.0), Vector3(1.2, 0.26, 0.30)]:
+		kit.box(plaster, Vector3(part.x, part.y, 0.20), _at(0, top + PARAPET + part.y / 2 + part.z, -0.08), pale, 0.02)
+		kit.box(plaster, Vector3(part.x + 0.10, 0.06, 0.26), _at(0, top + PARAPET + part.y + part.z, -0.08), seat, 0.02)
+	kit.lathe(plaster, PackedVector2Array([Vector2(0.24, 0.0), Vector2(0.23, 0.05), Vector2(0.18, 0.06), Vector2(0.14, 0.03), Vector2(0.0, 0.07)]),
+		Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, top + PARAPET + 0.14, 0.01)), seat, 20)
+
+
+## A raised diamond with four slopes, as on many walls of the town. +Z points out of the wall; "size" is half its height.
+static func diamond(kit: MeshKit, at: Transform3D, size: float, color: Color) -> void:
+	var corners: Array[Vector3] = [Vector3(size, 0, 0), Vector3(0, size, 0), Vector3(-size, 0, 0), Vector3(0, -size, 0)]
+	var peak := at * Vector3(0, 0, size * 0.30)
+	for i in 4:
+		var a := at * corners[i]
+		var b := at * corners[(i + 1) % 4]
+		kit.quad(Materials.plaster(), [a, b, b.lerp(peak, 0.5), peak], color.lightened(0.10) if i < 2 else color.darkened(0.12))
+
+
 func _antenna(kit: MeshKit) -> void:
 	var foot := Vector3(_random.randf_range(-0.3, 0.3) * width, height() + (0.9 if parapet == Parapet.TILED else 0.0), -1.6)
 	var steel := Color(0.62, 0.61, 0.58)
@@ -462,7 +514,7 @@ func _door(kit: MeshKit) -> void:
 		_at(niche.x, niche.y - 0.105, 0.095), Color(1.0, 0.8, 0.45), 8)
 
 
-func _window(kit: MeshKit, corner: Vector2, upstairs: bool) -> void:
+func _window(kit: MeshKit, corner: Vector2) -> void:
 	var wood := Materials.wood()
 	var middle := corner + Vector2(0, WINDOW.y / 2)
 	# somebody is at home behind most windows, so they light up in the evening
@@ -489,9 +541,6 @@ func _window(kit: MeshKit, corner: Vector2, upstairs: bool) -> void:
 		for i in 16:
 			var y := lerpf(-WINDOW.y / 2 + 0.09, WINDOW.y / 2 - 0.09, i / 15.0)
 			kit.box(wood, Vector3(leaf - 0.09, 0.055, 0.010), hinge * Transform3D(Basis(Vector3.RIGHT, 0.6), Vector3(from_hinge, y, 0)), shutters.lightened(0.05), 0.004)
-	if upstairs:  # sun shade
-		kit.box(Materials.plaster(), Vector3(WINDOW.x + 0.5, 0.08, 0.55),
-			Transform3D(Basis(Vector3.RIGHT, 0.10), Vector3(middle.x, corner.y + WINDOW.y + 0.22, 0.24)), LIME, 0.025, 0.4, 0.006)
 
 
 func _porch(kit: MeshKit) -> void:
@@ -597,9 +646,11 @@ func _plants() -> void:
 	for side: float in [-1.0, 1.0]:
 		if _random.randf() < 0.6:
 			Greenery.pot_plant(kit, self, _at(side * (width / 2 - 0.42), THINNAI_HEIGHT, 0.22), _random.randi() % 3, _random)
+	var on_wall := parapet == Parapet.PLAIN or parapet == Parapet.BANDED
 	for i in 2 if parapet != Parapet.TILED else 0:
-		if _random.randf() < 0.55:
-			Greenery.pot_plant(kit, self, _at(_random.randf_range(-0.42, 0.42) * width, height() + PARAPET + 0.03 if parapet == Parapet.PLAIN else height() + 0.02, -0.10 if parapet == Parapet.PLAIN else -0.45), _random.randi() % 3, _random)
+		if _random.randf() < 0.55 or parapet == Parapet.BANDED:
+			var along := (i * 2 - 1) * _random.randf_range(0.24, 0.44) if parapet == Parapet.BANDED else _random.randf_range(-0.42, 0.42)
+			Greenery.pot_plant(kit, self, _at(along * width, height() + PARAPET + 0.03 if on_wall else height() + 0.02, -0.10 if on_wall else -0.45), _random.randi() % 3, _random)
 	kit.commit(self)
 	if creeper == Creeper.NONE:
 		return

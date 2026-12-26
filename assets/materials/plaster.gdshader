@@ -56,6 +56,14 @@ void fragment() {
 	below *= 1.0 - step(0.7, way.y);
 	color *= 1.0 - 0.50 * age * below * smoothstep(0.45, 0.8, marks);
 
+	// Black growth where the rain comes down: runs of different length below the top of a wall, and dark patches on top of it.
+	float down = wall_top - spot.y + (spot.y > wall_top ? 0.7 : 0.0);
+	float run = texture(noise, vec2(moved.x * 0.9, 0.37)).r * 0.6 + texture(noise, vec2(moved.x * 3.1, moved.y * 0.05 + 0.71)).r * 0.4;
+	float soot = smoothstep(0.0, 0.30, (run - 0.42) * 3.2 - down) * step(-0.12, down) * step(way.y, 0.7);
+	soot = max(soot, step(0.7, side.y) * smoothstep(0.40, 0.62, fine * 0.6 + broad * 0.4) * 0.8);
+	soot *= 0.45 + 0.55 * fract(place * 7.3);  // one house was painted last year, another long ago
+	color = mix(color, vec3(0.035, 0.036, 0.030), soot * age * 1.05);
+
 	// Dust that splashes up from the road.
 	float dust = smoothstep(0.55 + 0.35 * broad, 0.0, spot.y);
 	color = mix(color, vec3(0.36, 0.23, 0.13), dust * 0.55 * age);

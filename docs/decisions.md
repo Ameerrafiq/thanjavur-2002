@@ -253,3 +253,10 @@
 - The great tower stands further to the side than in the real town. So it can be seen from Home Lane, beside the painted gate, and at the end of the bazaar.
 - It has its own shader (`great_tower.gdshader`) with thinner haze. In the haze of the streets it nearly disappeared when the sun stood behind it.
 - Its lamps read `lamps`, so it goes dark too when the power fails (D40).
+
+## D46: A garden wall takes its colours from the house beside it
+- Date: 2026-12-26
+- Why: in the photographs a house and its wall belong together. So no table of walls is needed: a house that gets another colour repaints its wall. A stretch without a house takes one of four paints, and the yards of the mosque and the church are white.
+- The gates do not open. The collision box of the wall stays whole, so the tests for leaving the town still count.
+- The boy's own house keeps its old colour, because the player has to find it again.
+- Rain marks are in the plaster shader. Each house has its own amount, as if it was painted in another year.

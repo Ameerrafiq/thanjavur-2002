@@ -363,6 +363,27 @@ func _test_real_thanjavur() -> void:
 		plants += square.multimesh.instance_count
 		places += 784 if square.multimesh.instance_count > 169 else 169  # in a large and in a small square
 	_check("T119 the rice field is full, with open water between the plants", places > 8000 and plants > places * 0.7 and plants < places * 0.95, [plants, places])
+	# houses and garden walls
+	var strong := 0
+	var banded := 0
+	for house: Node in get_tree().get_nodes_in_group("houses"):
+		if house is TownHouse:
+			strong += int((house as TownHouse).tint.s > 0.24)
+			banded += int((house as TownHouse).parapet == TownHouse.Parapet.BANDED)
+	_check("T121 many houses have a strong colour, and some a terrace wall with diamonds", strong >= 15 and banded >= 8, [strong, banded])
+	var gates := 0
+	var open: Array[Vector3] = []
+	for walls: CompoundWalls in _lane.find_children("*", "CompoundWalls", true, false):
+		for gate in walls.gates:
+			gates += 1
+			var here := walls.to_global(gate) + Vector3.UP
+			for way: Vector3 in [Vector3(1, 0, 0), Vector3(0, 0, 1)]:  # a gate stops a person like the wall beside it
+				var hit := _lane.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(here - way * 0.8, here + way * 0.8, WORLD_LAYER))
+				if hit:
+					break
+				if way.z > 0.5:
+					open.append(here)
+	_check("T122 iron gates in the garden walls, and nobody walks through them", gates >= 5 and open.is_empty(), [gates, open])
 
 
 ## Once around: down Home Lane, along the temple, through the bazaar, the main road and the alley, and home.

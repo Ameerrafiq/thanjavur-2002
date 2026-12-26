@@ -22,7 +22,7 @@ func _ready() -> void:
 	var greens: Array[Color] = []
 	var palms: Array[Transform3D] = []
 	var light: Array[Color] = []
-	var pastel: Array[Color] = [Color(0.86, 0.74, 0.56), Color(0.70, 0.76, 0.78), Color(0.82, 0.62, 0.50), Color(0.74, 0.78, 0.66), Color(0.88, 0.84, 0.74)]
+	var pastel: Array[Color] = [Color(0.86, 0.74, 0.56), Color(0.70, 0.76, 0.78), Color(0.82, 0.62, 0.50), Color(0.74, 0.78, 0.66), Color(0.88, 0.84, 0.74), Color(0.34, 0.58, 0.84), Color(0.88, 0.58, 0.72), Color(0.92, 0.70, 0.38)]
 	for i in 1500:
 		var at := Vector3(_random.randf_range(-FAR, FAR), 0, _random.randf_range(-FAR - 40, FAR + 30))
 		var away := _from_street(at)

@@ -15,15 +15,15 @@ const LIME := Color(0.86, 0.82, 0.72)
 
 ## along, side, width, depth, floors, tint, shutters, seat, parapet, pillars, tiled porch, on the roof, creeper
 const HOUSES: Array[Array] = [
-	[6.6, 1, 6.4, 7.0, 1, Color(0.86, 0.60, 0.44), Color(0.20, 0.34, 0.40), Color(0.24, 0.34, 0.30), 3, 0, true, 0, 1],
+	[6.6, 1, 6.4, 7.0, 1, Color(0.95, 0.70, 0.32), Color(0.20, 0.34, 0.40), Color(0.24, 0.34, 0.30), 3, 0, true, 0, 1],
 	[14.2, 1, 6.6, 7.0, 2, Color(0.66, 0.76, 0.62), Color(0.40, 0.22, 0.15), Color(0.47, 0.20, 0.15), 1, 2, false, 1, 0],
-	[13.4, -1, 6.8, 7.4, 1, Color(0.58, 0.70, 0.78), Color(0.26, 0.24, 0.42), Color(0.47, 0.20, 0.15), 0, 0, true, 0, 2],
-	[21.0, -1, 6.2, 7.0, 2, Color(0.86, 0.56, 0.52), Color(0.22, 0.36, 0.34), Color(0.30, 0.30, 0.28), 3, 1, true, 1, 1],
-	[36.6, -1, 6.6, 7.2, 1, Color(0.72, 0.66, 0.80), Color(0.34, 0.24, 0.18), Color(0.47, 0.20, 0.15), 1, 2, false, 2, 3],
+	[13.4, -1, 6.8, 7.4, 1, Color(0.40, 0.63, 0.90), Color(0.26, 0.24, 0.42), Color(0.47, 0.20, 0.15), 0, 0, true, 0, 2],
+	[21.0, -1, 6.2, 7.0, 2, Color(0.93, 0.64, 0.77), Color(0.22, 0.36, 0.34), Color(0.30, 0.30, 0.28), 3, 1, true, 1, 1],
+	[36.6, -1, 6.6, 7.2, 1, Color(0.76, 0.66, 0.89), Color(0.34, 0.24, 0.18), Color(0.46, 0.14, 0.24), 4, 2, false, 2, 3],
 	[44.2, -1, 6.4, 7.0, 2, Color(0.92, 0.84, 0.66), Color(0.18, 0.34, 0.44), Color(0.20, 0.36, 0.34), 0, 0, true, 1, 1],
-	[52.0, -1, 6.8, 7.0, 1, Color(0.60, 0.74, 0.70), Color(0.42, 0.20, 0.16), Color(0.47, 0.20, 0.15), 3, 1, true, 0, 2],
-	[59.8, -1, 6.4, 7.0, 2, Color(0.88, 0.66, 0.46), Color(0.24, 0.36, 0.26), Color(0.34, 0.24, 0.20), 1, 2, false, 2, 0],
-	[56.4, 1, 6.4, 6.4, 2, Color(0.62, 0.74, 0.84), Color(0.36, 0.20, 0.16), Color(0.47, 0.20, 0.15), 2, 1, true, 1, 1],
+	[52.0, -1, 6.8, 7.0, 1, Color(0.45, 0.74, 0.70), Color(0.42, 0.20, 0.16), Color(0.47, 0.20, 0.15), 3, 1, true, 0, 2],
+	[59.8, -1, 6.4, 7.0, 2, Color(0.95, 0.70, 0.32), Color(0.24, 0.36, 0.26), Color(0.50, 0.18, 0.13), 4, 2, false, 2, 0],
+	[56.4, 1, 6.4, 6.4, 2, Color(0.40, 0.63, 0.90), Color(0.36, 0.20, 0.16), Color(0.14, 0.24, 0.46), 4, 1, true, 1, 1],
 ]
 
 @onready var route: Path3D = $Route
@@ -117,12 +117,12 @@ func _build_walls() -> void:
 			if side < 0 and next > 3.1 and along < 8.7:
 				pass  # the maligai kadai stands here
 			elif side < 0 or next < GATE - 1.6 or along > GATE + 1.6:
-				_wall(walls, spot(along, side * WALL).origin, spot(next, side * WALL).origin)
+				_wall(walls, spot(along, side * WALL).origin, spot(next, side * WALL).origin, side > 0 and next > YARD.position.y - 1.0 and along < YARD.end.y)
 			elif along < GATE - 1.7:
 				next = GATE - 1.7
-				_wall(walls, spot(along, side * WALL).origin, spot(next, side * WALL).origin)
+				_wall(walls, spot(along, side * WALL).origin, spot(next, side * WALL).origin, true)
 			elif next > GATE + 1.7:
-				_wall(walls, spot(maxf(along, GATE + 1.7), side * WALL).origin, spot(next, side * WALL).origin)
+				_wall(walls, spot(maxf(along, GATE + 1.7), side * WALL).origin, spot(next, side * WALL).origin, true)
 			along = next
 	# around the courtyard of the mosque
 	var strip := func(z: float) -> float:  # where the wall of the street is at this height of the map
@@ -131,23 +131,24 @@ func _build_walls() -> void:
 			along += 0.1
 		return spot(along, WALL).origin.x
 	var yard := YARD
-	_wall(walls, Vector3(MOSQUE.x + Mosque.WIDE / 2 + 0.6, 0, yard.position.y - 0.5), Vector3(strip.call(yard.position.y - 0.5), 0, yard.position.y - 0.5))
-	_wall(walls, Vector3(yard.position.x, 0, yard.position.y - 0.5), Vector3(MOSQUE.x - Mosque.WIDE / 2 - 0.6, 0, yard.position.y - 0.5))
-	_wall(walls, Vector3(yard.position.x, 0, yard.position.y - 0.5), Vector3(yard.position.x, 0, yard.end.y))
-	_wall(walls, Vector3(yard.position.x, 0, yard.end.y), Vector3(strip.call(yard.end.y), 0, yard.end.y))
+	_wall(walls, Vector3(MOSQUE.x + Mosque.WIDE / 2 + 0.6, 0, yard.position.y - 0.5), Vector3(strip.call(yard.position.y - 0.5), 0, yard.position.y - 0.5), true)
+	_wall(walls, Vector3(yard.position.x, 0, yard.position.y - 0.5), Vector3(MOSQUE.x - Mosque.WIDE / 2 - 0.6, 0, yard.position.y - 0.5), true)
+	_wall(walls, Vector3(yard.position.x, 0, yard.position.y - 0.5), Vector3(yard.position.x, 0, yard.end.y), true)
+	_wall(walls, Vector3(yard.position.x, 0, yard.end.y), Vector3(strip.call(yard.end.y), 0, yard.end.y), true)
 	# around the churchyard
 	var left := spot(69.5, WALL).origin
 	var right := spot(69.5, -WALL).origin
-	_wall(walls, left, Vector3(2.0, 0, 71.0))
-	_wall(walls, right, Vector3(17.8, 0, 71.0))
-	_wall(walls, Vector3(2.0, 0, 71.0), Vector3(2.0, 0, 80.2))
-	_wall(walls, Vector3(17.8, 0, 71.0), Vector3(17.8, 0, 80.2))
-	_wall(walls, Vector3(2.0, 0, 80.2), Vector3(CHURCH.x - 6.5, 0, 80.2))
-	_wall(walls, Vector3(CHURCH.x + 6.5, 0, 80.2), Vector3(17.8, 0, 80.2))
+	_wall(walls, left, Vector3(2.0, 0, 71.0), true)
+	_wall(walls, right, Vector3(17.8, 0, 71.0), true)
+	_wall(walls, Vector3(2.0, 0, 71.0), Vector3(2.0, 0, 80.2), true)
+	_wall(walls, Vector3(17.8, 0, 71.0), Vector3(17.8, 0, 80.2), true)
+	_wall(walls, Vector3(2.0, 0, 80.2), Vector3(CHURCH.x - 6.5, 0, 80.2), true)
+	_wall(walls, Vector3(CHURCH.x + 6.5, 0, 80.2), Vector3(17.8, 0, 80.2), true)
 	add_child(walls)
 
 
-func _wall(walls: CompoundWalls, from: Vector3, to: Vector3, high := 1.5) -> void:
+func _wall(walls: CompoundWalls, from: Vector3, to: Vector3, yard := false) -> void:
+	var high := 1.5
 	if from.distance_to(to) < 0.05:
 		return
 	var way := (to - from).normalized()
@@ -155,6 +156,7 @@ func _wall(walls: CompoundWalls, from: Vector3, to: Vector3, high := 1.5) -> voi
 	shape.size = Vector3(0.22, high, from.distance_to(to) + 0.16)
 	var collision := CollisionShape3D.new()
 	collision.shape = shape
+	collision.name = ("Yard%d" if yard else "Wall%d") % walls.get_child_count()
 	collision.transform = Transform3D(Basis(Vector3.UP.cross(way), Vector3.UP, way), (from + to) / 2 + Vector3.UP * high / 2)
 	walls.add_child(collision)
 
@@ -243,7 +245,9 @@ func _hedges() -> void:
 		along += _random.randf_range(0.7, 2.6)
 		var side := 1.0 if _random.randf() < 0.5 else -1.0
 		var busy := HOUSES.any(func(row: Array) -> bool: return row[1] == side and absf(row[0] - along) < row[2] / 2 + 0.5)
-		if busy or side > 0 and absf(along - GATE) < 2.6:
+		var gates := (get_node("Walls") as CompoundWalls).gates
+		var here := spot(along, side * WALL).origin
+		if busy or side > 0 and absf(along - GATE) < 2.6 or gates.any(func(gate: Vector3) -> bool: return gate.distance_to(here) < 1.3):
 			continue
 		var hedge: Greenery.Hedge = street.get_or_add(int(along / 14.0), Greenery.Hedge.new())
 		Greenery.bush(hedge, spot(along, side * (WALL - 0.28), _random.randf() * TAU), _random.randf_range(0.35, 1.05), _random.randi() % 4, _random)

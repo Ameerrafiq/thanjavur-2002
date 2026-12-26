@@ -88,6 +88,14 @@ func wall(points: PackedVector3Array, high := 1.5, striped := false) -> Compound
 	return walls
 
 
+## The iron gates in the garden walls of this street.
+func garden_gates() -> Array[Vector3]:
+	var all: Array[Vector3] = []
+	for walls: CompoundWalls in find_children("*", "CompoundWalls", false, false):
+		all.append_array(walls.gates)
+	return all
+
+
 ## Stone slabs, each with its own colour.
 func pave(area: Rect2, color: Color, slab := 0.95, height := 0.0) -> void:
 	var kit := MeshKit.new()
